@@ -65,37 +65,43 @@ public class HotUpdatePlugin: CAPPlugin {
     /// 再用 loadFileURL(_:allowingReadAccessTo:) 加载 file:// index.html。
     /// 这是经过 Iris / 专注项目真机验证的方式：WKWebView 只负责 file 文档，
     /// Capacitor 原生桥仍在同一个 WebView 上，插件可用，网络请求走 AiBridgePlugin。
-    private func pageURL(path: String, tag: String) -> URL {
+    /// 2.9.2：源页面缺失/过小/复制后大小不一致时返回 nil，由调用方回退内置版本，
+    /// 绝不再生成「页面资源缺失」占位页（那会让 WebView 失去原生桥，进而白屏）。
+    private func preparePage(path: String, tag: String) -> URL? {
         let src = URL(fileURLWithPath: path, isDirectory: true)
         let srcPage = src.appendingPathComponent("index.html")
+        guard let attrs = try? fm.attributesOfItem(atPath: srcPage.path),
+              let size = (attrs[.size] as? NSNumber)?.intValue, size >= minBytes else {
+            record("\(tag): source page missing or too small at \(srcPage.path)")
+            return nil
+        }
         let root = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("VitalityHotPage", isDirectory: true)
         try? fm.createDirectory(at: root, withIntermediateDirectories: true)
-        let safeTag = safeVersion(tag)
-        let slot = root.appendingPathComponent("slot-\(safeTag)-\(Int(Date().timeIntervalSince1970))", isDirectory: true)
+        // 单文件页面，历史 slot 一律清掉：避免旧 slot 被系统清理/误删后仍被引用。
+        if let list = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: []) {
+            for old in list where old.lastPathComponent.hasPrefix("slot-") {
+                try? fm.removeItem(at: old)
+            }
+        }
+        let slot = root.appendingPathComponent("slot-\(safeVersion(tag))", isDirectory: true)
         try? fm.removeItem(at: slot)
-        try? fm.createDirectory(at: slot, withIntermediateDirectories: true)
         let page = slot.appendingPathComponent("index.html")
         do {
-            if fm.fileExists(atPath: srcPage.path) {
-                try fm.copyItem(at: srcPage, to: page)
-            } else {
-                try Data("<!doctype html><meta charset=utf-8><title>元气健康</title><div id=app>页面资源缺失</div>".utf8).write(to: page)
+            try fm.createDirectory(at: slot, withIntermediateDirectories: true)
+            try fm.copyItem(at: srcPage, to: page)
+            let copied = (try? fm.attributesOfItem(atPath: page.path))?[.size] as? NSNumber
+            guard copied?.intValue == size else {
+                record("\(tag): copied page size mismatch")
+                try? fm.removeItem(at: slot)
+                return nil
             }
+            return page
         } catch {
             record("\(tag): copy page failed \(error.localizedDescription)")
+            try? fm.removeItem(at: slot)
+            return nil
         }
-        // 旧 slot 只留最新两个，防止缓存无限增长；不碰正在加载的 slot。
-        if let list = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.creationDateKey], options: []) {
-            let created: (URL) -> Date = { url in
-                (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast
-            }
-            let sorted = list.filter { $0.lastPathComponent.hasPrefix("slot-") }.sorted {
-                created($0) > created($1)
-            }
-            for old in sorted.dropFirst(3) { try? fm.removeItem(at: old) }
-        }
-        return page
     }
 
     private func loadPage(_ path: String, tag: String, expect: String, attempt: Int = 0, verify: Bool = true) {
@@ -104,9 +110,16 @@ public class HotUpdatePlugin: CAPPlugin {
             guard let wv = (b.viewController as? CAPBridgeViewController)?.webView ?? b.webView else {
                 self.record("\(tag): webView nil"); return
             }
-            let page = self.pageURL(path: path, tag: tag)
-            // 不再调用 b.setServerBasePath：它会让 Capacitor 资源路由继续接管同址加载，
-            // 与 file:// 导航竞争，造成无限刷新。
+            guard let page = self.preparePage(path: path, tag: tag) else {
+                // 源页面不可用时不再加载占位页：清掉热更新状态，直接回内置页面。
+                let builtin = self.builtinDir().path
+                if path != builtin {
+                    self.record("\(tag): fallback to builtin")
+                    self.clearHotState()
+                    self.loadPage(builtin, tag: "builtin", expect: self.builtinVersion(), attempt: 0, verify: false)
+                }
+                return
+            }
             wv.stopLoading()
             wv.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
             self.record("\(tag): file load \(page.path)")
@@ -116,6 +129,39 @@ public class HotUpdatePlugin: CAPPlugin {
             }
         }
         if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
+    }
+
+    /// 彻底回到内置版本：清 pending/热目录，并让 Capacitor 记录的内置路径生效。
+    private func clearHotState() {
+        cancelWatchdog()
+        for k in ["pending", "prevPath", "prevVersion", "version", "notes"] {
+            defaults.removeObject(forKey: k)
+        }
+        defaults.set(0.0, forKey: "installedAt")
+        persistBase("")
+        switchToken += 1
+        defaults.set(0, forKey: "hotBootAttempts")
+        deleteHotDirs(keeping: [])
+        let root = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("VitalityHotPage", isDirectory: true)
+        try? fm.removeItem(at: root)
+    }
+
+    /// 连续冷启动仍停留在未确认的热更新版本时，判定该热更新不可用并自动回内置，
+    /// 避免白屏/闪退循环把用户锁死在无法自救的状态。
+    private func bootGuard() {
+        let now = Date().timeIntervalSince1970
+        let last = defaults.double(forKey: "hotBootAt")
+        var n = defaults.integer(forKey: "hotBootAttempts")
+        if now - last > 120 { n = 0 }
+        n += 1
+        defaults.set(now, forKey: "hotBootAt")
+        defaults.set(n, forKey: "hotBootAttempts")
+        let pending = defaults.string(forKey: "pending") ?? ""
+        if n >= 2 && !pending.isEmpty {
+            record("boot guard: \(n) launches without markOk, cleared hot \(pending)")
+            clearHotState()
+        }
     }
 
     private func verifyLoaded(token: Int, version: String, path: String, tag: String, attempt: Int) {
@@ -171,6 +217,7 @@ public class HotUpdatePlugin: CAPPlugin {
     override public func load() {
         super.load()
         lastSwitchLog = defaults.string(forKey: "lastSwitchLog") ?? ""
+        bootGuard()
         // 完整 IPA 升级后的首次启动：清理旧包遗留的热更新路径/pending 标记，确保内置新版本直接生效，不被旧热缓存劫持。
         let cleanKey = "hotStateCleanedForBuild_" + builtinVersion()
         if !defaults.bool(forKey: cleanKey) {
@@ -182,6 +229,7 @@ public class HotUpdatePlugin: CAPPlugin {
             persistBase("")
             defaults.set(true, forKey: cleanKey)
             deleteHotDirs(keeping: [])
+            try? fm.removeItem(at: fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("VitalityHotPage", isDirectory: true))
             record("first launch of build \(builtinVersion()), hot cache cleared")
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
                 guard let self = self else { return }
@@ -217,6 +265,7 @@ public class HotUpdatePlugin: CAPPlugin {
             // 只接受目标新版本自己上报 markOk；旧页面重载时不得误清新版本的 pending/看门狗
             if reported == pending {
                 defaults.removeObject(forKey: "pending")
+                defaults.set(0, forKey: "hotBootAttempts")
                 cancelWatchdog()
             } else {
                 CAPLog.print("⚡️ HotUpdate ignore markOk version mismatch: reported=\(reported), pending=\(pending)")
@@ -395,8 +444,11 @@ public class HotUpdatePlugin: CAPPlugin {
                 try self.fm.createDirectory(at: root, withIntermediateDirectories: true, attributes: nil)
                 try self.fm.createDirectory(at: target, withIntermediateDirectories: true, attributes: nil)
                 try data.write(to: dst, options: .atomic)
-                if !self.fm.fileExists(atPath: dst.path) || data.count < self.minBytes {
-                    fail("更新文件写入失败")
+                // 落盘后回读校验：写入被系统中断/磁盘异常时绝不切换，避免加载残缺页面。
+                let readback = (try? Data(contentsOf: dst)) ?? Data()
+                if readback.count != data.count || self.sha256Hex(readback) != self.sha256Hex(data) {
+                    try? self.fm.removeItem(at: target)
+                    fail("更新文件写入校验失败，请重试")
                     return
                 }
             } catch {

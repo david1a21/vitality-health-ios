@@ -2698,9 +2698,9 @@ body{
   function poke(){
     try{
       var C=window.Capacitor; if(!C) return false;
-      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.9.0'}); return true; }
-      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.9.0'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
-      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.9.0'}); return true; } }
+      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.9.2'}); return true; }
+      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.9.2'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
+      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.9.2'}); return true; } }
     }catch(e){}
     return false;
   }
@@ -2719,7 +2719,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER='2.9.0';
+var APP_VER='2.9.2';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -7774,10 +7774,34 @@ function viewHTML(){
   if(UI.tab==='me') return viewMe();
   return viewToday();
 }
+function applyMePaneState(){
+  var root=document.querySelector('#view .view'); if(!root) return;
+  var groups=root.querySelectorAll('.me-pane-group'); if(!groups.length) return;
+  var cur=UI.mePane||'conn', has=false;
+  for(var i=0;i<groups.length;i++) if(groups[i].dataset.group===cur) has=true;
+  if(!has){ cur=groups[0].dataset.group; UI.mePane=cur; }
+  for(var j=0;j<groups.length;j++) groups[j].hidden=(groups[j].dataset.group!==cur);
+  var nav=root.querySelector('.pane-nav');
+  if(nav){
+    var bs=nav.querySelectorAll('button');
+    for(var k=0;k<bs.length;k++) bs[k].classList.toggle('on', bs[k].getAttribute('data-v')===cur);
+  }
+}
+function switchMePane(v){
+  UI.mePane=v;
+  var root=document.querySelector('#view .view');
+  var nav=root&&root.querySelector('.pane-nav');
+  var navTop=nav?nav.getBoundingClientRect().top+(window.scrollY||window.pageYOffset||0):0;
+  applyMePaneState();
+  if(nav && (window.scrollY||window.pageYOffset||0)>navTop-8){
+    try{ window.scrollTo({top:Math.max(0,navTop-8),behavior:'smooth'}); }catch(e){ window.scrollTo(0,Math.max(0,navTop-8)); }
+  }
+}
 function enhanceMeV210(){
   if(UI.tab!=='me') return;
   var root=document.querySelector('#view .view');
-  if(!root || root.querySelector('.pane-nav')) return;
+  if(!root) return;
+  if(root.querySelector('.pane-nav')){ applyMePaneState(); return; }
   var titles=Array.prototype.slice.call(root.querySelectorAll('.me-sec-title'));
   if(titles.length<2) return;
   var groups=titles.map(function(title){
@@ -7838,7 +7862,8 @@ function render(soft){
   if(soft && shouldDeferSoftRender()){ UI._softPending=true; flushSoftLater(); return; }
   UI._softPending=false;
   var topH=topbarHTML(), tabsH=tabsHTML();
-  var key=UI.tab+'|'+(UI.analysisSub||'')+'|'+(UI.todayView||'')+'|'+(UI.recordPane||'')+'|'+(UI.mePane||'');
+  // 「我的」三个分栏是渲染后原地增强的，不参与 key，避免切换时重建整页导致闪烁/卡住
+  var key=UI.tab+'|'+(UI.analysisSub||'')+'|'+(UI.todayView||'')+'|'+(UI.recordPane||'');
   var sameView=key===_viewKeyCache;
   var noAnim=soft || sameView;
   var inner='<div class="view'+(UI.tab==='today'?' today-v24':((UI.tab==='analysis'||UI.tab==='trend'||UI.tab==='escort')?' analysis-v24':''))+(noAnim?' no-anim':'')+'">'+viewHTML()+'</div>';
@@ -8426,7 +8451,7 @@ function handleAct(el, e){
   if(act==='apToggleExpand'){ UI.actExpand=!UI.actExpand; render(); return; }
   if(act==='todayPane'){ UI.todayPane=v; render(); return; }
   if(act==='recordPane'){ UI.recordPane=v; render(); return; }
-  if(act==='mePane'){ UI.mePane=v; render(); return; }
+  if(act==='mePane'){ switchMePane(v); return; }
   if(act==='toggleHp'){ UI.hpOpen=!UI.hpOpen; render(); return; }
   if(act==='openStatsExport'){ openSheet('statsExport'); return; }
   if(act==='overdraftExport'){ openSheet('overdraftExport'); return; }
@@ -8551,6 +8576,8 @@ function hotWebCheck(){
 }
 function hotRender(){
   var bar=$('hotbar'); if(!bar) return;
+  // iOS：file:// 槽位热更新在真机上出现过白屏/闪退，2.9.1 起 iOS 只用完整安装包更新，不再展示热更新横幅。
+  if(IS_IOS){ bar.className=''; bar.innerHTML=''; return; }
   var a=HotState.available, installing=HotState.installing;
   if(!(installing || (a && HotState.dismissed!==a.version))){ bar.className=''; bar.innerHTML=''; return; }
   var title=installing ? '正在更新元气健康…' : ('发现新版本 v'+(a?a.version:''));
@@ -8583,6 +8610,7 @@ function applyHotResult(r,manual){
   return r;
 }
 function hotCheck(manual){
+  if(IS_IOS){ if(manual) toast('iOS 请用完整安装包更新，热更新仅安卓可用'); return Promise.resolve(); }
   var hn=hotPlugin();
   if(HotState.checking) return Promise.resolve();
   HotState.checking=true; if(manual) toast('正在检查更新…'); if(UI.tab==='me') render(true);
@@ -8612,6 +8640,7 @@ function hotScheduleReload(ver){
   setTimeout(reload, 1400);
 }
 function hotInstall(){
+  if(IS_IOS){ toast('iPhone 请安装完整包更新：iOS 热更新已停用，避免白屏或闪退'); return; }
   var hn=hotPlugin();
   var a=HotState.available; if(!a || HotState.installing) return;
   if(!hn){ toast('已发现 v'+a.version+'，但当前安装包缺少热更新组件：请安装一次 1.9.0 新安装包，之后即可正常热更新'); if(UI.tab==='me') render(true); return; }
