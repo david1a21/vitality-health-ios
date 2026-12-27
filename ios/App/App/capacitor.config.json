@@ -1,0 +1,13 @@
+{
+	"appId": "com.zhu.vitality",
+	"appName": "元气健康",
+	"webDir": "www",
+	"bundledWebRuntime": false,
+	"backgroundColor": "#f4f7f5",
+	"android": {
+		"allowMixedContent": false,
+		"backgroundColor": "#f4f7f5",
+		"webContentsDebuggingEnabled": true
+	},
+	"packageClassList": []
+}

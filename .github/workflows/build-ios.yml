@@ -1,0 +1,103 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iOS IPA (unsigned)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read app version
+        run: |
+          VER=$(python3 -c "import re;print(re.search(r\"APP_VER\s*=\s*'([^']+)'\",open('www/index.html',encoding='utf-8').read()).group(1))")
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          echo "version=$VER"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Toolchain versions
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          pod --version
+
+      - name: Install deps & sync web assets
+        run: |
+          npm install --no-audit --no-fund
+          npx cap sync ios
+
+      - name: Pod install
+        working-directory: ios/App
+        run: pod install
+
+      - name: Xcode archive (no code signing)
+        working-directory: ios/App
+        run: |
+          set -o pipefail
+          ARCHIVE="$RUNNER_TEMP/App.xcarchive"
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE" \
+            archive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { echo "::group::xcodebuild log"; grep -n -E "error:|warning: .*Swift|BUILD FAILED|The following build commands failed" "$RUNNER_TEMP/xcodebuild.log" | head -80; echo "---- tail ----"; tail -n 80 "$RUNNER_TEMP/xcodebuild.log"; echo "::endgroup::"; exit 1; }
+          tail -n 8 "$RUNNER_TEMP/xcodebuild.log"
+          ls -la "$ARCHIVE/Products/Applications"
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          ARCHIVE="$RUNNER_TEMP/App.xcarchive"
+          APP_PATH="$ARCHIVE/Products/Applications/App.app"
+          [ -d "$APP_PATH" ] || APP_PATH="$(find "$ARCHIVE/Products/Applications" -maxdepth 1 -name '*.app' | head -1)"
+          rm -rf "$RUNNER_TEMP/Payload" && mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/Payload/"
+          # 附带 entitlements 与说明，方便在 Xcode 中签名时启用 HealthKit
+          cp ios/App/App/App.entitlements "$RUNNER_TEMP/Payload/App.entitlements"
+          mkdir -p out
+          (cd "$RUNNER_TEMP" && zip -qry "$GITHUB_WORKSPACE/out/VitalityHealth-$VER-ios-unsigned.ipa" Payload)
+          ls -lh out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: out/*.ipa
+          if-no-files-found: error
+
+      - name: Publish IPA as GitHub Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="v${VER}-ios-unsigned"
+          TITLE="元气健康 v${VER} iOS 未签名包"
+          NOTES="由 GitHub Actions 使用 Xcode 构建。未签名 IPA，需使用 Sideloadly、AltStore 或爱思助手自签安装；Apple 健康（HealthKit）需要带 HealthKit 权限的开发者证书签名后才会生效，普通免费自签可能不可用；手动记录、AI 分析、热更新不受影响。"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/*.ipa --clobber
+          else
+            gh release create "$TAG" out/*.ipa --title "$TITLE" --notes "$NOTES"
+          fi
