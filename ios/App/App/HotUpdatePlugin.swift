@@ -17,6 +17,15 @@ public class HotUpdatePlugin: CAPPlugin {
     private let minBytes = 20000
     private let watchdogSeconds: TimeInterval = 30
     private var watchdog: DispatchWorkItem?
+    private var lastSwitchLog: String = ""
+    private var switchToken: Int = 0
+
+    private func record(_ msg: String) {
+        let line = "\(Int(Date().timeIntervalSince1970)) \(msg)"
+        lastSwitchLog = line
+        defaults.set(line, forKey: "lastSwitchLog")
+        CAPLog.print("⚡️ HotUpdate: \(msg)")
+    }
 
     private func builtinVersion() -> String {
         return (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "0"
@@ -55,32 +64,79 @@ public class HotUpdatePlugin: CAPPlugin {
         }
     }
 
-    private func setBase(_ path: String) {
+    private func hotPageURL(tag: String, attempt: Int) -> URL? {
+        guard let local = bridge?.config.localURL else { return nil }
+        var comp = URLComponents(url: local, resolvingAgainstBaseURL: false)
+        comp?.path = "/index.html"
+        let ts = String(Int(Date().timeIntervalSince1970 * 1000))
+        comp?.queryItems = [
+            URLQueryItem(name: "hot", value: tag),
+            URLQueryItem(name: "r", value: "\(attempt)-\(ts)")
+        ]
+        return comp?.url
+    }
+
+    /// 切换资源目录并用「带版本查询参数」的新地址强制 WKWebView 发起一次全新文档导航。
+    /// 不能依赖重复 load 同一个 capacitor://localhost（部分 iOS 会当成原地刷新/被缓存吞掉），
+    /// 也不能依赖 reload()/location.reload()（自定义 scheme 下不稳定）。
+    private func loadPage(_ path: String, tag: String, expect: String, attempt: Int = 0, verify: Bool = true) {
         let work = {
-            if let vc = self.bridge?.viewController as? CAPBridgeViewController {
-                // setServerBasePath 只更新资源目录参数，在多个 iOS/Capacitor 版本上不会主动重载 WebView，必须显式 reload
-                vc.setServerBasePath(path: path)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                    vc.webView?.reload()
-                }
-            } else {
-                self.bridge?.setServerBasePath(path)
-                self.bridge?.webView?.reload()
+            guard let b = self.bridge else {
+                self.record("\(tag): bridge nil")
+                return
+            }
+            b.setServerBasePath(path)
+            guard let wv = (b.viewController as? CAPBridgeViewController)?.webView ?? b.webView else {
+                self.record("\(tag): webView nil")
+                return
+            }
+            guard let url = self.hotPageURL(tag: tag, attempt: attempt) else {
+                self.record("\(tag): bad local url")
+                return
+            }
+            wv.stopLoading()
+            var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 30)
+            req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+            self.record("\(tag): load \(url.absoluteString) dir=\(URL(fileURLWithPath: path).lastPathComponent)")
+            wv.load(req)
+            if verify {
+                self.switchToken += 1
+                self.verifyLoaded(token: self.switchToken, version: expect, path: path, tag: tag, attempt: attempt)
             }
         }
         if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
     }
 
-    /// 某些 iOS 版本上 setServerBasePath 更新了资源目录，但首屏 load 请求可能被旧页面/竞态吞掉。
-    /// 在 JS 尚未 markOk 前按间隔补几次 reload；一旦新页面启动成功，pending 会被清除。
-    private func schedulePendingReload(version: String, targetPath: String, delay: TimeInterval) {
+    private func verifyLoaded(token: Int, version: String, path: String, tag: String, attempt: Int) {
+        let delay: TimeInterval = attempt == 0 ? 1.5 : 1.8
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-            guard let self = self else { return }
-            guard self.defaults.string(forKey: "pending") == version,
-                  self.isActiveHot(targetPath) else { return }
-            CAPLog.print("⚡️ HotUpdate pending page not marked ready, reload again")
-            self.persistBase(targetPath)
-            self.setBase(targetPath)
+            guard let self = self, self.switchToken == token else { return }
+            let pending = self.defaults.string(forKey: "pending") ?? ""
+            if pending != version {
+                self.record("\(tag): ready confirmed (markOk)")
+                return
+            }
+            guard let wv = (self.bridge?.viewController as? CAPBridgeViewController)?.webView ?? self.bridge?.webView else { return }
+            wv.evaluateJavaScript("(window.__vitality && window.__vitality.APP_VER) || ''") { res, err in
+                DispatchQueue.main.async {
+                    guard self.switchToken == token else { return }
+                    let cur = (res as? String) ?? ""
+                    let u = wv.url?.absoluteString ?? ""
+                    self.record("\(tag) check#\(attempt + 1): reported=\(cur) url=\(u)")
+                    if cur == version {
+                        self.defaults.removeObject(forKey: "pending")
+                        self.cancelWatchdog()
+                        self.record("\(tag): APP_VER=\(cur) confirmed, pending cleared")
+                        return
+                    }
+                    if attempt < 5 {
+                        self.loadPage(path, tag: tag, expect: version, attempt: attempt + 1, verify: false)
+                        self.verifyLoaded(token: token, version: version, path: path, tag: tag, attempt: attempt + 1)
+                    } else {
+                        self.record("\(tag): still not loaded after retries")
+                    }
+                }
+            }
         }
     }
 
@@ -95,12 +151,16 @@ public class HotUpdatePlugin: CAPPlugin {
             "builtin": builtin,
             "notes": active ? (defaults.string(forKey: "notes") ?? "") : "",
             "installedAt": active ? defaults.double(forKey: "installedAt") : 0,
-            "dir": active ? path : ""
+            "dir": active ? path : "",
+            "build": (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "",
+            "pending": defaults.string(forKey: "pending") ?? "",
+            "lastSwitch": lastSwitchLog
         ]
     }
 
     override public func load() {
         super.load()
+        lastSwitchLog = defaults.string(forKey: "lastSwitchLog") ?? ""
         // 完整 IPA 升级后的首次启动：清理旧包遗留的热更新路径/pending 标记，确保内置新版本直接生效，不被旧热缓存劫持。
         let cleanKey = "hotStateCleanedForBuild_" + builtinVersion()
         if !defaults.bool(forKey: cleanKey) {
@@ -112,10 +172,12 @@ public class HotUpdatePlugin: CAPPlugin {
             persistBase("")
             defaults.set(true, forKey: cleanKey)
             deleteHotDirs(keeping: [])
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            record("first launch of build \(builtinVersion()), hot cache cleared")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
                 guard let self = self else { return }
-                if !self.isActiveHot(self.currentBasePath()) {
-                    self.setBase(self.builtinDir().path)
+                // Capacitor 新版二进制首次启动已忽略旧 serverBasePath 并加载内置页面；仅当仍在旧热目录时才强制回内置
+                if self.isActiveHot(self.currentBasePath()) {
+                    self.loadPage(self.builtinDir().path, tag: "builtin", expect: self.builtinVersion(), verify: false)
                 }
             }
             return
@@ -346,31 +408,31 @@ public class HotUpdatePlugin: CAPPlugin {
                     call.resolve(["ok": false, "message": "更新切换失败：原生模块已释放"])
                     return
                 }
-                // 先持久化并立即切换，再让 JS 显示“正在重启”，避免 resolve 后切换定时器被页面状态卡住。
                 self.persistBase(target.path)
-                self.setBase(target.path)
                 self.startWatchdog(version: version)
-                self.schedulePendingReload(version: version, targetPath: target.path, delay: 3.5)
-                self.schedulePendingReload(version: version, targetPath: target.path, delay: 8.0)
-                self.cleanupOldHotDirs(keeping: [target.path, prevHot ? prevPath : ""])
+                // 1) 先把成功结果交回旧页面，保证 JS 能收到 resolve 并显示“正在重启”
                 call.resolve(["ok": true, "version": version])
+                // 2) 350ms 后停止旧加载并导航到带版本号的新地址（避免 resolve 被新页面的提交吞掉）
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                    guard let self = self else { return }
+                    self.cleanupOldHotDirs(keeping: [target.path, prevHot ? prevPath : ""])
+                    self.loadPage(target.path, tag: version, expect: version, attempt: 0, verify: true)
+                }
             }
         }.resume()
     }
 
     @objc func reload(_ call: CAPPluginCall) {
-        let path = currentBasePath()
         DispatchQueue.main.async { [weak self] in
             guard let self = self else {
                 call.resolve(["ok": false])
                 return
             }
-            if !path.isEmpty { self.setBase(path) }
-            else if let vc = self.bridge?.viewController as? CAPBridgeViewController {
-                vc.webView?.reload()
-            } else {
-                self.bridge?.webView?.reload()
-            }
+            let path = self.currentBasePath()
+            let active = self.isActiveHot(path)
+            let targetPath = active ? path : self.builtinDir().path
+            let v = active ? (self.defaults.string(forKey: "version") ?? self.builtinVersion()) : self.builtinVersion()
+            self.loadPage(targetPath, tag: v, expect: v, verify: false)
             call.resolve(["ok": true])
         }
     }
@@ -385,7 +447,8 @@ public class HotUpdatePlugin: CAPPlugin {
             }
             self.defaults.set(0.0, forKey: "installedAt")
             self.persistBase("")
-            self.setBase(self.builtinDir().path)
+            self.switchToken += 1
+            self.loadPage(self.builtinDir().path, tag: "builtin", expect: self.builtinVersion(), verify: false)
             self.deleteHotDirs(keeping: [])
         }
     }
@@ -417,16 +480,19 @@ public class HotUpdatePlugin: CAPPlugin {
         defaults.removeObject(forKey: "pending")
         defaults.removeObject(forKey: "prevPath")
         defaults.removeObject(forKey: "prevVersion")
+        switchToken += 1
         if !prevPath.isEmpty && isActiveHot(prevPath) {
             defaults.set(prevVersion, forKey: "version")
             persistBase(prevPath)
-            setBase(prevPath)
+            record("watchdog rollback -> hot \(prevVersion)")
+            loadPage(prevPath, tag: prevVersion, expect: prevVersion, verify: false)
         } else {
             defaults.removeObject(forKey: "version")
             defaults.removeObject(forKey: "notes")
             defaults.set(0.0, forKey: "installedAt")
             persistBase("")
-            setBase(builtinDir().path)
+            record("watchdog rollback -> builtin \(builtinVersion())")
+            loadPage(builtinDir().path, tag: "builtin", expect: builtinVersion(), verify: false)
         }
         CAPLog.print("⚡️ HotUpdate rollback finished")
     }
