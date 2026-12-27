@@ -1282,7 +1282,7 @@ function dayScore(day, goal){
   return {score:score, grade:grade, parts:parts};
 }
 function sleepAdvice(sl){
-  if(!sl || !(sl.dur>0)) return '昨晚还没有睡眠记录，睡前记得戴好手表。';
+  if(!sl || !(sl.dur>0)) return '昨晚还没有睡眠记录，先读取「'+healthName()+'」里的睡眠数据，或在记录页手动补一下。';
   var h=sl.dur/3600;
   if(h<6) return '昨晚只睡了 '+h.toFixed(1)+' 小时，今天午间补个 20 分钟小睡，晚上尽量 23:00 前上床。';
   if(h<7) return '睡眠略少（'+h.toFixed(1)+' 小时），今晚提前半小时放下手机试试。';
@@ -2617,7 +2617,7 @@ function viewMe(){
   // 手表联动：可选，不再作为主要数据来源
   if(!IS_IOS){
     html+='<div class="card watch-mini"><div class="card-h"><h3>'+esc(UI.devName||'Redmi Watch 5')+'</h3><span class="hsub">可选 · 手表联动</span></div>'+
-      '<div class="row" style="border-bottom:none;padding-bottom:4px"><span class="ri">'+icon('watch',17)+'</span><span class="rm"><b>'+connTxt+' · 上次同步 '+fmtAgo(P.device.lastSync)+'</b><small>不连手表也能用：手机端已可直接从小米运动健康读取数据。手表只用于实时查看、专注计时和震动提醒。</small></span></div>'+
+      '<div class="row" style="border-bottom:none;padding-bottom:4px"><span class="ri">'+icon('watch',17)+'</span><span class="rm"><b>'+connTxt+(P.device.lastSync?' · 上次同步 '+fmtAgo(P.device.lastSync):' · 尚未同步')+'</b><small>不连手表也能用：手机端已可直接从小米运动健康读取数据。手表只用于实时查看、专注计时和震动提醒。</small></span></div>'+
       '<div style="display:flex;gap:8px;padding:0 16px 12px"><button class="btn ghost" data-act="syncNow" style="flex:1;justify-content:center">'+icon('sync',15)+'立即同步</button><button class="btn ghost" data-act="testNotify" style="flex:1;justify-content:center">'+icon('bell',15)+'测试手表提醒</button></div>'+
       ((UI.err&&!UI.conn)?'<div class="disclaimer" style="padding-top:0">'+esc(UI.err)+'</div>':'')+'</div>';
   }
