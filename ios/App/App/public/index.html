@@ -2360,6 +2360,259 @@ body{
   .today-v24 .vnum b{font-size:33px}
 }
 </style>
+<style id="v25-skeleton-redesign">
+.today-v24 .pane-nav{grid-template-columns:repeat(4,1fr)!important}
+.today-v24 .pane-nav button{font-size:11.5px;height:38px}
+.v25-brief{display:flex;flex-direction:column;gap:13px}
+.v25-priority{
+  position:relative;overflow:hidden;text-align:left;color:#fff;border-radius:32px;padding:22px 20px 20px;
+  background:
+    radial-gradient(110% 130% at 100% -20%,rgba(126,255,214,.30),transparent 56%),
+    radial-gradient(90% 100% at -10% 110%,rgba(91,164,255,.22),transparent 58%),
+    linear-gradient(145deg,#0d302b 0%,#0b6554 54%,#10a87f 100%);
+  box-shadow:0 24px 48px rgba(6,67,55,.28),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.v25-priority.done{background:linear-gradient(145deg,#12302d,#147963 60%,#20b98b)}
+.vp-glow{position:absolute;width:210px;height:210px;border-radius:50%;right:-80px;top:-100px;background:radial-gradient(circle,rgba(143,255,220,.28),transparent 68%);pointer-events:none}
+.vp-top{position:relative;display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:rgba(255,255,255,.72)}
+.vp-top b{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:11px}
+.v25-priority h3{position:relative;margin-top:18px;font-size:25px;line-height:1.25;font-weight:950;letter-spacing:-.03em;max-width:280px}
+.v25-priority p{position:relative;margin-top:8px;font-size:12.5px;line-height:1.65;color:rgba(239,255,250,.80);max-width:300px}
+.vp-btn{position:relative;margin-top:18px;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 18px;border-radius:16px;background:#fff;color:#08755e;font-size:13.5px;font-weight:900;box-shadow:0 12px 24px rgba(0,0,0,.16)}
+.vp-btn:active{transform:scale(.96)}
+.v25-metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.v25-metric{
+  min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;
+  border-radius:26px;padding:16px 15px;background:var(--card);border:1px solid var(--line);
+  box-shadow:0 12px 28px rgba(15,61,52,.075);transition:transform .16s;
+}
+.v25-metric:active{transform:scale(.97)}
+.vm-icon{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;margin-bottom:5px}
+.v25-metric small{font-size:11.5px;font-weight:800;color:var(--ink3)}
+.v25-metric b{font-size:30px;line-height:1;font-weight:950;letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.v25-metric b i{font-style:normal;font-size:11px;font-weight:800;color:var(--ink3);margin-left:3px}
+.v25-metric.green .vm-icon{background:rgba(24,191,146,.13);color:var(--brand-ink)}
+.v25-metric.violet .vm-icon{background:rgba(122,107,245,.13);color:var(--violet)}
+.v25-metric.red .vm-icon{background:rgba(255,106,106,.13);color:var(--coral)}
+.v25-metric.amber .vm-icon{background:rgba(245,165,36,.15);color:#c77b00}
+[data-theme="dark"] .v25-metric.amber .vm-icon{color:var(--amber)}
+.v25-dock{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-radius:26px;padding:13px 7px 10px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 28px rgba(15,61,52,.075)}
+.v25-dock button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;font-weight:800;color:var(--ink2);border-radius:18px;padding:8px 2px}
+.v25-dock button:active{background:var(--brand-soft);transform:scale(.95)}
+.v25-dock button span{width:43px;height:43px;border-radius:16px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-ink)}
+.v25-dock button:nth-child(2) span{background:rgba(255,106,106,.12);color:var(--coral)}
+.v25-dock button:nth-child(3) span{background:rgba(122,107,245,.12);color:var(--violet)}
+.v25-dock button:nth-child(4) span{background:rgba(58,158,255,.12);color:var(--sky)}
+.v25-ai{display:flex;align-items:center;gap:12px;text-align:left;border-radius:26px;padding:15px 16px;background:linear-gradient(130deg,#17283f 0%,#26306c 52%,#0e6b61 100%);color:#fff;box-shadow:0 18px 38px rgba(35,48,110,.22)}
+.v25-ai:active{transform:scale(.985)}
+.va-icon{width:43px;height:43px;border-radius:16px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14)}
+.va-tx{flex:1;min-width:0}.va-tx b{display:block;font-size:14.5px;font-weight:950}.va-tx small{display:block;margin-top:3px;font-size:11px;line-height:1.5;color:rgba(255,255,255,.72)}
+.va-go{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.13);flex:none}
+.v25-goals{border-radius:28px;padding:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 28px rgba(15,61,52,.075)}
+.vg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.vg-head b{font-size:16px;font-weight:950;letter-spacing:-.02em}.vg-head button{font-size:11.5px;font-weight:850;color:var(--brand-ink);background:var(--brand-soft);padding:7px 11px;border-radius:999px}
+.vg-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 16px}
+.vg span{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--ink2);margin-bottom:7px}.vg em{font-style:normal;color:var(--ink3);font-variant-numeric:tabular-nums}
+.vg i{display:block;height:8px;border-radius:99px;background:var(--card3);overflow:hidden}.vg i b{display:block;height:100%;border-radius:inherit;transition:width .3s}
+.v25-all-actions{height:48px;border-radius:18px;background:var(--card2);color:var(--brand-ink);font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:5px}
+.v25-all-actions:active{transform:scale(.98)}
+@media(max-width:360px){.v25-priority h3{font-size:22px}.v25-metric b{font-size:26px}.vg-grid{grid-template-columns:1fr}}
+</style>
+
+<style id="v26-analysis-workbench">
+.analysis-v24{gap:12px!important;padding-bottom:22px}
+.an26-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:4px 2px 0}
+.an26-kicker{display:block;font-size:9.5px;font-weight:900;letter-spacing:.17em;color:var(--brand-ink);opacity:.72;margin-bottom:4px}
+.an26-head h2{font-size:32px;line-height:1;font-weight:950;letter-spacing:-.05em;color:var(--ink);margin:0}
+.an26-head p{margin:7px 0 0;font-size:11.5px;line-height:1.45;color:var(--ink2);font-weight:600}
+.an26-head-acts{display:flex;gap:7px;flex:none;align-items:center}
+.an26-head-acts button{height:40px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:850;font-size:12px;box-shadow:0 6px 18px rgba(15,61,52,.06)}
+.an26-head-acts button:first-child{width:40px;padding:0}
+.an26-head-acts button.primary{padding:0 13px;background:#123d34;color:#fff;border-color:transparent;box-shadow:0 10px 22px rgba(14,61,51,.2)}
+.an26-nav{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:32;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;border-radius:22px;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);box-shadow:0 12px 30px rgba(15,61,52,.09);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.an26-nav button{height:38px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:4px;color:var(--ink3);font-size:12px;font-weight:850;padding:0 2px;transition:.18s}
+.an26-nav button svg{width:13px;height:13px}
+.an26-nav button.on{background:#153f36;color:#fff;box-shadow:0 7px 16px rgba(21,63,54,.24)}
+.an26-body{display:flex;flex-direction:column;gap:14px}
+.an26-card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 10px 30px rgba(15,61,52,.055)}
+.an26-card-h,.an26-sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.an26-card-h{margin-bottom:14px}
+.an26-card-h h4,.an26-sec-h h4{margin:0;font-size:16px;line-height:1.25;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+.an26-card-h p,.an26-sec-h p{margin:4px 0 0;font-size:11px;line-height:1.4;color:var(--ink3);font-weight:600}
+.an26-link{display:inline-flex;align-items:center;gap:2px;padding:7px 10px;border-radius:12px;background:var(--brand-soft);color:var(--brand-ink);font-size:11px;font-weight:850;flex:none}
+
+.an26-brief{position:relative;overflow:hidden;border-radius:30px;padding:20px 18px 16px;color:#f4fffb;background:radial-gradient(90% 100% at 100% 0%,rgba(68,226,178,.28),transparent 60%),radial-gradient(70% 80% at 0% 100%,rgba(63,145,255,.16),transparent 60%),linear-gradient(145deg,#0d2924 0%,#123d34 58%,#155145 100%);box-shadow:0 20px 40px rgba(10,48,39,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+.an26-brief-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.an26-tag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:850;letter-spacing:.02em;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.11);color:#d9fff1;border:1px solid rgba(255,255,255,.1)}
+.an26-cov{font-size:10.5px;font-weight:750;color:rgba(232,255,246,.68)}
+.an26-brief-main{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}
+.an26-brief-copy{flex:1;min-width:0}
+.an26-brief-copy h3{margin:0;font-size:24px;line-height:1.2;font-weight:950;letter-spacing:-.035em;color:#fff}
+.an26-brief-copy p{margin:9px 0 0;font-size:11.5px;line-height:1.6;color:rgba(230,252,244,.78);font-weight:550}
+.an26-brief-cta{display:flex;align-items:center;gap:11px;margin-top:14px;flex-wrap:wrap}
+.an26-white-btn{height:34px;padding:0 12px;border-radius:12px;background:#effff8;color:#0e493b;font-size:11px;font-weight:900;display:inline-flex;align-items:center;gap:4px}
+.an26-text-btn{height:32px;background:transparent;color:#c6f8e6;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;padding:0}
+.an26-ring{position:relative;width:96px;height:96px;flex:none}
+.an26-ring svg{width:100%;height:100%;display:block}
+.an26-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.an26-ring b{font-size:27px;line-height:1;font-weight:950;letter-spacing:-.04em;color:#fff}
+.an26-ring small{font-size:9px;margin-top:4px;color:rgba(220,255,240,.72);font-weight:750}
+.an26-brief-strip{margin-top:17px;padding:12px 6px 4px;border-top:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:repeat(3,1fr)}
+.an26-brief-strip>div{padding-left:10px;border-left:1px solid rgba(255,255,255,.1)}
+.an26-brief-strip>div:first-child{padding-left:2px;border-left:0}
+.an26-brief-strip small{display:block;font-size:10px;color:rgba(224,255,242,.64);font-weight:650}
+.an26-brief-strip b{display:block;margin-top:5px;font-size:18px;font-weight:900;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an26-brief-strip b i{font-style:normal;font-size:9.5px;margin-left:2px;font-weight:750;opacity:.75}
+
+.an26-section{display:flex;flex-direction:column;gap:10px}
+.an26-range{display:inline-flex;align-items:center;padding:3px;border-radius:13px;background:color-mix(in srgb,var(--brand-soft) 70%,var(--card));flex:none}
+.an26-range button{height:28px;padding:0 9px;border-radius:10px;font-size:10.5px;font-weight:850;color:var(--ink3)}
+.an26-range button.on{background:var(--card);color:var(--brand-ink);box-shadow:0 3px 10px rgba(15,61,52,.09)}
+.an26-bento{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.an26-bcard{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:14px 13px 10px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 24px rgba(15,61,52,.05);min-width:0;overflow:hidden;transition:transform .16s}
+.an26-bcard:active{transform:scale(.985)}
+.an26-bc-top{display:flex;align-items:center;gap:6px}
+.an26-bc-ic{width:28px;height:28px;border-radius:10px;display:grid;place-items:center;flex:none}
+.an26-bc-name{flex:1;font-size:11.5px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.an26-bc-top>svg{color:var(--ink3);opacity:.55}
+.an26-bc-val{display:block;margin:12px 0 7px;font-size:27px;line-height:1;font-weight:950;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.an26-bc-val small{font-size:10.5px;font-weight:750;color:var(--ink3);margin-left:4px;letter-spacing:0}
+.an26-delta{display:inline-flex;align-items:center;align-self:flex-start;gap:2px;font-size:10px;font-weight:850;padding:4px 7px;border-radius:99px;line-height:1;white-space:nowrap;font-style:normal}
+.an26-delta.good{background:rgba(26,195,149,.12);color:#0d9d75}
+.an26-delta.warn{background:rgba(245,165,36,.14);color:#c87d08}
+.an26-delta.neutral{background:color-mix(in srgb,var(--ink3) 10%,transparent);color:var(--ink3)}
+.tone-violet .an26-bc-ic,.an26-tools i.tone-violet{background:rgba(122,107,245,.13);color:#7664ee}
+.tone-mint .an26-bc-ic,.an26-tools i.tone-mint{background:rgba(26,195,149,.13);color:#10a97d}
+.tone-coral .an26-bc-ic{background:rgba(255,106,106,.13);color:#eb6262}
+.tone-amber .an26-bc-ic,.an26-tools i.tone-amber{background:rgba(245,165,36,.15);color:#d98b12}
+.an26-tools i.tone-blue{background:rgba(58,158,255,.14);color:#2689ee}
+.an26-spark{display:block;width:100%;height:34px;margin-top:10px;overflow:visible}
+
+.an26-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.an26-tools button{display:flex;flex-direction:column;align-items:center;padding:11px 3px 10px;border-radius:21px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(15,61,52,.04);min-width:0}
+.an26-tools i{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-style:normal;margin-bottom:7px}
+.an26-tools b{font-size:11px;font-weight:900;color:var(--ink);white-space:nowrap}
+.an26-tools small{margin-top:2px;font-size:8.5px;color:var(--ink3);font-weight:650;white-space:nowrap}
+
+.an26-fold{padding:0;overflow:hidden}
+.an26-fold summary{list-style:none;cursor:pointer;padding:15px 17px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.an26-fold summary::-webkit-details-marker{display:none}
+.an26-fold summary b{display:block;font-size:13.5px;font-weight:900;color:var(--ink)}
+.an26-fold summary small{display:block;font-size:10.5px;color:var(--ink3);margin-top:3px;font-weight:600}
+.an26-fold-meta{font-size:10.5px;font-weight:800;color:var(--brand-ink);display:flex;align-items:center;gap:5px}
+.an26-fold-meta em{font-style:normal;display:inline-flex;transition:transform .2s}
+.an26-fold[open] .an26-fold-meta em{transform:rotate(180deg)}
+.an26-compare-list{padding:0 17px 14px;border-top:1px solid var(--line)}
+.an26-cmp-row{display:grid;grid-template-columns:24px 1fr auto auto;align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}
+.an26-cmp-row:last-child{border-bottom:0}
+.an26-cmp-row .ic{color:var(--brand-ink);display:grid;place-items:center}
+.an26-cmp-row .nm{font-size:12px;color:var(--ink2);font-weight:750}
+.an26-cmp-row b{font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.an26-cmp-row b small{font-size:9.5px;color:var(--ink3);font-weight:600}
+.an26-cmp-row em{font-style:normal;font-size:10.5px;font-weight:850;min-width:54px;text-align:right}
+.an26-cmp-row em.good{color:#0d9d75}.an26-cmp-row em.bad{color:#d98b12}.an26-cmp-row em.flat{color:var(--ink3)}
+.an26-empty-line{padding:12px 13px;border-radius:15px;background:var(--card2);font-size:11px;line-height:1.65;color:var(--ink2);font-weight:600}
+.an26-fold .an26-empty-line{margin:0 17px 16px}
+
+.an26-lab-controls{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:15px 14px 12px;box-shadow:0 8px 24px rgba(15,61,52,.045)}
+.an26-lab-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.an26-lab-top b{display:block;font-size:14px;font-weight:900;color:var(--ink)}
+.an26-lab-top small{display:block;font-size:10px;color:var(--ink3);margin-top:3px;font-weight:600}
+.an26-metric-rail{display:flex;gap:7px;overflow-x:auto;padding:12px 0 1px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.an26-metric-rail::-webkit-scrollbar{display:none}
+.an26-metric-rail button{height:34px;padding:0 11px;border-radius:12px;background:var(--card2);color:var(--ink2);font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:5px;flex:none;border:1px solid transparent}
+.an26-metric-rail button i{width:6px;height:6px;border-radius:50%}
+.an26-metric-rail button.on{background:color-mix(in srgb,var(--mc) 12%,var(--card));color:var(--ink);border-color:color-mix(in srgb,var(--mc) 32%,transparent)}
+.an26-chart-panel{padding:19px 16px 16px}
+.an26-ch-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.an26-ch-title{font-size:11.5px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:6px}
+.an26-ch-title i{width:7px;height:7px;border-radius:50%}
+.an26-ch-avg{margin-top:8px;font-size:42px;line-height:1;font-weight:950;letter-spacing:-.05em;color:var(--ink);font-variant-numeric:tabular-nums}
+.an26-ch-avg small{font-size:12px;font-weight:800;color:var(--ink3);margin-left:5px;letter-spacing:0}
+.an26-canvas-box{margin-top:14px;position:relative;height:210px}
+.an26-canvas-box canvas{display:block;width:100%;height:210px}
+.an26-no-data{margin-top:-32px;margin-bottom:22px;text-align:center;font-size:11px;color:var(--ink3);position:relative}
+.an26-no-data button{color:var(--brand-ink);font-weight:900;text-decoration:underline;margin-left:3px}
+.an26-chart-kpis{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:8px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.an26-chart-kpis>div{padding:0 6px;border-left:1px solid var(--line)}
+.an26-chart-kpis>div:first-child{padding-left:0;border-left:0}
+.an26-chart-kpis small{display:block;font-size:10px;color:var(--ink3);font-weight:700}
+.an26-chart-kpis b{display:block;margin-top:5px;font-size:13px;color:var(--ink);font-weight:900;line-height:1.25}
+.an26-chart-kpis b small{display:inline;font-size:9.5px;color:var(--ink3)}
+.an26-chart-kpis em{display:block;font-style:normal;font-size:9.5px;color:var(--ink3);margin-top:2px}
+.an26-insight-note{margin-top:12px;padding:11px 12px;border-radius:16px;background:var(--brand-soft);display:flex;align-items:flex-start;gap:7px;color:var(--brand-ink)}
+.an26-insight-note svg{flex:none;margin-top:2px}
+.an26-insight-note p{margin:0;font-size:11px;line-height:1.62;color:var(--ink2);font-weight:650}
+.an26-insight-note b{color:var(--ink)}
+.an26-matrix{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.an26-mcard{display:flex;flex-direction:column;text-align:left;padding:12px 12px 8px;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(15,61,52,.04);min-width:0}
+.an26-mcard.on{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 13%,transparent)}
+.an26-mc-top{display:flex;align-items:center;gap:7px}
+.an26-mc-top i{width:25px;height:25px;border-radius:9px;display:grid;place-items:center;font-style:normal}
+.an26-mc-top b{font-size:11.5px;font-weight:850;color:var(--ink2)}
+.an26-mc-val{margin-top:9px;font-size:21px;font-weight:950;color:var(--ink);letter-spacing:-.03em}
+.an26-mc-val small{font-size:10px;color:var(--ink3);margin-left:3px;font-weight:700}
+.an26-mcard canvas{display:block;width:100%;height:34px;margin-top:4px}
+.an26-report-dock{display:flex;align-items:center;gap:11px;padding:14px;border-radius:24px;background:linear-gradient(120deg,color-mix(in srgb,var(--brand-soft) 75%,var(--card)),var(--card));border:1px solid var(--line)}
+.an26-rd-ic{width:40px;height:40px;border-radius:14px;background:var(--card);color:var(--brand-ink);display:grid;place-items:center;flex:none}
+.an26-report-dock>div:nth-child(2){flex:1;min-width:0}
+.an26-report-dock b{display:block;font-size:12.5px;color:var(--ink);font-weight:900}
+.an26-report-dock p{margin:3px 0 0;font-size:10px;color:var(--ink3);font-weight:600}
+.an26-report-dock button{height:34px;padding:0 11px;border-radius:12px;background:#153f36;color:#fff;font-size:11px;font-weight:850;flex:none}
+
+.an26-rhythm-head{position:relative;overflow:hidden;border-radius:30px;padding:19px 18px;background:radial-gradient(90% 100% at 100% 0%,rgba(139,124,255,.20),transparent 60%),linear-gradient(135deg,color-mix(in srgb,#f0eeff 65%,var(--card)),var(--card) 60%,color-mix(in srgb,var(--brand-soft) 55%,var(--card)));border:1px solid var(--line);box-shadow:0 12px 30px rgba(70,55,150,.08)}
+.an26-rhythm-head .an26-tag{background:rgba(122,107,245,.12);color:#6b57e6;border-color:transparent}
+.an26-rhythm-head .an26-cov{color:var(--ink3)}
+.an26-rh-main{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}
+.an26-rh-main>div{flex:none}
+.an26-rh-main small{display:block;font-size:10.5px;color:var(--ink3);font-weight:750}
+.an26-rh-main b{display:block;margin-top:4px;font-size:34px;line-height:1;font-weight:950;letter-spacing:-.04em;color:var(--ink)}
+.an26-rh-badge{display:inline-block;margin-top:7px;font-size:10px;font-weight:800;color:#6b57e6;background:rgba(122,107,245,.1);padding:4px 8px;border-radius:99px}
+.an26-rh-main p{flex:1;margin:0;font-size:11px;line-height:1.62;color:var(--ink2);font-weight:600;border-left:1px solid var(--line);padding-left:12px}
+.an26-mini-pill{padding:5px 9px;border-radius:99px;background:var(--brand-soft);color:var(--brand-ink);font-size:10px;font-weight:850;flex:none}
+.an26-disclaimer{display:flex;align-items:flex-start;gap:5px;margin:11px 0 0;font-size:10px;line-height:1.55;color:var(--ink3);font-weight:600}
+.an26-disclaimer svg{flex:none;margin-top:1px}
+.an26-rhythm-card .reg-stats{gap:6px}
+.an26-rhythm-card .bed-nights{overflow:hidden}
+.an26-cal-card .cal-grid{gap:6px}
+.an26-escort{display:flex;flex-direction:column;gap:12px}
+.an26-escort .esc-hero{margin-bottom:2px}
+
+[data-theme="dark"] .an26-head-acts button.primary,[data-theme="dark"] .an26-nav button.on,[data-theme="dark"] .an26-report-dock button{background:#20b98e;color:#07271f}
+[data-theme="dark"] .an26-nav button.on svg,[data-theme="dark"] .an26-head-acts button.primary svg{color:#07271f}
+[data-theme="dark"] .an26-delta.good{background:rgba(32,211,162,.14);color:#54e2b8}
+[data-theme="dark"] .an26-delta.warn{background:rgba(245,165,36,.16);color:#ffbd57}
+[data-theme="dark"] .an26-kicker{color:#52d9b2;opacity:.82}
+[data-theme="dark"] .an26-range{background:#0f2621;border:1px solid rgba(255,255,255,.06)}
+[data-theme="dark"] .an26-range button{color:#8fb5a9}
+[data-theme="dark"] .an26-range button.on{background:#20b98e;color:#07271f}
+@media(max-width:360px){
+  .an26-head h2{font-size:29px}.an26-head p{font-size:10.5px}
+  .an26-nav button{font-size:11px;gap:3px}
+  .an26-brief{padding:18px 15px 14px}.an26-brief-copy h3{font-size:20px}.an26-ring{width:84px;height:84px}
+  .an26-bc-val{font-size:24px}.an26-sec-h{gap:6px}.an26-sec-h p{font-size:10px}
+  .an26-tools small{display:none}.an26-tools b{font-size:10.5px}
+  .an26-rh-main{flex-direction:column;align-items:flex-start}.an26-rh-main p{border-left:0;padding-left:0}
+}
+</style>
+
+
+<style id="v27-ai-sync">
+.ai-sync-card{padding:14px 15px!important;border-radius:22px!important;margin-bottom:12px}
+.asc-top{display:flex;align-items:center;gap:10px}
+.asc-ic{width:36px;height:36px;border-radius:12px;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;flex:none}
+.asc-top>div{flex:1;min-width:0}
+.asc-top b{display:block;font-size:12.5px;font-weight:900;color:var(--ink)}
+.asc-top small{display:block;margin-top:3px;font-size:10px;line-height:1.4;color:var(--ink3);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asc-top button{height:32px;padding:0 11px;border-radius:11px;background:#153f36;color:#fff;font-size:11px;font-weight:850;flex:none}
+[data-theme="dark"] .asc-top button{background:#20b98e;color:#07271f}
+.asc-stats{display:flex;justify-content:space-between;gap:6px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--ink3);font-weight:650}
+.asc-stats b{color:var(--ink);font-weight:850}
+.ai-sync-box{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px;margin:10px 0 12px}
+.ai-sync-box>div{padding:10px;border-radius:15px;background:var(--card2);border:1px solid var(--line)}
+.ai-sync-box small{display:block;font-size:10px;color:var(--ink3);font-weight:700}
+.ai-sync-box b{display:block;margin-top:5px;font-size:12px;color:var(--ink);font-weight:900;line-height:1.3}
+</style>
+
 </head><body>
 <div id="app">
   <header id="topbar"></header>
@@ -2380,7 +2633,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER='2.4.0';
+var APP_VER='2.7.0';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -2609,7 +2862,7 @@ function loadDB(){
   var sa=(saved&&saved.ai&&typeof saved.ai==='object')?saved.ai:{};
   var sy=(saved&&saved.sync&&typeof saved.sync==='object')?saved.sync:{};
   var db={ v:2, profile:normalizeProfile(saved&&saved.profile), sync:{ url:String(sy.url||'https://dav.jianguoyun.com/dav/').slice(0,160), user:String(sy.user||'').slice(0,80), pass:String(sy.pass||'').slice(0,120), path:((String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'')||'vitality-health/vitality-health-sync.json')==='vitality-health-sync.json' && sy.lastStatus!=='ok' ? 'vitality-health/vitality-health-sync.json' : (String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'').slice(0,80)||'vitality-health/vitality-health-sync.json')), auto:sy.auto!==false, lastSync:num(sy.lastSync), lastStatus:String(sy.lastStatus||''), deviceId:String(sy.deviceId||('dev-'+Math.random().toString(36).slice(2,8))), deviceName:String(sy.deviceName||'') }, settings:s, days:{}, hr:{}, relaxLog:[], weight:[], bp:[], water:{}, hydraLog:[], mood:{}, checkins:{}, focusLog:[], focusActive:null, demoWaterDays:[], device:{ name:'', lastSync:0 }, demoAt:(saved&&typeof saved.demoAt==='number')?saved.demoAt:0, miCloudAt:(saved&&typeof saved.miCloudAt==='number')?saved.miCloudAt:0,
-    ai:{ provider:sa.provider||'deepseek', baseUrl:sa.baseUrl||'', model:sa.model||'', lastReport:(sa.lastReport&&typeof sa.lastReport==='object')?sa.lastReport:null, raw:sa.raw||'', reportAt:num(sa.reportAt), mode:sa.mode||'daily', chat:normalizeAiChat(sa.chat), history:normalizeAiHistory(sa.history) } };
+    ai:{ provider:sa.provider||'deepseek', baseUrl:sa.baseUrl||'', model:sa.model||'', cfgAt:num(sa.cfgAt), keyVault:sanitizeAiKeyVault(sa.keyVault), lastReport:(sa.lastReport&&typeof sa.lastReport==='object')?sa.lastReport:null, raw:sa.raw||'', reportAt:num(sa.reportAt), mode:sa.mode||'daily', chat:normalizeAiChat(sa.chat), history:normalizeAiHistory(sa.history) } };
   if(db.sync.lastStatus!=='ok' && /^(vitality-health\/)?vitality-health(-sync)?\.json$/i.test(db.sync.path||'')){
     db.sync.path='vitality-health/vitality-health-sync.json';
   }
@@ -2647,7 +2900,7 @@ function normalizeAiHistory(arr){
   return out.slice(0,30);
 }
 function normalizeAiChat(arr){
-  return (Array.isArray(arr)?arr:[]).filter(function(x){ return x && (x.role==='user'||x.role==='assistant') && x.text; }).map(function(x){ return {role:x.role, text:String(x.text).slice(0,2000), ts:num(x.ts)}; }).slice(-60);
+  return (Array.isArray(arr)?arr:[]).filter(function(x){ return x && (x.role==='user'||x.role==='assistant') && x.text; }).map(function(x){ var m={role:x.role, text:String(x.text).slice(0,3000), ts:num(x.ts)}; if(x.id) m.id=String(x.id).slice(0,48); return m; }).slice(-100);
 }
 function compressAvatarFile(file, cb){
   if(!file || !/^image\//.test(file.type||'')){ toast('请选择图片文件'); return; }
@@ -3437,6 +3690,61 @@ function paneNavHTML(act, current, items){
   }).join('')+'</div>';
 }
 /* ---------------- Tab 1：今日 ---------------- */
+function todayBriefV25(){
+  var d=day(), s=P.settings, ap=buildActionPlan();
+  var primary=null;
+  for(var i=0;i<ap.items.length;i++){ if(!ap.items[i].done){ primary=ap.items[i]; break; } }
+  if(!primary && ap.items.length) primary=ap.items[0];
+  var cups=waterToday(), relaxN=relaxToday().length, sleepSec=d.sleep?d.sleep.dur:0;
+  var metrics=[
+    {k:'steps', n:'步数', v:d.steps?fmtNum(d.steps):'--', u:'步', icon:'steps', tone:'green', metric:'steps'},
+    {k:'sleep', n:'睡眠', v:sleepSec?fmtDurShort(sleepSec):'--', u:'', icon:'moon', tone:'violet', metric:'sleep'},
+    {k:'hr', n:'静息/当前心率', v:d.hrLast||'--', u:'bpm', icon:'heart', tone:'red', metric:'rhr'},
+    {k:'stress', n:'压力', v:d.stress||'--', u:'分', icon:'wind', tone:'amber', metric:'stress'}
+  ];
+  var goals=[
+    {n:'步数', p:clamp(d.steps/s.stepGoal*100,0,100), c:'#18bf92'},
+    {n:'饮水', p:clamp(cups/s.waterGoal*100,0,100), c:'#38bdf8'},
+    {n:'睡眠', p:clamp(sleepSec/s.sleepGoalMin/60*100,0,100), c:'#8b7cff'},
+    {n:'放松', p:clamp(relaxN/s.relaxGoal*100,0,100), c:'#22c7bd'}
+  ];
+  var h='<section class="v25-brief">';
+  if(primary){
+    h+='<div class="v25-priority '+(primary.done?'done':'')+'">'+
+      '<div class="vp-glow"></div>'+
+      '<div class="vp-top"><span>'+(primary.done?'今日优先已完成':'今日第一优先')+'</span><b>'+ap.done+'/'+ap.total+'</b></div>'+
+      '<h3>'+esc(primary.title)+'</h3><p>'+esc(primary.detail)+'</p>'+
+      '<button class="vp-btn" data-act="toggleCheck" data-id="'+primary.id+'">'+icon(primary.done?'check':'sparkles',16,2.5)+(primary.done?'已完成 · 点按可撤销':'完成这一项')+'</button>'+
+    '</div>';
+  }
+  h+='<div class="v25-metric-grid">'+metrics.map(function(x){
+    return '<button class="v25-metric '+x.tone+'" data-act="goto" data-tab="trend" data-metric="'+x.metric+'">'+
+      '<span class="vm-icon">'+icon(x.icon,18)+'</span>'+
+      '<small>'+x.n+'</small>'+
+      '<b>'+x.v+(x.u?'<i>'+x.u+'</i>':'')+'</b>'+
+    '</button>';
+  }).join('')+'</div>';
+  h+='<div class="v25-dock">'+
+    '<button data-act="water" data-v="1"><span>'+icon('drop',20)+'</span><b>喝水</b></button>'+
+    '<button data-act="openWeight"><span>'+icon('scale',20)+'</span><b>体重</b></button>'+
+    '<button data-act="openBP"><span>'+icon('gauge',20)+'</span><b>血压</b></button>'+
+    '<button data-act="startBreathe"><span>'+icon('wind',20)+'</span><b>放松</b></button>'+
+  '</div>';
+  var aiLast=P.ai.lastReport, aiHas=P.ai.reportAt>0 && aiLast;
+  h+='<button class="v25-ai" data-act="goto" data-tab="ai">'+
+    '<span class="va-icon">'+icon('sparkles',20)+'</span>'+
+    '<span class="va-tx"><b>让 AI 总结今天</b><small>'+esc(AIState.hasKey?(aiHas?'上次报告已生成，可继续追问':'结合睡眠、活动和记录生成建议'):'配置自己的 API Key，生成个性化分析')+'</small></span>'+
+    '<span class="va-go">'+icon('right',16)+'</span>'+
+  '</button>';
+  h+='<div class="v25-goals"><div class="vg-head"><b>今日目标</b><button data-act="todayPane" data-v="metrics">查看数据详情</button></div><div class="vg-grid">'+
+    goals.map(function(g){
+      return '<div class="vg"><span>'+g.n+'<em>'+Math.round(g.p)+'%</em></span><i><b style="width:'+g.p+'%;background:'+g.c+'"></b></i></div>';
+    }).join('')+
+  '</div></div>';
+  h+='<button class="v25-all-actions" data-act="todayPane" data-v="focus">查看完整行动清单 '+icon('right',15)+'</button>';
+  h+='</section>';
+  return h;
+}
 function viewToday(){
   var s=P.settings, d=day(), sc=dayScore(d, s.stepGoal), html='';
   // Hero（核心评分放第一屏）
@@ -3459,8 +3767,9 @@ function viewToday(){
     }).join('')+'</div>';
   }
   html+='</section>';
-  var tp=UI.todayPane||'focus';
-  html+=paneNavHTML('todayPane',tp,[{id:'focus',n:'今日行动'},{id:'metrics',n:'健康数据'},{id:'timeline',n:'时间线'}]);
+  var tp=UI.todayPane||'brief';
+  html+=paneNavHTML('todayPane',tp,[{id:'brief',n:'概览'},{id:'focus',n:'行动'},{id:'metrics',n:'数据'},{id:'timeline',n:'时间线'}]);
+  html+='<div class="v210-pane v25-brief-pane"'+(tp==='brief'?'':' hidden')+'>'+todayBriefV25()+'</div>';
   html+='<div class="v210-pane"'+(tp==='focus'?'':' hidden')+'>';
   // 顶部快捷入口：小米运动健康 + 元气护航（轻量双卡，替代原来的两条深色横幅）
   var hub='', hname='小米运动健康', hsub='睡眠 · 心率 · 血氧 · 压力';
@@ -5243,36 +5552,229 @@ function viewAnalysisInsight(){
   html+='<div class="card an-card"><div class="card-h"><h3>30 天健康日历</h3><span class="hsub">点日期看当天详情</span></div>'+calendarHTML()+'</div>';
   return html;
 }
-function analysisHeroV24(){
-  var tk=today(), d=P.days[tk]||blankDay(tk);
-  var score=dayScore(d, P.settings.stepGoal).score;
-  var active7=metricSeries('steps',7).filter(function(x){return x.v>0;}).length;
-  var sleepAvg=(function(){ var xs=metricSeries('sleep',7).map(function(x){return x.v;}).filter(function(v){return v>0;}); return xs.length?avg(xs):0; })();
-  var items=[
-    {label:'今日状态', value:score==null?'--':String(score), unit:score==null?'':'分', icon:'sparkles', tone:'mint'},
-    {label:'近7天记录', value:String(active7), unit:'天', icon:'check', tone:'blue'},
-    {label:'平均睡眠', value:sleepAvg?sleepAvg.toFixed(1):'--', unit:sleepAvg?'h':'', icon:'moon', tone:'violet'}
-  ];
-  return '<section class="v24-an-hero">'+
-    '<div class="v24-an-bg"></div>'+
-    '<div class="v24-an-top"><div><span class="v24-eyebrow">HEALTH ANALYTICS</span><h2>分析中心</h2><p>把趋势、睡眠规律和身体信号整理成可执行建议</p></div>'+
-    '<button class="v24-export-btn" data-act="openStatsExport" aria-label="导出统计">'+icon('download',18)+'<span>导出</span></button></div>'+
-    '<div class="v24-an-kpis">'+items.map(function(x){
-      return '<div class="v24-kpi '+x.tone+'"><span class="v24-kpi-ic">'+icon(x.icon,15)+'</span><small>'+x.label+'</small><b>'+x.value+(x.unit?'<i>'+x.unit+'</i>':'')+'</b></div>';
-    }).join('')+'</div>'+
-  '</section>';
+/* 2.6.0 分析工作台：数据简报 + 趋势实验室 + 节律档案 + 护航账本 */
+function an26Stat(k, range){
+  var series=metricSeries(k, range), valid=[], prev=[];
+  for(var i=0;i<series.length;i++){ if(series[i].v>0) valid.push(series[i].v); }
+  for(var j=range;j<range*2;j++){
+    var pv=metricValue(P.days[dkeyOffset(-j)], k, P.settings.stepGoal);
+    if(pv>0) prev.push(pv);
+  }
+  var a=valid.length?avg(valid):null, pa=prev.length?avg(prev):null;
+  var pct=(a!=null && pa!=null && pa>0)?(a-pa)/pa*100:null;
+  return {series:series, vals:valid, avg:a, prevAvg:pa, pct:pct, cov:valid.length, n:range};
 }
+function an26Fmt(k, v){
+  if(v==null || !isFinite(v)) return '--';
+  if(k==='steps') return fmtNum(Math.round(v));
+  if(k==='sleep' || k==='spo2') return v.toFixed(1);
+  return String(Math.round(v));
+}
+function an26Delta(stat, k, compact){
+  if(stat.pct==null) return '<span class="an26-delta neutral">'+(stat.cov?('记录 '+stat.cov+' 天'):'待记录')+'</span>';
+  var downBetter=(k==='rhr'||k==='stress'), flat=Math.abs(stat.pct)<0.8;
+  var cls=flat?'neutral':(((stat.pct>0)?!downBetter:downBetter)?'good':'warn');
+  var txt=(stat.pct>0?'+':'')+stat.pct.toFixed(Math.abs(stat.pct)<10?1:0)+'%';
+  var prefix=flat?((compact?'':'较上期')+'持平 '):((compact?'':'较上期 '));
+  return '<span class="an26-delta '+cls+'">'+(flat?'':icon(stat.pct>0?'up':'down',11,2.5))+prefix+txt+'</span>';
+}
+function an26SparkSVG(vals, color){
+  var v=(vals||[]).filter(function(x){ return x>0 && isFinite(x); });
+  if(v.length<2) return '<svg class="an26-spark" viewBox="0 0 120 38" preserveAspectRatio="none"><line x1="3" y1="20" x2="117" y2="20" stroke="'+color+'" stroke-opacity=".35" stroke-width="2" stroke-dasharray="4 4"/></svg>';
+  var mn=Math.min.apply(null,v), mx=Math.max.apply(null,v), span=(mx-mn)||1, pts=[];
+  for(var i=0;i<v.length;i++){
+    pts.push((3+i*114/(v.length-1)).toFixed(1)+','+(33-(v[i]-mn)/span*27).toFixed(1));
+  }
+  var area='M'+pts.join(' L')+' L117,37 L3,37 Z';
+  return '<svg class="an26-spark" viewBox="0 0 120 38" preserveAspectRatio="none"><path d="'+area+'" fill="'+color+'" fill-opacity=".13"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function an26RangeSeg(){
+  var range=UI.range||7;
+  return '<div class="an26-range" role="group" aria-label="统计周期">'+[7,14,30].map(function(r){
+    return '<button type="button" class="'+(r===range?'on':'')+'" data-act="range" data-v="'+r+'">'+r+'天</button>';
+  }).join('')+'</div>';
+}
+function an26Coverage(range){
+  var n=0;
+  for(var i=0;i<range;i++){
+    var d=P.days[dkeyOffset(-i)];
+    if(d && (d.updated || (d.sleep&&d.sleep.dur>0) || d.steps>0)) n++;
+  }
+  return n;
+}
+function viewAnalysisInsightV26(){
+  var range=UI.range||7, cov=an26Coverage(range), wc=buildWeeklyCompare(), rad=radarSignals();
+  var sc=an26Stat('score',range), sl=an26Stat('sleep',range), st=an26Stat('steps',range), rh=an26Stat('rhr',range), pr=an26Stat('stress',range);
+  var gh=(P.settings.sleepGoalMin||450)/60;
+  var headline='整体信号平稳，继续记录趋势', subline='已经汇总你近 '+range+' 天的真实记录，点任意指标卡可以看逐日曲线。', tag='身体信号简报';
+  if(cov===0){
+    headline='先同步数据，洞察会自动长出来';
+    subline='连接手表或同步云端后，这里会替你找出最值得调整的一项，而不是只堆一堆数字。';
+    tag='等待第一份数据';
+  } else if(sl.cov>0 && sl.avg<gh-0.4){
+    headline='睡眠是最近最值得补的一块';
+    subline='近 '+range+' 天平均 '+sl.avg.toFixed(1)+' 小时，离 '+gh.toFixed(1)+' 小时目标还差 '+(gh-sl.avg).toFixed(1)+' 小时；今晚先提前上床 20 分钟。';
+    tag='优先关注 · 睡眠';
+  } else {
+    for(var ri=0;ri<rad.items.length;ri++){
+      if(rad.items[ri].lv==='red'||rad.items[ri].lv==='amber'){ headline=rad.items[ri].title; subline=rad.items[ri].text; tag=rad.items[ri].lv==='red'?'重点提醒':'轻度提醒'; break; }
+    }
+    if(ri===rad.items.length && sl.cov>0 && sl.avg>=gh){
+      headline='睡眠达标，状态底盘很稳';
+      subline='平均睡眠达到 '+gh.toFixed(1)+' 小时目标'+(sc.avg!=null?('，元气均分 '+sc.avg.toFixed(1)+' 分'):'')+'。接下来把日间活动量保持住。';
+      tag='状态良好';
+    }
+  }
+  var ringScore=sc.avg!=null?Math.round(sc.avg):null, circ=263.9, off=ringScore!=null?(circ*(1-ringScore/100)).toFixed(1):circ;
+  var h='<section class="an26-brief">';
+  h+='<div class="an26-brief-top"><span class="an26-tag">'+icon('sparkles',13)+' '+esc(tag)+'</span><span class="an26-cov">覆盖 '+cov+'/'+range+' 天</span></div>';
+  h+='<div class="an26-brief-main"><div class="an26-brief-copy"><h3>'+esc(headline)+'</h3><p>'+esc(subline)+'</p>'+
+     '<div class="an26-brief-cta"><button class="an26-white-btn" data-act="'+(cov===0?'syncNow':'analysisSub')+'" '+(cov===0?'':'data-v="escort"')+'>'+(cov===0?'立即同步':'查看护航方案')+icon('right',13)+'</button>'+
+     (cov>0?'<button class="an26-text-btn" data-act="startBreathe">'+icon('wind',14)+'呼吸放松</button>':'')+'</div></div>'+
+     '<div class="an26-ring"><svg viewBox="0 0 104 104"><circle cx="52" cy="52" r="42" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="52" cy="52" r="42" fill="none" stroke="#5ef0c5" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+off+'" transform="rotate(-90 52 52)"/></svg><div><b>'+(ringScore==null?'--':ringScore)+'</b><small>'+(ringScore==null?'待积累':range+'天均分')+'</small></div></div></div>';
+  h+='<div class="an26-brief-strip">'+
+     '<div><small>平均睡眠</small><b>'+an26Fmt('sleep',sl.avg)+(sl.avg!=null?'<i>h</i>':'')+'</b></div>'+
+     '<div><small>日均步数</small><b>'+an26Fmt('steps',st.avg)+'</b></div>'+
+     '<div><small>静息心率</small><b>'+an26Fmt('rhr',rh.avg)+(rh.avg!=null?'<i>bpm</i>':'')+'</b></div></div>';
+  h+='</section>';
+
+  h+='<section class="an26-section"><div class="an26-sec-h"><div><h4>一眼看趋势</h4><p>点卡片进入对应指标的完整图表</p></div>'+an26RangeSeg()+'</div><div class="an26-bento">';
+  var bents=[
+    {k:'sleep', tone:'violet', label:'睡眠时长', icon:'moon'},
+    {k:'steps', tone:'mint', label:'每日步数', icon:'steps'},
+    {k:'rhr', tone:'coral', label:'静息心率', icon:'heart'},
+    {k:'stress', tone:'amber', label:'压力水平', icon:'wind'}
+  ];
+  h+=bents.map(function(b){
+    var m=metricBy(b.k), s=an26Stat(b.k,range);
+    return '<button type="button" class="an26-bcard tone-'+b.tone+'" data-act="anOpenTrend" data-metric="'+b.k+'">'+
+      '<span class="an26-bc-top"><span class="an26-bc-ic">'+icon(b.icon,16)+'</span><span class="an26-bc-name">'+b.label+'</span>'+icon('right',12)+'</span>'+
+      '<span class="an26-bc-val">'+an26Fmt(b.k,s.avg)+(s.avg!=null?'<small>'+m.unit+'</small>':'')+'</span>'+
+      an26Delta(s,b.k,true)+an26SparkSVG(s.series.map(function(x){return x.v;}),m.color)+
+    '</button>';
+  }).join('');
+  h+='</div></section>';
+
+  h+='<section class="an26-tools"><button type="button" data-act="goto" data-tab="ai"><i class="tone-violet">'+icon('sparkles',18)+'</i><b>AI 解读</b><small>问我的数据</small></button>'+
+    '<button type="button" data-act="openReport"><i class="tone-mint">'+icon('file',18)+'</i><b>本周周报</b><small>海报与分享</small></button>'+
+    '<button type="button" data-act="openStatsExport"><i class="tone-blue">'+icon('download',18)+'</i><b>导出数据</b><small>长图 / CSV</small></button>'+
+    '<button type="button" data-act="analysisSub" data-v="habit"><i class="tone-amber">'+icon('clock',18)+'</i><b>节律日历</b><small>作息与关联</small></button></section>';
+
+  h+='<details class="an26-card an26-fold"><summary><span><b>周环比明细</b><small>近 7 天对比再前 7 天</small></span><span class="an26-fold-meta">'+(wc.hasPrev?('变好 '+wc.improved+' · 回落 '+wc.worse):'数据积累中')+'<em>'+icon('down',14)+'</em></span></summary>';
+  if(!wc.hasPrev){
+    h+='<div class="an26-empty-line">满 7 天且上一周期也有记录后，这里会自动标出每项变好或回落。目前已有近 7 天 '+an26Coverage(7)+' 天数据。</div>';
+  } else {
+    h+='<div class="an26-compare-list">'+wc.items.map(function(it){
+      var cur=it.cur==null?'--':(it.id==='steps'?fmtNum(Math.round(it.cur)):(it.digits?it.cur.toFixed(it.digits):String(Math.round(it.cur))));
+      var dt='--';
+      if(it.delta!=null){ var a=Math.abs(it.delta), txt=it.id==='steps'?fmtNum(Math.round(a)):(it.digits?a.toFixed(it.digits):String(Math.round(a))); dt=(it.delta>0?'+':it.delta<0?'−':'±')+txt+' '+it.unit; }
+      return '<div class="an26-cmp-row"><span class="ic">'+icon(it.icon,15)+'</span><span class="nm">'+it.name+'</span><b>'+cur+'<small> '+it.unit+'</small></b><em class="'+it.dir+'">'+dt+'</em></div>';
+    }).join('')+'</div>';
+  }
+  h+='</details>';
+  return h;
+}
+
+function viewAnalysisTrendV26(){
+  var range=UI.range||7, m=metricBy(UI.metric), goal=P.settings.stepGoal;
+  var st=an26Stat(m.k,range), vals=st.series.map(function(x){return x.v;}), valid=st.vals, labels=st.series.map(function(x){return shortDay(x.key);});
+  var a=st.avg, stat3;
+  if(m.k==='steps'){ var hit=valid.filter(function(v){return v>=goal;}).length; stat3='目标达成<b>'+hit+'<small> / '+st.cov+' 天</small></b>'; }
+  else if(m.k==='sleep'){ var hit2=valid.filter(function(v){return v>=P.settings.sleepGoalMin/60;}).length; stat3='目标达成<b>'+hit2+'<small> / '+st.cov+' 天</small></b>'; }
+  else stat3='有效记录<b>'+st.cov+'<small> / '+range+' 天</small></b>';
+  var bestDay='--', lowDay='--';
+  if(valid.length){
+    var pairs=st.series.filter(function(x){return x.v>0;});
+    var hi=pairs.slice().sort(function(x,y){return y.v-x.v;})[0], lo=pairs.slice().sort(function(x,y){return x.v-y.v;})[0];
+    bestDay=shortDay(hi.key); lowDay=shortDay(lo.key);
+  }
+  var h='<section class="an26-lab-controls"><div class="an26-lab-top"><div><b>趋势实验室</b><small>切换指标与周期，所有数字实时重算</small></div>'+an26RangeSeg()+'</div>'+
+    '<div class="an26-metric-rail">'+METRICS.map(function(x){return '<button type="button" class="'+(x.k===m.k?'on':'')+'" data-act="metric" data-v="'+x.k+'" style="'+(x.k===m.k?'--mc:'+x.color+';':'')+'"><i style="background:'+x.color+'"></i>'+x.n+'</button>';}).join('')+'</div></section>';
+  h+='<section class="an26-card an26-chart-panel"><div class="an26-ch-head"><div><span class="an26-ch-title"><i style="background:'+m.color+'"></i>'+m.n+' · 近 '+range+' 天日均</span>'+
+    '<div class="an26-ch-avg">'+(a!=null?m.avgFmt(a):'--')+'<small>'+(a!=null?m.unit:'')+'</small></div></div>'+an26Delta(st,m.k,false)+'</div>';
+  h+='<div class="an26-canvas-box"'+(valid.length?'':' data-empty="1"')+'><canvas id="cv-trend"></canvas></div>';
+  if(!valid.length) h+='<div class="an26-no-data">近 '+range+' 天还没有「'+m.n+'」有效记录。<button type="button" data-act="syncNow">同步试试</button></div>';
+  h+='<div class="an26-chart-kpis"><div><small>最高</small><b>'+(valid.length?fmtStat(m,Math.max.apply(null,valid)):'--')+'</b><em>'+bestDay+'</em></div>'+
+    '<div><small>最低</small><b>'+(valid.length?fmtStat(m,Math.min.apply(null,valid)):'--')+'</b><em>'+lowDay+'</em></div>'+
+    '<div>'+stat3+'</div></div>'+
+    '<div class="an26-insight-note">'+icon('sparkles',15)+'<p>'+esc(metricInsight(m.k,vals,range))+'</p></div></section>';
+
+  h+='<section class="an26-section"><div class="an26-sec-h"><div><h4>六项指标总览</h4><p>近 7 天均值 · 点一下换上方主图</p></div><button class="an26-link" data-act="openStatsExport">导出'+icon('right',12)+'</button></div>'+
+    '<div class="an26-matrix">'+METRICS.map(function(x,i){
+      var xs=metricSeries(x.k,7).map(function(z){return z.v;}), vv=xs.filter(function(v){return v>0;}), av=vv.length?avg(vv):null;
+      return '<button type="button" class="an26-mcard'+(x.k===m.k?' on':'')+'" data-act="metric" data-v="'+x.k+'">'+
+        '<span class="an26-mc-top"><i style="background:'+x.color+'1f;color:'+x.color+'">'+icon(x.icon,14)+'</i><b>'+x.n+'</b></span>'+
+        '<span class="an26-mc-val">'+(av!=null?x.avgFmt(av):'--')+'<small>'+(av!=null?x.unit:'')+'</small></span>'+
+        '<canvas id="cv-cmp-'+i+'"></canvas></button>';
+    }).join('')+'</div></section>';
+
+  h+='<section class="an26-report-dock"><div class="an26-rd-ic">'+icon('file',21)+'</div><div><b>把这段时间做成健康报告</b><p>支持长图分享、CSV 表格与文字摘要</p></div><button type="button" data-act="openReport">生成周报</button></section>';
+  return h;
+}
+
+function viewAnalysisHabitV26(){
+  var reg=buildSleepRegularity(), ep=buildEnergyProfile(), corr=buildCorrelations(), debt=sleepDebt();
+  var h='<section class="an26-rhythm-head"><div class="an26-rh-top"><span class="an26-tag">'+icon('moon',13)+' 节律与关联</span><span class="an26-cov">近 7 晚睡眠 · 近 30 天日历</span></div>';
+  if(reg.ok){
+    h+='<div class="an26-rh-main"><div><small>平均入睡时间</small><b>'+reg.avgBed+'</b><span class="an26-rh-badge">'+reg.level+' · 波动 ±'+reg.std+' 分钟</span></div><p>'+esc(reg.advice)+'</p></div>';
+  } else {
+    h+='<div class="an26-rh-main"><div><small>平均入睡时间</small><b>--:--</b><span class="an26-rh-badge">已有 '+reg.valid+' 晚 · 满 2 晚生成节律</span></div><p>睡前戴好手表并同步，这里会画出你的入睡时间轴和作息稳定度。</p></div>';
+  }
+  h+='</section>';
+
+  h+='<section class="an26-card an26-rhythm-card"><div class="an26-card-h"><div><h4>入睡时间轴</h4><p>越集中，说明生物钟越稳定</p></div>'+(debt.valid?'<span class="an26-mini-pill">睡眠债 '+debt.debtH.toFixed(1)+'h</span>':'')+'</div>';
+  if(!reg.ok){
+    h+='<div class="an26-empty-line">近 7 天有入睡时间的夜晚不足 2 晚。连续记录几晚后，平均入睡、醒来时间和波动范围都会显示在这里。</div>';
+  } else {
+    h+='<div class="reg-head"><div class="reg-badge '+reg.cls+'"><b>'+reg.level+'</b><small>波动 ±'+reg.std+' 分钟</small></div><div class="reg-stats"><div><small>平均入睡</small><b>'+reg.avgBed+'</b></div><div><small>平均醒来</small><b>'+(reg.avgWake||'--')+'</b></div><div><small>睡眠中点</small><b>'+(reg.avgMid||'--')+'</b></div></div></div>';
+    h+='<div class="bed-chart"><div class="bed-track"></div>'+reg.dots.map(function(d){return '<span class="bed-dot'+(d.today?' today':'')+'" style="left:'+d.pos.toFixed(1)+'%" title="'+d.day+' '+d.label+'"><i></i></span>';}).join('')+'</div>'+
+      '<div class="bed-axis"><span>'+reg.lo+'</span><span>'+reg.hi+'</span></div>'+
+      '<div class="bed-nights">'+reg.dots.map(function(d){return '<span class="'+(d.today?'today':'')+'"><b>'+d.day+'</b>'+d.label+'</span>';}).join('')+'</div>';
+  }
+  h+='</section>';
+
+  h+='<section class="an26-card an26-cal-card"><div class="an26-card-h"><div><h4>30 天健康日历</h4><p>点任意日期查看当天完整详情</p></div><span class="an26-mini-pill">可点按</span></div>'+calendarHTML()+'</section>';
+
+  h+='<section class="an26-card an26-energy-card"><div class="an26-card-h"><div><h4>精力时段画像</h4><p>来自近 14 天心率相对静息值的变化</p></div></div>';
+  if(!ep.ok){
+    h+='<div class="an26-empty-line">心率采样还不够（目前 '+ep.days+' 天 / '+ep.total+' 个点，至少 2 天且 10 个点）。手表同步心率后会生成你的高能时段。</div>';
+  } else {
+    var maxAbs=10; ep.blocks.forEach(function(b){if(b.avgRel!=null) maxAbs=Math.max(maxAbs,Math.abs(b.avgRel));});
+    h+='<div class="ep-bars">'+ep.blocks.map(function(b){var hh=b.avgRel==null?8:Math.round(14+Math.abs(b.avgRel)/maxAbs*68);return '<div class="ep-col '+b.tone+'"><span class="ep-val">'+(b.avgRel==null?'--':signedNum(b.avgRel,0))+'</span><i style="height:'+hh+'%"></i><b>'+b.name+'</b><small>'+b.range+'</small></div>';}).join('')+'</div>'+
+      '<div class="an26-insight-note">'+icon('plan',15)+'<p>'+(ep.best.length?('<b>相对高能：</b>'+ep.best.map(function(b){return b.name+' '+b.range;}).join('、')+'。适合安排最费脑的任务。'):'')+(ep.lows.length?('<br><b>相对低谷：</b>'+ep.lows[0].name+'，适合错题整理或休息。'):'')+'</p></div>'+
+      '<p class="an26-disclaimer">'+icon('info',12)+' 心率受走动和运动影响，这里反映身体活跃度节律，不等同于注意力测量。</p>';
+  }
+  h+='</section>';
+
+  h+='<section class="an26-card an26-corr-card"><div class="an26-card-h"><div><h4>数据关联发现</h4><p>把睡眠、步数、心率和心情放在一起看</p></div></div>';
+  if(!corr.items.length){
+    h+='<div class="an26-empty-line">至少需要 2–3 天的交叉记录（例如睡眠+步数）才能做分组比较。当前可比较样本还不够。</div>';
+  } else {
+    h+='<div class="corr-list">'+corr.items.map(function(c){return '<div class="corr-item tone-'+c.tone+'"><span class="ci">'+icon(c.icon,16)+'</span><div><b>'+esc(c.title)+'<em>样本 '+c.n+' 天</em></b><p>'+esc(c.detail)+'</p></div></div>';}).join('')+'</div>'+
+      '<p class="an26-disclaimer">'+icon('info',12)+' 相关性说明「一起变化」，不代表因果关系；样本较少时仅作参考。</p>';
+  }
+  h+='</section>';
+  return h;
+}
+
 function viewAnalysis(){
   var sub=UI.analysisSub||'insight';
-  var seg='<div class="seg an-seg v24-an-seg">'+[
-    {id:'insight', n:'智能洞察'}, {id:'trend', n:'趋势图表'}, {id:'escort', n:'元气护航'}
-  ].map(function(x){ return '<button class="'+(sub===x.id?'on':'')+'" data-act="analysisSub" data-v="'+x.id+'">'+x.n+'</button>'; }).join('')+'</div>';
-  var exportStrip='<button class="v24-export-strip" data-act="openStatsExport"><span class="ves-ic">'+icon('download',17)+'</span><span><b>统计导出与分享</b><small>长图 · CSV · JSON · 文字摘要</small></span><span class="ves-go">'+icon('right',15)+'</span></button>';
+  if(sub==='overview') sub='insight';
   var body;
-  if(sub==='trend') body=viewTrend();
-  else if(sub==='escort') body=viewEscort();
-  else body=viewAnalysisInsight();
-  return analysisHeroV24()+seg+exportStrip+body;
+  if(sub==='trend') body=viewAnalysisTrendV26();
+  else if(sub==='habit') body=viewAnalysisHabitV26();
+  else if(sub==='escort') body='<div class="an26-escort">'+viewEscort()+'</div>';
+  else body=viewAnalysisInsightV26();
+  var tabs=[
+    {id:'insight',n:'洞察',ic:'sparkles'},
+    {id:'trend',n:'趋势',ic:'trend'},
+    {id:'habit',n:'节律',ic:'clock'},
+    {id:'escort',n:'护航',ic:'shield'}
+  ];
+  return '<header class="an26-head"><div><span class="an26-kicker">HEALTH INSIGHTS</span><h2>分析</h2><p>不是罗列数字，而是告诉你下一步做什么</p></div>'+
+    '<div class="an26-head-acts"><button type="button" data-act="openReport" aria-label="本周健康报告">'+icon('share',17)+'</button><button type="button" class="primary" data-act="openStatsExport">'+icon('download',15)+'导出</button></div></header>'+
+    '<nav class="an26-nav" role="tablist" aria-label="分析视图">'+tabs.map(function(t){return '<button type="button" role="tab" aria-selected="'+(sub===t.id)+'" class="'+(sub===t.id?'on':'')+'" data-act="analysisSub" data-v="'+t.id+'">'+icon(t.ic,14)+'<span>'+t.n+'</span></button>';}).join('')+'</nav>'+
+    '<div class="an26-body" data-sub="'+sub+'">'+body+'</div>';
 }
 
 /* ---------------- 元气护航：手表本身没有的原创功能 ---------------- */
@@ -5648,6 +6150,7 @@ function aiLoadCfg(){
     AiNative.aiConfig().then(function(r){
       if(r && r.hasKey!==undefined){ AIState.hasKey=!!r.hasKey; AIState.baseUrl=r.baseUrl||''; AIState.model=r.model||''; }
       if(r && r.baseUrl){ P.ai.baseUrl=r.baseUrl; P.ai.model=r.model||P.ai.model; }
+      if(!AIState.hasKey && P.ai.keyVault && P.sync && P.sync.pass){ importAiKeyVault(P.ai.keyVault, P.ai).then(function(){ if(UI.tab==='ai') queueRender(); }); }
       if(UI.tab==='ai') queueRender();
     }).catch(function(){});
   }catch(e){}
@@ -5664,12 +6167,12 @@ function aiRun(){
   aiRequest(AI_SYSTEM, aiModePrompt(mode, snap), maxTok).then(function(r){
     var rep=aiParseReport(r.text);
     var nowAt=Date.now();
-    P.ai.lastReport=rep; P.ai.raw=rep.raw||r.text||''; P.ai.reportAt=nowAt; P.ai.mode=mode; P.ai.chat=[];
+    P.ai.lastReport=rep; P.ai.raw=rep.raw||r.text||''; P.ai.reportAt=nowAt; P.ai.mode=mode;
     if(rep && (rep.summary || (rep.findings||[]).length || (rep.dimensions||[]).length)){
       P.ai.history=normalizeAiHistory((P.ai.history||[]).concat([{ id:'ai'+nowAt, mode:mode, report:rep, raw:P.ai.raw, reportAt:nowAt, model:AIState.model||P.ai.model||'' }]));
     }
-    save(); UI.ai.busy=false; UI.ai.err=''; render();
-    toast('AI 分析完成');
+    save(); scheduleCloudSync(true); UI.ai.busy=false; UI.ai.err=''; render();
+    toast('AI 分析完成，已保存并安排同步');
     setTimeout(function(){ try{ var el=$('ai-result'); if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }, 120);
   }).catch(function(e){
     UI.ai.busy=false; UI.ai.err=(e&&e.message)||'AI 请求失败'; render(); toast('AI 分析失败：'+UI.ai.err);
@@ -5680,13 +6183,13 @@ function aiAsk(text){
   var q=(typeof text==='string'?text:($('ai-q')&&$('ai-q').value||'')).trim();
   if(!q){ toast('输入你想问的问题'); return; }
   if(!AIState.hasKey){ toast('先配置自己的 API Key'); openSheet('aiConfig'); return; }
-  UI.ai.askBusy=true; UI.ai.err=''; P.ai.chat=P.ai.chat||[]; P.ai.chat.push({role:'user', text:q.slice(0,300), ts:Date.now()}); save(); render();
+  UI.ai.askBusy=true; UI.ai.err=''; P.ai.chat=P.ai.chat||[]; P.ai.chat.push({role:'user', text:q.slice(0,500), ts:Date.now(), id:uid()}); save(); render();
   var rep=P.ai.lastReport||{};
   var history=P.ai.chat.slice(-6).map(function(m){ return (m.role==='user'?'用户：':'AI：')+m.text; }).join('\n');
   var prompt='【我的健康数据快照】\n'+JSON.stringify(aiSnapshot())+'\n\n【上次 AI 分析】\n'+JSON.stringify({title:rep.title, summary:rep.summary, findings:(rep.findings||[]).slice(0,5), dimensions:(rep.dimensions||[]).slice(0,4), actions:(rep.actions||[]).slice(0,5), focus_tip:rep.focus_tip})+
     '\n\n【最近对话】\n'+history+'\n\n请回答我最后的问题。必须结合快照里的 userProfile（年龄、年级、作息、目标、困扰、病史等）与真实数据，不要给通用模板。用中文，先直接给结论，再给数据依据和 2-4 条具体可执行的步骤（写清时间、时长或做法），控制在 320-550 字；不用 JSON，用简洁分点；引用具体数值时不要编造，缺少数据要说明；不做医学诊断，不推荐自行用药。';
   aiRequest(AI_SYSTEM, prompt, 1100).then(function(r){
-    P.ai.chat.push({role:'assistant', text:String(r.text||'').slice(0,1600), ts:Date.now()}); P.ai.chat=P.ai.chat.slice(-20); save();
+    P.ai.chat.push({role:'assistant', text:String(r.text||'').slice(0,2400), ts:Date.now(), id:uid()}); P.ai.chat=P.ai.chat.slice(-100); save(); scheduleCloudSync(true);
     UI.ai.askBusy=false; render(); toast('已回复');
     setTimeout(function(){ try{ var log=$('ai-chat-log'); if(log && log.scrollIntoView) log.scrollIntoView({behavior:'smooth',block:'end'}); }catch(e){} }, 100);
   }).catch(function(e){
@@ -5708,8 +6211,15 @@ function aiSaveCfg(){
       UI.ai.cfgSaving=false;
       if(!r || !r.ok) throw new Error((r&&r.message)||'保存失败');
       AIState.hasKey=!!r.hasKey; AIState.baseUrl=r.baseUrl||base; AIState.model=r.model||model; AIState.test=''; AIState.testMsg='';
-      P.ai.baseUrl=AIState.baseUrl; P.ai.model=AIState.model; save();
-      closeSheet(); render(); toast('AI 配置已保存，正在测试连接…'); aiTest();
+      P.ai.baseUrl=AIState.baseUrl; P.ai.model=AIState.model; P.ai.cfgAt=Date.now();
+      prepareAiSyncVault(key||'').then(function(pr){
+        P.ai.keyVault=P.ai.keyVault||null;
+        P.sync.aiKeyNote=pr.ok?(syncConfigured()?'Key 已 AES-GCM 加密，正在同步':'Key 已加密暂存，连接坚果云后自动同步'):'Key 已保存到本机（未生成同步密文）';
+        save();
+      }).catch(function(){}).then(function(){
+        closeSheet(); render(); toast('AI 配置已保存，Key、总结和聊天将一起同步'); aiTest();
+        if(syncConfigured()) setTimeout(function(){ cloudSyncNow({silent:true}); }, 700);
+      });
     }).catch(function(e){ UI.ai.cfgSaving=false; toast('保存失败：'+((e&&e.message)||e)); });
   }catch(e){ UI.ai.cfgSaving=false; toast('保存失败：'+((e&&e.message)||e)); }
 }
@@ -5825,9 +6335,10 @@ function viewAI(){
   html+='<section class="ai-hero"><div class="ai-hero-top"><span class="ai-badge">'+icon('sparkles',13)+' AI 健康教练</span><span class="ai-model-chip">'+esc(mname)+'</span></div>'+
     '<h2>让 AI 读懂你的<br>身体趋势与精力节奏</h2>'+
     '<p>把健康档案、近 14 天明细与 30 天趋势交给 AI，每条建议都围绕你本人。使用你自己的 API Key，不经过我们的服务器。</p>'+
-    '<div class="ai-hero-chips"><span>'+icon('shield',11)+' Key 仅存本机</span><span>'+icon('moon',11)+' 睡眠解读</span><span>'+icon('plan',11)+' 学习精力</span></div></section>';
+    '<div class="ai-hero-chips"><span>'+icon('shield',11)+' Key 加密同步</span><span>'+icon('moon',11)+' 睡眠解读</span><span>'+icon('plan',11)+' 学习精力</span></div></section>';
+  html+='<div class="card ai-sync-card"><div class="asc-top"><span class="asc-ic">'+icon('shield',17)+'</span><div><b>Key · 总结 · 聊天记录同步</b><small>'+(P.sync.aiKeyNote?esc(P.sync.aiKeyNote):(syncConfigured()?'同步时会加密上传/自动导入 Key':'连接坚果云后一次同步到另一台设备'))+'</small></div><button type="button" data-act="aiSyncAll">'+(syncConfigured()?'立即同步':'去连接')+'</button></div><div class="asc-stats"><span>Key：<b>'+(P.ai.keyVault?'已加密':'未加密')+'</b></span><span>总结：<b>'+aiHistoryWithCurrent().length+' 份</b></span><span>聊天：<b>'+P.ai.chat.length+' 条</b></span></div></div>';
   if(!AIState.hasKey){
-    html+='<div class="card ai-setup"><div class="ai-setup-ic">'+icon('sparkles',26)+'</div><h3>接入你自己的 AI</h3><p>支持 DeepSeek、通义千问、Kimi、硅基流动、OpenAI 等兼容服务。配置一次，之后一键分析。</p><button class="btn primary ai-btn" data-act="openAiConfig">'+icon('sparkles',16)+'配置我的 API Key</button><div class="ai-provider-row">DeepSeek · 通义千问 · Kimi · 硅基流动 · OpenAI</div><div class="ai-note" style="text-align:left">'+icon('shield',12)+' API Key 只保存在手机 App 的私有存储，不会写进网页数据库，也不会上传到我们的服务器；分析时数据会直接发送给你选择的服务商。</div></div>';
+    html+='<div class="card ai-setup"><div class="ai-setup-ic">'+icon('sparkles',26)+'</div><h3>接入你自己的 AI</h3><p>支持 DeepSeek、通义千问、Kimi、硅基流动、OpenAI 等兼容服务。配置一次，之后一键分析。</p><button class="btn primary ai-btn" data-act="openAiConfig">'+icon('sparkles',16)+'配置我的 API Key</button><div class="ai-provider-row">DeepSeek · 通义千问 · Kimi · 硅基流动 · OpenAI</div><div class="ai-note" style="text-align:left">'+icon('shield',12)+' API Key 保存在系统 Keychain/私有存储；只有在你开启坚果云同步时，才用应用密码加密成密文同步到你自己的坚果云，我们从不接触明文。</div></div>';
   } else {
     html+='<div class="ai-toolbar"><span class="ai-key-ok">'+icon('check',12)+' 已配置 '+esc(mname)+'</span><button class="btn ghost sm" data-act="openAiConfig">'+icon('edit',13)+'修改配置 / 测试</button></div>';
     var vpc=profileCompleteness();
@@ -5949,6 +6460,120 @@ function aiHistoryWithCurrent(){
   if(cur && !hist.some(function(e){ return e.reportAt===cur.reportAt; })) hist=normalizeAiHistory(hist.concat([cur]));
   return hist;
 }
+/* 2.7.0：AI 配置、总结、聊天与「端侧加密后的 API Key 密文」同步。
+   明文 API Key 绝不写入 P、localStorage 或上传 JSON；只在本函数栈内短暂存在并立即 AES-GCM 加密。 */
+function sanitizeAiKeyVault(v){
+  if(!v || typeof v!=='object' || v.v!==1) return null;
+  if(typeof v.salt!=='string' || typeof v.iv!=='string' || typeof v.data!=='string' || !v.salt || !v.iv || !v.data) return null;
+  if(v.salt.length>48 || v.iv.length>48 || v.data.length>16000) return null;
+  return { v:1, alg:'AES-GCM-256', kdf:'PBKDF2-SHA256', iter:clamp(Math.round(num(v.iter))||150000,60000,600000),
+           salt:v.salt, iv:v.iv, data:v.data, updatedAt:num(v.updatedAt) };
+}
+function aiB64FromBytes(bytes){
+  var bin=''; for(var i=0;i<bytes.length;i++) bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function aiBytesFromB64(str){
+  var bin=atob(str), out=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function aiDeriveAesKey(pass, saltBytes, iter){
+  if(!window.crypto || !window.crypto.subtle) return Promise.reject(new Error('当前环境不支持 AES-GCM 加密'));
+  var enc=new TextEncoder();
+  return crypto.subtle.importKey('raw', enc.encode(String(pass||'')), 'PBKDF2', false, ['deriveKey']).then(function(km){
+    return crypto.subtle.deriveKey({name:'PBKDF2', salt:saltBytes, iterations:iter||150000, hash:'SHA-256'}, km, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  });
+}
+function aiEncryptKeyVault(plain, pass){
+  if(!pass) return Promise.reject(new Error('缺少同步应用密码'));
+  var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12)), iter=150000;
+  return aiDeriveAesKey(pass, salt, iter).then(function(ck){
+    return crypto.subtle.encrypt({name:'AES-GCM', iv:iv}, ck, new TextEncoder().encode(JSON.stringify({
+      apiKey:String(plain.apiKey||''), baseUrl:String(plain.baseUrl||'').slice(0,200), model:String(plain.model||'').slice(0,80)
+    })));
+  }).then(function(buf){
+    return { v:1, alg:'AES-GCM-256', kdf:'PBKDF2-SHA256', iter:iter, salt:aiB64FromBytes(salt), iv:aiB64FromBytes(iv), data:aiB64FromBytes(new Uint8Array(buf)), updatedAt:Date.now() };
+  });
+}
+function aiDecryptKeyVault(vault, pass){
+  var v=sanitizeAiKeyVault(vault);
+  if(!v) return Promise.reject(new Error('加密配置格式无效'));
+  if(!pass) return Promise.reject(new Error('尚未填写坚果云应用密码'));
+  try{
+    var salt=aiBytesFromB64(v.salt), iv=aiBytesFromB64(v.iv), data=aiBytesFromB64(v.data);
+    return aiDeriveAesKey(pass, salt, v.iter).then(function(ck){
+      return crypto.subtle.decrypt({name:'AES-GCM', iv:iv}, ck, data);
+    }).then(function(buf){
+      var obj=JSON.parse(new TextDecoder().decode(buf));
+      if(!obj || typeof obj.apiKey!=='string' || !obj.apiKey.trim()) throw new Error('Key 内容为空');
+      return { apiKey:obj.apiKey.trim(), baseUrl:String(obj.baseUrl||'').trim(), model:String(obj.model||'').trim() };
+    });
+  }catch(e){ return Promise.reject(e); }
+}
+function aiNativeCall(method, opts){
+  return new Promise(function(resolve){
+    if(!AiNative || typeof AiNative[method]!=='function'){ resolve({ok:false, __missing:true}); return; }
+    try{
+      var r=AiNative[method](opts||{});
+      if(r && typeof r.then==='function') r.then(function(v){ resolve(v||{}); }, function(e){ resolve({ok:false, message:(e&&e.message)||String(e||'失败')}); });
+      else resolve(r||{});
+    }catch(e){ resolve({ok:false, message:(e&&e.message)||String(e||'失败')}); }
+  });
+}
+function exportNativeAiKey(){
+  return aiNativeCall('aiExport', {}).then(function(r){
+    return { supported:!r.__missing, apiKey:String(r.apiKey||'').trim(), baseUrl:String(r.baseUrl||AIState.baseUrl||P.ai.baseUrl||'').trim(), model:String(r.model||AIState.model||P.ai.model||'').trim() };
+  });
+}
+function prepareAiSyncVault(explicitKey){
+  if(!P.sync || !P.sync.pass) return Promise.resolve({ ok:false, code:'noPass' });
+  var fromExport=null;
+  return Promise.resolve(explicitKey ? {apiKey:String(explicitKey).trim(), baseUrl:'', model:''} : exportNativeAiKey()).then(function(ex){
+    if(!ex) ex={apiKey:''};
+    if(!explicitKey) fromExport=ex;
+    var key=String(ex.apiKey||'').trim();
+    if(key){
+      var base=String(ex.baseUrl||AIState.baseUrl||P.ai.baseUrl||'https://api.deepseek.com/chat/completions').trim();
+      var model=String(ex.model||AIState.model||P.ai.model||'deepseek-chat').trim();
+      return aiEncryptKeyVault({apiKey:key, baseUrl:base, model:model}, P.sync.pass).then(function(vault){
+        P.ai.keyVault=vault; P.ai.baseUrl=base; P.ai.model=model;
+        return { ok:true, code:'prepared', baseUrl:base, model:model };
+      });
+    }
+    if(fromExport && !fromExport.supported) return { ok:false, code:'needNativeExport' };
+    if(P.ai.keyVault) return aiDecryptKeyVault(P.ai.keyVault, P.sync.pass).then(function(){ return { ok:true, code:'reusedVault' }; }, function(){ return { ok:false, code:'vaultPassMismatch' }; });
+    return { ok:false, code:ex.apiKey===undefined?'needNativeExport':'noLocalKey' };
+  });
+}
+function importAiKeyVault(vault, remoteAi){
+  var v=sanitizeAiKeyVault(vault), rai=remoteAi||{};
+  if(!v) return Promise.resolve({ state:'noVault' });
+  if(!P.sync || !P.sync.pass) return Promise.resolve({ state:'noPass' });
+  var alreadySameVault=(P.ai.keyVault && P.ai.keyVault.data===v.data);
+  return aiDecryptKeyVault(v, P.sync.pass).then(function(plain){
+    var base=plain.baseUrl||String(rai.baseUrl||AIState.baseUrl||P.ai.baseUrl||'https://api.deepseek.com/chat/completions');
+    var model=plain.model||String(rai.model||AIState.model||P.ai.model||'deepseek-chat');
+    P.ai.keyVault=v; P.ai.baseUrl=base; P.ai.model=model;
+    if(alreadySameVault && AIState.hasKey) return { state:'same' };
+    return exportNativeAiKey().then(function(ex){
+      if(ex.supported && ex.apiKey && ex.apiKey===plain.apiKey && (!ex.baseUrl||ex.baseUrl===base) && (!ex.model||ex.model===model)){
+        AIState.hasKey=true; AIState.baseUrl=base; AIState.model=model;
+        return { state:'same' };
+      }
+      return aiNativeCall('aiSave', { baseUrl:base, model:model, apiKey:plain.apiKey }).then(function(sr){
+        if(sr && sr.ok){
+          AIState.hasKey=true; AIState.baseUrl=base; AIState.model=model; AIState.test=''; AIState.testMsg='';
+          P.ai.baseUrl=base; P.ai.model=model;
+          return { state:'imported', baseUrl:base, model:model };
+        }
+        return { state:sr&&sr.__missing?'previewOnly':'saveFailed', baseUrl:base, model:model };
+      });
+    });
+  }).catch(function(e){
+    return { state:'decryptFailed', message:(e&&e.message)||'Key 解密失败' };
+  });
+}
 function syncPayload(){
   var s=P.settings;
   return {
@@ -5958,6 +6583,8 @@ function syncPayload(){
     days:P.days, hr:P.hr, water:P.water, mood:P.mood, checkins:P.checkins, focusLog:P.focusLog,
     weight:P.weight, bp:P.bp, relaxLog:P.relaxLog, hydraLog:P.hydraLog, focusActive:P.focusActive||null, miCloudAt:num(P.miCloudAt),
     ai:{ lastReport:P.ai.lastReport||null, raw:String(P.ai.raw||'').slice(0,60000), reportAt:P.ai.reportAt||0, mode:P.ai.mode||'daily',
+         provider:P.ai.provider||'deepseek', baseUrl:String(AIState.baseUrl||P.ai.baseUrl||'').slice(0,200), model:String(AIState.model||P.ai.model||'').slice(0,80), cfgAt:num(P.ai.cfgAt),
+         keyVault:sanitizeAiKeyVault(P.ai.keyVault),
          chat:normalizeAiChat(P.ai.chat), history:aiHistoryWithCurrent() }
   };
 }
@@ -6028,7 +6655,9 @@ function syncCounts(m){
     weight:(m.weight||[]).length,
     bp:(m.bp||[]).length,
     focus:(m.focusLog||[]).length,
-    ai:(m.ai && Array.isArray(m.ai.history)?m.ai.history.length:0)
+    ai:(m.ai && Array.isArray(m.ai.history)?m.ai.history.length:0),
+    aiChat:(m.ai && Array.isArray(m.ai.chat)?m.ai.chat.length:0),
+    aiKey:(m.ai && m.ai.keyVault)?1:0
   };
 }
 function mergeSyncPayload(a, b){
@@ -6078,15 +6707,18 @@ function mergeSyncPayload(a, b){
   out.relaxLog=syncMergeList(a.relaxLog,b.relaxLog,idKey).sort(function(x,y){ return (x.ts||0)-(y.ts||0); });
   out.hydraLog=syncMergeList(a.hydraLog,b.hydraLog,idKey).sort(function(x,y){ return (x.ts||0)-(y.ts||0); });
   out.focusActive=a.focusActive||b.focusActive||null;
-  // ai: 当前报告取较新；全部历史报告按 id 合并去重；追问记录合并去重
+  // ai: 当前报告取较新；全部历史报告按 id 合并去重；聊天记录按完整内容并集保留；配置按 cfgAt 取新；Key 密文取 updatedAt 最新者
   var aa=a.ai||{}, ab=b.ai||{};
   var winAi=(ab.reportAt||0)>(aa.reportAt||0)?ab:aa; if(!winAi.lastReport) winAi=(aa.lastReport?aa:ab);
+  var cfgNew=(ab.cfgAt||0)>(aa.cfgAt||0)?ab:aa, cfgOld=(ab.cfgAt||0)>(aa.cfgAt||0)?aa:ab;
   function mergeChat(ca,cb){
-    var map={}, arr=[]; (normalizeAiChat(ca)).concat(normalizeAiChat(cb)).forEach(function(m){ var k=(m.ts||0)+'|'+m.role+'|'+m.text.slice(0,24); if(!map[k]){ map[k]=1; arr.push(m); } });
-    arr.sort(function(x,y){ return (x.ts||0)-(y.ts||0); }); return arr.slice(-60);
+    var map={}, arr=[]; (normalizeAiChat(ca)).concat(normalizeAiChat(cb)).forEach(function(m){ var k=(m.id||'')+'|'+(m.ts||0)+'|'+m.role+'|'+m.text; if(!map[k]){ map[k]=1; arr.push(m); } });
+    arr.sort(function(x,y){ return (x.ts||0)-(y.ts||0); }); return arr.slice(-100);
   }
+  var kvA=sanitizeAiKeyVault(aa.keyVault), kvB=sanitizeAiKeyVault(ab.keyVault), kv=(kvA&&kvB)?((kvB.updatedAt>=kvA.updatedAt)?kvB:kvA):(kvA||kvB);
   out.ai={ lastReport:winAi.lastReport||null, raw:String(winAi.raw||'').slice(0,60000), reportAt:winAi.reportAt||0, mode:winAi.mode||'daily',
-    chat:mergeChat(aa.chat,ab.chat), history:normalizeAiHistory((aa.history||[]).concat(ab.history||[])) };
+    provider:String(cfgNew.provider||cfgOld.provider||'deepseek').slice(0,30), baseUrl:String(cfgNew.baseUrl||cfgOld.baseUrl||'').slice(0,200), model:String(cfgNew.model||cfgOld.model||'').slice(0,80), cfgAt:Math.max(num(aa.cfgAt),num(ab.cfgAt)),
+    keyVault:kv, chat:mergeChat(aa.chat,ab.chat), history:normalizeAiHistory((aa.history||[]).concat(ab.history||[])) };
   out.miCloudAt=Math.max(num(a.miCloudAt), num(b.miCloudAt));
   return out;
 }
@@ -6116,7 +6748,10 @@ function applySyncPayload(m){
     P.hydraLog=Array.isArray(m.hydraLog)?m.hydraLog.slice(-400):[];
     P.focusActive=m.focusActive||null;
     if(num(m.miCloudAt)>num(P.miCloudAt)) P.miCloudAt=num(m.miCloudAt);
-    var ai=m.ai||{}; P.ai.lastReport=ai.lastReport||null; P.ai.raw=String(ai.raw||'').slice(0,60000); P.ai.reportAt=num(ai.reportAt); P.ai.mode=ai.mode||'daily'; P.ai.chat=normalizeAiChat(ai.chat); P.ai.history=normalizeAiHistory(ai.history);
+    var ai=m.ai||{}; P.ai.lastReport=ai.lastReport||null; P.ai.raw=String(ai.raw||'').slice(0,60000); P.ai.reportAt=num(ai.reportAt); P.ai.mode=ai.mode||'daily';
+    P.ai.provider=ai.provider||P.ai.provider||'deepseek'; P.ai.baseUrl=String(ai.baseUrl||P.ai.baseUrl||''); P.ai.model=String(ai.model||P.ai.model||''); P.ai.cfgAt=num(ai.cfgAt)||num(P.ai.cfgAt);
+    P.ai.keyVault=sanitizeAiKeyVault(ai.keyVault)||P.ai.keyVault||null;
+    P.ai.chat=normalizeAiChat(ai.chat); P.ai.history=normalizeAiHistory(ai.history);
     prune(); save();
   } finally { UI.syncApplying=false; }
 }
@@ -6178,51 +6813,72 @@ function syncShortRel(rel){
 }
 function cloudSyncNow(opts){
   opts=opts||{}; var silent=!!opts.silent;
-  if(UI.syncBusy) return Promise.resolve(false);
+  if(UI.syncBusy) { if(!silent) UI.syncAgain=true; return Promise.resolve(false); }
   if(!syncConfigured()){ if(!silent){ toast('先配置坚果云账号和应用密码'); openSheet('cloudSync'); } return Promise.resolve(false); }
-  UI.syncBusy=true; UI.syncErr=false; UI.syncMsg=(opts.downloadOnly?'正在从坚果云读取云端数据…':'正在读取坚果云文件、旧路径备份并合并…'); UI.syncDetail='';
-  if(UI.tab==='me') render(); syncSheetMsgRefresh();
+  UI.syncBusy=true; UI.syncErr=false; UI.syncMsg='正在加密本机 AI Key 并整理同步数据…'; UI.syncDetail=''; UI.syncAgain=false;
+  if(UI.tab==='me'||UI.tab==='ai') render(); syncSheetMsgRefresh();
 
   var primary=syncRel();
   var candidates=syncCandidateRels(primary);
-  var localBefore=syncCounts(syncPayload());
+  var localBefore={};
   var sources=[];
   var warnings=[];
-  var merged=syncPayload();
+  var merged=null;
   var primaryError=null;
+  var prepResult=null, keyImport=null, aiKeyText='';
 
-  // 主文件必须严格校验；旧版本遗留路径只作为恢复来源，损坏时不能阻断主文件同步。
-  return syncReadRemoteFile(primary).then(function(main){
-    if(main.exists){
-      sources.push(main);
-      merged=mergeSyncPayload(merged, main.payload);
-    }
-    var secondaryRels=candidates.filter(function(r){ return r!==primary; });
-    return secondaryRels.reduce(function(chain, rel){
-      return chain.then(function(){
-        return syncReadRemoteFile(rel).then(function(sr){
-          if(sr.exists){
-            sources.push(sr);
-            merged=mergeSyncPayload(merged, sr.payload);
-          }
-        }).catch(function(e){
-          warnings.push(syncShortRel(rel)+'：'+((e&&e.message)||'读取失败'));
+  return prepareAiSyncVault().catch(function(e){ return { ok:false, code:'error', message:(e&&e.message)||'加密失败' }; }).then(function(pr){
+    prepResult=pr||{};
+    merged=syncPayload();
+    localBefore=syncCounts(merged);
+    UI.syncMsg='正在读取坚果云文件并合并健康与 AI 数据…';
+    syncSheetMsgRefresh();
+    return syncReadRemoteFile(primary).then(function(main){
+      if(main.exists){
+        sources.push(main);
+        merged=mergeSyncPayload(merged, main.payload);
+      }
+      var secondaryRels=candidates.filter(function(r){ return r!==primary; });
+      return secondaryRels.reduce(function(chain, rel){
+        return chain.then(function(){
+          return syncReadRemoteFile(rel).then(function(sr){
+            if(sr.exists){
+              sources.push(sr);
+              merged=mergeSyncPayload(merged, sr.payload);
+            }
+          }).catch(function(e){
+            warnings.push(syncShortRel(rel)+'：'+((e&&e.message)||'读取失败'));
+          });
         });
-      });
-    }, Promise.resolve());
-  }, function(e){
-    primaryError=e;
-    return Promise.resolve();
+      }, Promise.resolve());
+    }, function(e){
+      primaryError=e;
+    });
   }).then(function(){
     if(primaryError) throw primaryError;
+    UI.syncMsg='正在把加密的 AI Key 导入本机安全存储…';
+    syncSheetMsgRefresh();
+    return importAiKeyVault(merged.ai && merged.ai.keyVault, merged.ai);
+  }).then(function(ki){
+    keyImport=ki||{state:'noVault'};
+    if(keyImport.state==='imported'){ aiKeyText='AI Key 已自动导入'; if(keyImport.baseUrl) merged.ai.baseUrl=keyImport.baseUrl; if(keyImport.model) merged.ai.model=keyImport.model; }
+    else if(keyImport.state==='same') aiKeyText='AI Key 已同步（两端一致）';
+    else if(keyImport.state==='decryptFailed') aiKeyText='AI 总结/聊天已同步，但 Key 解密失败（两端应用密码需一致）';
+    else if(keyImport.state==='previewOnly') aiKeyText='预览环境不写入系统 Key';
+    else if(merged.ai && merged.ai.keyVault) aiKeyText='AI Key 已加密随同步保存';
+    else if(prepResult.code==='needNativeExport') aiKeyText='AI Key 需安装本次完整包后免输入同步';
+    else if(prepResult.code==='noLocalKey') aiKeyText='本机暂无 Key';
+    else aiKeyText='AI Key 待加密同步';
+    P.sync.aiKeyNote=aiKeyText;
 
     merged.updatedAt=Date.now();
     merged.device=syncDeviceLabel();
     merged.appVersion=APP_VER;
     var counts=syncCounts(merged);
+    merged._aiReportCount=aiHistoryWithCurrent().length;
+    var reportTotal=Math.max(counts.ai, (merged.ai&&Array.isArray(merged.ai.history)?merged.ai.history.length:0));
+    delete merged._aiReportCount;
 
-    // 多路径并存通常是旧版根文件/新版文件夹迁移造成的。把同一份合并结果回写到
-    // 主路径和所有已存在的旧路径，让尚未升级的安卓端仍能从原文件读到 iPhone 合并结果。
     var targetRels=[primary];
     sources.forEach(function(s){ if(s.exists && targetRels.indexOf(s.rel)<0) targetRels.push(s.rel); });
 
@@ -6237,6 +6893,7 @@ function cloudSyncNow(opts){
       });
     }, Promise.resolve()).then(function(){
       applySyncPayload(merged);
+      if(keyImport.baseUrl){ P.ai.baseUrl=keyImport.baseUrl; P.ai.model=keyImport.model||P.ai.model; AIState.baseUrl=keyImport.baseUrl; AIState.model=P.ai.model; }
       try{ applyTheme(); }catch(e){}
       try{ if(typeof drawCharts==='function') drawCharts(); }catch(e){}
       try{ if(Bridge) pushReminders(); }catch(e){}
@@ -6246,22 +6903,18 @@ function cloudSyncNow(opts){
       P.sync.lastError='';
       P.sync.diag={
         at:P.sync.lastSync, primary:primary, candidates:candidates, targets:targetRels,
-        localBefore:localBefore, merged:counts,
+        localBefore:localBefore, merged:counts, aiKeyState:keyImport.state,
         sources:sources.map(function(s){ return {rel:s.rel, device:s.device, updatedAt:s.updatedAt, appVersion:s.appVersion, counts:s.counts}; }),
         warnings:warnings
       };
 
       var detailParts=[
-        counts.activeDays+' 天有健康数据',
-        counts.sleep+' 天睡眠',
-        counts.water+' 天饮水',
-        counts.weight+' 条体重',
-        counts.bp+' 条血压',
-        counts.ai+' 份 AI'
+        counts.activeDays+' 天有健康数据', counts.sleep+' 天睡眠', counts.water+' 天饮水',
+        'AI：'+aiKeyText+' · 总结 '+reportTotal+' 份 · 聊天 '+counts.aiChat+' 条'
       ];
       var detail;
       if(!sources.length){
-        detail='首次同步：已把本机数据上传到 '+syncShortRel(primary)+'（'+detailParts.join(' · ')+'）';
+        detail='首次同步：已把数据上传到 '+syncShortRel(primary)+'（'+detailParts.join(' · ')+'）';
       } else {
         detail='已合并 '+sources.length+' 个云端文件（'+detailParts.join(' · ')+'）';
         var srcBrief=sources.map(function(s){
@@ -6270,15 +6923,21 @@ function cloudSyncNow(opts){
         if(srcBrief) detail+='。来源：'+srcBrief;
       }
       if(counts.activeDays===0){
-        detail+='。当前合并结果没有步数、睡眠、心率等健康日记录；若安卓端刚读取完，请在安卓端点一次「立即同步」，并确认两端同步文件名一致。';
+        detail+='。当前合并结果没有步数、睡眠等健康日记录；请确认安卓端已读取手表数据并点过立即同步。';
       }
       if(warnings.length) detail+='。部分旧路径提示：'+warnings.slice(0,2).join('；');
 
       UI.syncBusy=false; UI.syncErr=false; UI.syncMsg=''; UI.syncDetail=detail;
+      suppressAutoUntil=Date.now()+15000;
       save(); render();
       setTimeout(function(){ try{ if(typeof drawCharts==='function') drawCharts(); }catch(e){} }, 80);
       syncSheetMsgRefresh();
-      if(!silent){ toast(counts.activeDays>0?'同步完成，健康数据已刷新':'同步完成，但云端暂未合并到健康记录'); }
+      if(!silent){
+        var msg='同步完成：'+aiKeyText+'，总结 '+reportTotal+' 份，聊天 '+counts.aiChat+' 条';
+        if(keyImport.state==='decryptFailed') toast('总结和聊天已同步，但 Key 解密失败：两端应用密码需一致');
+        else toast(msg);
+      }
+      if(UI.syncAgain){ UI.syncAgain=false; setTimeout(function(){ cloudSyncNow({silent:true}); }, 1800); }
       return true;
     });
   }).catch(function(e){
@@ -6286,26 +6945,28 @@ function cloudSyncNow(opts){
     P.sync.lastStatus='err'; P.sync.lastError=UI.syncMsg;
     P.sync.diag={at:Date.now(), primary:primary, candidates:candidates, localBefore:localBefore, warnings:warnings, error:UI.syncMsg};
     try{ save(); }catch(_){}
-    if(UI.tab==='me') render(); syncSheetMsgRefresh();
+    if(UI.tab==='me'||UI.tab==='ai') render(); syncSheetMsgRefresh();
     if(!silent) toast('同步失败：'+UI.syncMsg);
     return false;
   });
 }
 var syncTimer=null;
-function scheduleCloudSync(){
-  if(UI.syncApplying || UI.syncBusy) return;
-  if(!syncConfigured() || !P.sync.auto) return;
+var suppressAutoUntil=0;
+function scheduleCloudSync(fast){
+  if(UI.syncApplying) return;
+  if(UI.syncBusy){ UI.syncAgain=true; return; }
+  if(!syncConfigured() || !P.sync.auto || Date.now()<suppressAutoUntil) return;
   clearTimeout(syncTimer);
   syncTimer=setTimeout(function(){
-    if(document.visibilityState==='visible' && !UI.syncBusy) cloudSyncNow({silent:true});
-  }, 12000);
+    if(!UI.syncBusy) cloudSyncNow({silent:true});
+  }, fast?2200:5000);
 }
 function syncDiagText(){
   var d=P.sync&&P.sync.diag;
   if(!d) return '';
   if(d.error) return '上次同步诊断：'+d.error;
   var c=d.merged||{};
-  var txt='上次合并：'+(c.activeDays||0)+' 天健康 · '+(c.sleep||0)+' 天睡眠 · '+(c.water||0)+' 天饮水 · '+(c.weight||0)+' 条体重';
+  var txt='上次合并：'+(c.activeDays||0)+' 天健康 · '+(c.sleep||0)+' 天睡眠 · AI 总结 '+(c.ai||0)+' 份 · 聊天 '+(c.aiChat||0)+' 条'+(c.aiKey?' · Key 密文已同步':'');
   if(Array.isArray(d.sources) && d.sources.length){
     txt+='；读取文件 '+d.sources.map(function(s){ return syncShortRel(s.rel)+'('+((s.counts&&s.counts.activeDays)||0)+'天)'; }).join('、');
   }
@@ -6316,7 +6977,7 @@ function syncCardHTML(){
   var sy=P.sync, on=syncConfigured(), busy=UI.syncBusy;
   var state=busy?'同步中':(on?(sy.lastStatus==='err'?'同步异常':(sy.lastSync?'已连接':'待同步')):'未连接');
   var stateCls=busy?'':(on?(sy.lastStatus==='err'?'err':'on'):'');
-  var sub=busy?(UI.syncMsg||'正在同步…'):(on?('双向同步全部健康数据、个人档案与头像、设置、AI 历史分析；'+(sy.lastSync?('上次同步 '+fmtAgo(sy.lastSync)):'点「立即同步」开始')):'填一次坚果云账号和应用密码，Android 与 iPhone 自动互相同步');
+  var sub=busy?(UI.syncMsg||'正在同步…'):(on?('双向同步健康数据、档案设置、AI Key（加密）、AI 总结与聊天；'+(sy.lastSync?('上次同步 '+fmtAgo(sy.lastSync)):'点「立即同步」开始')):'填一次坚果云账号和应用密码，Android 与 iPhone 自动互相同步');
   var diag=syncDiagText();
   var msg=(UI.syncErr&&UI.syncMsg)?('<div class="sc-msg err">'+icon('alert',13)+'<span>'+esc(UI.syncMsg)+'</span></div>'):((UI.syncDetail&&!busy)?('<div class="sc-msg">'+icon('check',13)+'<span>'+esc(UI.syncDetail)+'</span></div>'):(diag?('<div class="sc-msg">'+icon('info',13)+'<span>'+esc(diag)+'</span></div>'):''));
   return '<div class="card sync-card"><div class="sc-top"><span class="sc-ic">'+icon('sync',20)+'</span><div class="sc-tx"><b>坚果云 · 跨设备同步</b><small>'+esc(sub)+'</small></div><span class="sc-state '+stateCls+'">'+(busy?'<span class="sc-wait"></span>':'' )+state+'</span></div>'+
@@ -6324,7 +6985,7 @@ function syncCardHTML(){
     (on&&sy.deviceName?'<div class="sc-info" style="grid-template-columns:1fr;margin-top:8px"><div><small>本机名称（会显示在同步记录里）</small><b>'+esc(sy.deviceName)+'</b></div></div>':'')+
     msg+
     '<div class="sc-acts"><button class="btn ghost" data-act="openCloudSync">'+icon('edit',14)+(on?'设置':'连接坚果云')+'</button><button class="btn primary" data-act="cloudSyncNow"'+(busy?' disabled':'')+'>'+(busy?'<span class="sc-wait"></span>同步中…':(icon('sync',14)+'立即同步'))+'</button></div>'+
-    '<div class="hp-privacy" style="margin-top:8px">'+icon('shield',11)+' 账号、应用密码只存本机，不会上传；API Key 不会同步。同步文件保存在你自己的坚果云，不经过我们的服务器。</div></div>';
+    '<div class="hp-privacy" style="margin-top:8px">'+icon('shield',11)+' 账号与应用密码只存本机；API Key 经应用密码 AES-GCM 加密后才上传，云端看不到明文。</div></div>';
 }
 function syncSheetMsgRefresh(){
   var el=$('syncSheetMsg'); if(!el) return;
@@ -6338,7 +6999,9 @@ function syncSheetMsgRefresh(){
 function cloudSyncSheetHTML(){
   var sy=P.sync, on=syncConfigured();
   var h='<div class="sh-head"><h3>坚果云 · 跨设备同步</h3><button class="x" data-act="closeSheet">'+icon('x',16)+'</button></div>';
-  h+='<div class="sh-sub">Android 与 iPhone 用同一个坚果云文件互相同步：全部健康记录、个人档案（含自定义头像）、提醒与目标设置、全部 AI 历史分析及追问记录都会双向合并，两边记录都会保留。</div>';
+  h+='<div class="sh-sub">Android 与 iPhone 用同一个坚果云文件互相同步：健康记录、档案设置、<b>AI API Key（加密）、AI 总结与历史报告、全部聊天记录</b>都会双向合并，不需要在第二台手机重新粘贴 Key。</div>';
+  var aiK=P.ai.keyVault?(AIState.hasKey?'已加密同步':'云端有加密副本'):(AIState.hasKey?'待加密上传':'未配置');
+  h+='<div class="ai-sync-box"><div><small>API Key</small><b>'+aiK+'</b></div><div><small>AI 总结</small><b>'+aiHistoryWithCurrent().length+' 份</b></div><div><small>聊天记录</small><b>'+P.ai.chat.length+' 条</b></div></div>';
   h+='<div class="sync-help"><b>怎么拿到「应用密码」？</b><br>1. 打开坚果云网页版/App，登录你的坚果云账号；<br>2. 进入「账户信息 → 安全选项 → 第三方应用管理」；<br>3. 添加应用（名称随便填，如「元气健康」），生成一枚<b>应用密码</b>；<br>4. 回到这里填账号 + 应用密码即可。不要填坚果云的登录密码。</div>';
   h+='<div class="field"><label>坚果云账号（邮箱 / 手机号）</label><input class="inp" id="sync-user" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="yourname@example.com" value="'+esc(sy.user||'')+'"></div>';
   h+='<div class="field"><label>应用密码 '+(sy.pass?'（已保存，留空表示不修改）':'')+'</label><input class="inp" id="sync-pass" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="'+(sy.pass?'•••••••• 已保存应用密码':'粘贴坚果云应用密码')+'"></div>';
@@ -6347,8 +7010,9 @@ function cloudSyncSheetHTML(){
   h+='<div class="field"><label>本机名称（方便辨认是谁同步的）</label><input class="inp" id="sync-device" type="text" maxlength="20" placeholder="例如：我的安卓 / 我的 iPhone" value="'+esc(sy.deviceName||'')+'"></div>';
   h+='<div class="share-row tog" style="border-bottom:0"><span>自动同步（修改记录后和打开 App 时）</span><button class="sw'+(sy.auto?' on':'')+'" id="sync-auto" data-act="syncAutoToggle" aria-label="自动同步"></button></div>';
   h+='<div id="syncSheetMsg" class="sc-msg"></div>';
-  h+='<div class="hp-privacy">'+icon('shield',11)+' 账号与应用密码只保存在这台手机的应用私有存储；同步文件里不含坚果云密码、不含 API Key；数据直接上传到你的坚果云 WebDAV，不经过我们的服务器。所有 AI 分析都保存在「历史 AI 分析」中，最多保留最近 30 份并随同步文件保存。坚果云免费版有流量/请求频率限制，手动同步或每 12 秒防抖的自动同步已尽量节省请求。</div>';
+  h+='<div class="hp-privacy">'+icon('shield',11)+' 同步文件<b>不含坚果云密码、不含明文 API Key</b>：API Key 用「坚果云应用密码」在端侧做 PBKDF2 派生密钥 + AES-256-GCM 加密后，只上传密文；另一台设备用同一应用密码在本机解密并写回 Keychain/私有存储。AI 最新总结、最多 30 份历史报告与最近 100 条聊天合并保留。两台设备务必使用同一坚果云账号与同一应用密码。</div>';
   h+='<div class="sh-acts"><button class="btn plain" data-act="closeSheet">关闭</button><button class="btn primary" data-act="saveCloudSync">'+icon('sync',16)+(on?'保存并同步':'连接并同步')+'</button></div>';
+  if(on) h+='<button class="btn plain" style="width:100%;margin-top:8px" data-act="aiSyncAll">'+icon('sparkles',14)+' 立即同步全部（含 AI Key）</button>';
   if(on) h+='<button class="linkbtn" style="display:block;margin:4px auto 0;color:var(--ink2)" data-act="cloudSyncClear">断开并清除坚果云账号与密码</button>';
   return h;
 }
@@ -6455,8 +7119,8 @@ function drawCharts(){
   }
   if(UI.tab==='trend' || (UI.tab==='analysis' && UI.analysisSub==='trend')){
     var m=metricBy(UI.metric), range=UI.range, series=metricSeries(m.k, range), vals=series.map(function(x){ return x.v; }), labels=series.map(function(x){ return shortDay(x.key); });
-    var cv2=$('cv-trend'); if(cv2){ if(m.type==='bars') trendBars(cv2, labels, vals, {color:m.color, domain:metricDomain(m.k), goal:metricGoal(m.k), fmt:m.fmt, h:196}); else trendLine(cv2, labels, vals, {color:m.color, domain:metricDomain(m.k), goal:metricGoal(m.k), fmt:m.fmt, h:196}); }
-    METRICS.forEach(function(x,i){ var c=$('cv-cmp-'+i); if(c) sparkline(c, metricSeries(x.k, 7).map(function(z){ return z.v; }), x.color, 28); });
+    var cv2=$('cv-trend'); if(cv2){ if(m.type==='bars') trendBars(cv2, labels, vals, {color:m.color, domain:metricDomain(m.k), goal:metricGoal(m.k), fmt:m.fmt, h:210}); else trendLine(cv2, labels, vals, {color:m.color, domain:metricDomain(m.k), goal:metricGoal(m.k), fmt:m.fmt, h:210}); }
+    METRICS.forEach(function(x,i){ var c=$('cv-cmp-'+i); if(c) sparkline(c, metricSeries(x.k, 7).map(function(z){ return z.v; }), x.color, 34); });
   }
   if(UI.tab==='records'){ var cw=$('cv-weight'); if(cw){ weightChart(cw, P.weight.slice().sort(function(a,b){ return a.ts-b.ts; }).slice(-16)); } }
 }
@@ -6491,8 +7155,9 @@ function sheetHTML(){
       '<div class="field"><label>接口地址（完整 .../chat/completions）</label><input class="inp" id="ai-base" type="url" autocomplete="off" placeholder="https://api.deepseek.com/chat/completions" value="'+esc(baseVal)+'"></div>'+
       '<div class="field"><label>模型名称</label><input class="inp" id="ai-model" type="text" autocomplete="off" placeholder="例如 deepseek-chat" value="'+esc(modelVal)+'"></div>'+
       '<div class="field"><label>API Key '+(AIState.hasKey?'（已保存，留空表示不修改）':'')+'</label><input class="inp" id="ai-key" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="'+(AIState.hasKey?'•••••••• 已保存':'粘贴你的 API Key')+'"></div>'+
-      '<div class="ai-note">'+icon('shield',12)+' 你的 Key 只用于从这台手机直接请求所选 AI 服务。分析时会把整理后的健康数据发送给该服务商，请确认你接受它的隐私条款。</div>'+
-      '<div class="sh-acts">'+(AIState.hasKey?'<button class="btn plain" data-act="aiClear">清除 Key</button>':'')+'<button class="btn primary" data-act="saveAi">保存并测试</button></div>';
+      '<div class="ai-note">'+icon('shield',12)+' 保存后 Key 会用坚果云应用密码 AES-GCM 加密并自动同步到另一台设备（需两端坚果云应用密码一致），同时同步 AI 总结与聊天记录。明文不会上传。</div>'+
+      (P.ai.keyVault?'<div class="ai-note" style="color:var(--brand-ink)">'+icon('check',12)+' 已有加密 Key 副本 · 最近同步 '+(P.sync.lastSync?esc(fmtAgo(P.sync.lastSync)):'待上传')+'</div>':'')+
+      '<div class="sh-acts">'+(AIState.hasKey?'<button class="btn plain" data-act="aiClear">清除 Key</button>':'')+'<button class="btn plain" data-act="aiSyncAll">'+icon('sync',14)+'同步 AI 全部</button><button class="btn primary" data-act="saveAi">保存并测试</button></div>';
     return h;
   }
   if(t==='weight'){
@@ -6847,9 +7512,11 @@ function handleAct(el, e){
     window.scrollTo(0,0); render(); return;
   }
   if(act==='analysisSub'){ UI.tab='analysis'; UI.analysisSub=v||'insight'; window.scrollTo(0,0); render(); return; }
+  if(act==='anOpenTrend'){ UI.tab='analysis'; UI.analysisSub='trend'; if(el.getAttribute('data-metric')) UI.metric=el.getAttribute('data-metric'); window.scrollTo(0,0); render(); return; }
   if(act==='closeSheet'){ closeSheet(); return; }
   if(act==='openCloudSync'){ openSheet('cloudSync'); return; }
   if(act==='cloudSyncNow'){ cloudSyncNow({silent:false}); return; }
+  if(act==='aiSyncAll'){ if(UI.sheet && UI.sheet.type==='aiConfig') closeSheet(); cloudSyncNow({silent:false}); return; }
   if(act==='saveCloudSync'){ saveCloudSync(); return; }
   if(act==='cloudSyncClear'){ cloudSyncClear(); return; }
   if(act==='syncAutoToggle'){ syncAutoToggle(el); return; }
@@ -7168,7 +7835,7 @@ try{
   var mqDark=window.matchMedia('(prefers-color-scheme: dark)');
   if(mqDark.addEventListener) mqDark.addEventListener('change', function(){ if(P.settings.theme==='auto'){ applyTheme(); render(); } });
 }catch(e){}
-window.__vitality={ P:P, UI:UI, syncPayload:syncPayload, mergeSyncPayload:mergeSyncPayload, applySyncPayload:applySyncPayload, cloudSyncNow:cloudSyncNow, webdavCall:webdavCall, syncConfigured:syncConfigured, syncCandidateRels:syncCandidateRels, syncReadRemoteFile:syncReadRemoteFile, syncCounts:syncCounts, openSheet:openSheet, buildShareReport:buildShareReport, shareTextFor:shareTextFor, renderShareCanvas:renderShareCanvas, shareReportURL:shareReportURL, buildMonthlyShareReport:buildMonthlyShareReport, buildAiShareReport:buildAiShareReport, SHARE_THEMES:SHARE_THEMES, SHARE_LAYOUTS:SHARE_LAYOUTS, SHARE_RATIOS:SHARE_RATIOS, aiModePrompt:aiModePrompt, aiProfileBrief:aiProfileBrief, profileCompleteness:profileCompleteness, AIState:AIState, HotState:HotState, IS_IOS:IS_IOS, NATIVE:NATIVE, PLATFORM:PLATFORM, HealthSrc:HealthSrc, AiNative:AiNative, AppleHealth:AppleHealth, hotCheck:hotCheck, hotInstall:hotInstall, hotRender:hotRender, hotInit:hotInit, hotReset:hotReset, hotResetNow:hotResetNow, aiLoadCfg:aiLoadCfg, aiSnapshot:aiSnapshot, aiParseReport:aiParseReport, aiRun:aiRun, aiAsk:aiAsk, aiSaveCfg:aiSaveCfg, aiTest:aiTest, viewAI:viewAI, handleRaw:handleRaw, miFetch:miFetch, miBegin:miBegin, miPushCloud:miPushCloud, mergeDays:mergeDays, dayScore:dayScore, sleepScore:sleepScore, sleepAdvice:sleepAdvice, save:save, render:render, clearDemoData:clearDemoData, fillDemo:fillDemo, buildReport:buildReport, reportPlainText:reportPlainText, buildBadges:buildBadges, buildWeeklyCompare:buildWeeklyCompare, buildCorrelations:buildCorrelations, buildSleepRegularity:buildSleepRegularity, buildEnergyProfile:buildEnergyProfile, buildActionPlan:buildActionPlan, buildCalendar:buildCalendar, toggleCheckin:toggleCheckin, dayDetailHTML:dayDetailHTML, viewAnalysis:viewAnalysis, buildTimeline:buildTimeline, buildInsights:buildInsights, addWater:addWater, openSheet:openSheet, closeSheet:closeSheet, startBreathe:startBreathe, drawReportCard:drawReportCard, RP_THEMES:RP_THEMES, metricSeries:metricSeries, importInto:importInto, statsRows:statsRows, statsCSVText:statsCSVText, statsSummaryText:statsSummaryText, statsJSONText:statsJSONText, buildStatsShareReport:buildStatsShareReport };
+window.__vitality={ P:P, aiEncryptKeyVault:aiEncryptKeyVault, aiDecryptKeyVault:aiDecryptKeyVault, prepareAiSyncVault:prepareAiSyncVault, importAiKeyVault:importAiKeyVault, exportNativeAiKey:exportNativeAiKey, normalizeAiChat:normalizeAiChat, _setAiNativeForTest:function(x){ AiNative=x; }, UI:UI, syncPayload:syncPayload, mergeSyncPayload:mergeSyncPayload, applySyncPayload:applySyncPayload, cloudSyncNow:cloudSyncNow, webdavCall:webdavCall, syncConfigured:syncConfigured, syncCandidateRels:syncCandidateRels, syncReadRemoteFile:syncReadRemoteFile, syncCounts:syncCounts, openSheet:openSheet, buildShareReport:buildShareReport, shareTextFor:shareTextFor, renderShareCanvas:renderShareCanvas, shareReportURL:shareReportURL, buildMonthlyShareReport:buildMonthlyShareReport, buildAiShareReport:buildAiShareReport, SHARE_THEMES:SHARE_THEMES, SHARE_LAYOUTS:SHARE_LAYOUTS, SHARE_RATIOS:SHARE_RATIOS, aiModePrompt:aiModePrompt, aiProfileBrief:aiProfileBrief, profileCompleteness:profileCompleteness, AIState:AIState, HotState:HotState, IS_IOS:IS_IOS, NATIVE:NATIVE, PLATFORM:PLATFORM, HealthSrc:HealthSrc, AiNative:AiNative, AppleHealth:AppleHealth, hotCheck:hotCheck, hotInstall:hotInstall, hotRender:hotRender, hotInit:hotInit, hotReset:hotReset, hotResetNow:hotResetNow, aiLoadCfg:aiLoadCfg, aiSnapshot:aiSnapshot, aiParseReport:aiParseReport, aiRun:aiRun, aiAsk:aiAsk, aiSaveCfg:aiSaveCfg, aiTest:aiTest, viewAI:viewAI, handleRaw:handleRaw, miFetch:miFetch, miBegin:miBegin, miPushCloud:miPushCloud, mergeDays:mergeDays, dayScore:dayScore, sleepScore:sleepScore, sleepAdvice:sleepAdvice, save:save, render:render, clearDemoData:clearDemoData, fillDemo:fillDemo, buildReport:buildReport, reportPlainText:reportPlainText, buildBadges:buildBadges, buildWeeklyCompare:buildWeeklyCompare, buildCorrelations:buildCorrelations, buildSleepRegularity:buildSleepRegularity, buildEnergyProfile:buildEnergyProfile, buildActionPlan:buildActionPlan, buildCalendar:buildCalendar, toggleCheckin:toggleCheckin, dayDetailHTML:dayDetailHTML, viewAnalysis:viewAnalysis, buildTimeline:buildTimeline, buildInsights:buildInsights, addWater:addWater, openSheet:openSheet, closeSheet:closeSheet, startBreathe:startBreathe, drawReportCard:drawReportCard, RP_THEMES:RP_THEMES, metricSeries:metricSeries, importInto:importInto, statsRows:statsRows, statsCSVText:statsCSVText, statsSummaryText:statsSummaryText, statsJSONText:statsJSONText, buildStatsShareReport:buildStatsShareReport };
 })();
 </script>
 </body>

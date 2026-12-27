@@ -66,6 +66,13 @@ public class AiBridgePlugin: CAPPlugin {
         call.resolve(cfgJson())
     }
 
+    /* 仅供端侧同步加密前读取本机 Keychain 中已保存的 Key；JS 端立即 AES-GCM 加密，不落 localStorage。 */
+    @objc func aiExport(_ call: CAPPluginCall) {
+        var r = cfgJson()
+        r["apiKey"] = readKey()
+        call.resolve(r)
+    }
+
     @objc func aiSave(_ call: CAPPluginCall) {
         let base = (call.getString("baseUrl") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let model = (call.getString("model") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -312,6 +319,7 @@ extension AiBridgePlugin: CAPBridgedPlugin {
     @objc public var pluginMethods: [CAPPluginMethod] {
         [
             CAPPluginMethod(name: "aiConfig", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "aiExport", returnType: CAPPluginReturnPromise),
             CAPPluginMethod(name: "aiSave", returnType: CAPPluginReturnPromise),
             CAPPluginMethod(name: "aiClear", returnType: CAPPluginReturnPromise),
             CAPPluginMethod(name: "aiComplete", returnType: CAPPluginReturnPromise),
