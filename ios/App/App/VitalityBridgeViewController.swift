@@ -9,6 +9,29 @@ import WebKit
     var tintColor: UIColor? { get set }
 }
 
+/// Capacitor 默认只允许 capacitor://localhost 顶层导航，会取消 file://。
+/// 本代理仅放行元气热更新的本地 file 页面，其余导航仍完整交给 Capacitor 原委托，
+/// 包括插件分发、JS 桥 reset、外链拦截和加载状态维护。
+private final class VitalityNavigationDelegateProxy: NSObject, WKNavigationDelegate {
+    private weak var original: WebViewDelegationHandler?
+    init(original: WebViewDelegationHandler) { self.original = original }
+    override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        if let original = original, original.responds(to: aSelector) { return original }
+        return super.forwardingTarget(for: aSelector)
+    }
+    override func responds(to aSelector: Selector!) -> Bool {
+        return super.responds(to: aSelector) || (original?.responds(to: aSelector) ?? false)
+    }
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
+                 decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        if navigationAction.request.url?.scheme == "file" {
+            decisionHandler(.allow)
+            return
+        }
+        original?.webView(webView, decidePolicyFor: navigationAction, decisionHandler: decisionHandler)
+    }
+}
+
 /// 元气健康 iOS 桥控制器：
 /// 1. 注册小米运动健康、Apple 健康、AI 代理与热更新插件；
 /// 2. 用系统 UITabBar + iOS 26 Liquid Glass（旧系统回退系统磨砂材质）接管固定底部导航。
@@ -16,6 +39,7 @@ class VitalityBridgeViewController: CAPBridgeViewController, UITabBarDelegate, W
     private var nativeTabBar: UITabBar?
     private var tabItems: [String: UITabBarItem] = [:]
     private var chromeConfigured = false
+    private var navigationProxy: VitalityNavigationDelegateProxy?
     private var barHidden = false
 
     private let tabIDs = ["today", "analysis", "records", "plan", "me"]
@@ -24,6 +48,11 @@ class VitalityBridgeViewController: CAPBridgeViewController, UITabBarDelegate, W
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        if let original = webView?.navigationDelegate as? WebViewDelegationHandler {
+            let proxy = VitalityNavigationDelegateProxy(original: original)
+            navigationProxy = proxy
+            webView?.navigationDelegate = proxy
+        }
         // 1.9.1：1.9.0 的原生 UITabBar 在部分真机上出现图标缺失、安全区叠加和背景异常。
         // 先停用未通过真机验收的原生接管，底部导航恢复为已适配安全区的 Web 导航。
         // 系统玻璃 TabBar 会在后续版本完成真机视觉验收后再重新启用。
