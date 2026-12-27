@@ -52,6 +52,14 @@ final class MiLoginViewController: UIViewController, WKNavigationDelegate, WKUID
         close.translatesAutoresizingMaskIntoConstraints = false
         bar.addSubview(close)
 
+        let safariBarButton = UIButton(type: .system)
+        safariBarButton.setTitle("浏览器打开", for: .normal)
+        safariBarButton.setTitleColor(UIColor(red: 125/255.0, green: 227/255.0, blue: 198/255.0, alpha: 0.82), for: .normal)
+        safariBarButton.titleLabel?.font = UIFont.systemFont(ofSize: 14, weight: .medium)
+        safariBarButton.translatesAutoresizingMaskIntoConstraints = false
+        safariBarButton.addTarget(self, action: #selector(openInSafari), for: .touchUpInside)
+        bar.addSubview(safariBarButton)
+
         progress = UIProgressView(progressViewStyle: .bar)
         progress.progressTintColor = UIColor(red: 31/255.0, green: 197/255.0, blue: 155/255.0, alpha: 1)
         progress.translatesAutoresizingMaskIntoConstraints = false
@@ -96,6 +104,14 @@ final class MiLoginViewController: UIViewController, WKNavigationDelegate, WKUID
         retryButton.addTarget(self, action: #selector(retryLoad), for: .touchUpInside)
         errorView.addSubview(retryButton)
 
+        let safariButton = UIButton(type: .system)
+        safariButton.setTitle("改用系统浏览器", for: .normal)
+        safariButton.titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        safariButton.setTitleColor(UIColor(red: 10/255.0, green: 147/255.0, blue: 117/255.0, alpha: 1), for: .normal)
+        safariButton.translatesAutoresizingMaskIntoConstraints = false
+        safariButton.addTarget(self, action: #selector(openInSafari), for: .touchUpInside)
+        errorView.addSubview(safariButton)
+
         let guide = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             bar.topAnchor.constraint(equalTo: view.topAnchor),
@@ -106,6 +122,8 @@ final class MiLoginViewController: UIViewController, WKNavigationDelegate, WKUID
             title.centerYAnchor.constraint(equalTo: guide.topAnchor, constant: 24),
             close.trailingAnchor.constraint(equalTo: bar.trailingAnchor, constant: -16),
             close.centerYAnchor.constraint(equalTo: title.centerYAnchor),
+            safariBarButton.trailingAnchor.constraint(equalTo: close.leadingAnchor, constant: -14),
+            safariBarButton.centerYAnchor.constraint(equalTo: title.centerYAnchor),
             progress.topAnchor.constraint(equalTo: bar.bottomAnchor),
             progress.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             progress.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -125,7 +143,9 @@ final class MiLoginViewController: UIViewController, WKNavigationDelegate, WKUID
             retryButton.topAnchor.constraint(equalTo: errorLabel.bottomAnchor, constant: 18),
             retryButton.centerXAnchor.constraint(equalTo: errorView.centerXAnchor),
             retryButton.widthAnchor.constraint(equalToConstant: 132),
-            retryButton.heightAnchor.constraint(equalToConstant: 46)
+            retryButton.heightAnchor.constraint(equalToConstant: 46),
+            safariButton.topAnchor.constraint(equalTo: retryButton.bottomAnchor, constant: 14),
+            safariButton.centerXAnchor.constraint(equalTo: errorView.centerXAnchor)
         ])
 
         if let url = URL(string: urlString) {
@@ -146,6 +166,11 @@ final class MiLoginViewController: UIViewController, WKNavigationDelegate, WKUID
         if let url = URL(string: urlString) {
             webView.load(URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 30))
         }
+    }
+
+    @objc private func openInSafari() {
+        guard let url = URL(string: urlString) else { return }
+        UIApplication.shared.open(url, options: [:], completionHandler: nil)
     }
 
     private func showLoadError(_ error: Error?) {

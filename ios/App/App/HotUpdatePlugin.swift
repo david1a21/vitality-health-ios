@@ -69,11 +69,10 @@ public class HotUpdatePlugin: CAPPlugin {
     private func schedulePendingReload(version: String, targetPath: String, delay: TimeInterval) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self = self else { return }
-            guard self.defaults.string(forKey: "pending") == version else { return }
-            let current = self.currentBasePath()
-            guard self.isActiveHot(current),
-                  URL(fileURLWithPath: current).lastPathComponent == URL(fileURLWithPath: targetPath).lastPathComponent else { return }
+            guard self.defaults.string(forKey: "pending") == version,
+                  self.isActiveHot(targetPath) else { return }
             CAPLog.print("⚡️ HotUpdate pending page not marked ready, reload again")
+            self.persistBase(targetPath)
             self.setBase(targetPath)
         }
     }
@@ -100,7 +99,10 @@ public class HotUpdatePlugin: CAPPlugin {
                 guard let self = self else { return }
                 let path = self.currentBasePath()
                 if self.isActiveHot(path) {
-                    self.startWatchdog(version: pending, targetPath: path)
+                    self.startWatchdog(version: pending)
+                } else {
+                    CAPLog.print("⚡️ HotUpdate pending path missing, rollback on launch")
+                    self.rollbackToPrevious()
                 }
             }
         }
@@ -311,7 +313,7 @@ public class HotUpdatePlugin: CAPPlugin {
                 // 先持久化并立即切换，再让 JS 显示“正在重启”，避免 resolve 后切换定时器被页面状态卡住。
                 self.persistBase(target.path)
                 self.setBase(target.path)
-                self.startWatchdog(version: version, targetPath: target.path)
+                self.startWatchdog(version: version)
                 self.schedulePendingReload(version: version, targetPath: target.path, delay: 1.4)
                 self.schedulePendingReload(version: version, targetPath: target.path, delay: 3.8)
                 self.cleanupOldHotDirs(keeping: [target.path, prevHot ? prevPath : ""])
@@ -352,14 +354,15 @@ public class HotUpdatePlugin: CAPPlugin {
         }
     }
 
-    private func startWatchdog(version: String, targetPath: String) {
+    private func startWatchdog(version: String) {
         cancelWatchdog()
         let item = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
             let pending = self.defaults.string(forKey: "pending") ?? ""
             guard pending == version else { return }
-            let current = self.currentBasePath()
-            guard self.isActiveHot(current), URL(fileURLWithPath: current).lastPathComponent == URL(fileURLWithPath: targetPath).lastPathComponent else { return }
+            // 不能用 currentBasePath 的目录名做额外拦截：setServerBasePath 若未同步更新
+            // VC 内路径，会导致看门狗误判为“不是本次版本”而不回滚，界面永久停在重启中。
+            CAPLog.print("⚡️ HotUpdate watchdog timeout, rollback pending version")
             self.rollbackToPrevious()
         }
         watchdog = item
