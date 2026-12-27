@@ -1342,6 +1342,28 @@ body{
 .sync-help a{color:var(--brand-ink);font-weight:800;text-decoration:underline}
 </style>
 
+<style id="v180-css">
+.avatar{overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+.profile.hp-top .hp-av.has-img{background:#dff5ef;padding:0;border:2px solid rgba(255,255,255,.75)}
+.pf-avatar-row{display:flex;align-items:center;gap:14px;padding:12px 14px;margin:0 0 12px;border-radius:18px;background:linear-gradient(135deg,rgba(31,197,155,.14),rgba(11,127,142,.08));border:1px solid rgba(31,197,155,.22)}
+.pf-avatar{width:70px;height:70px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#1fc59b,#0b7f8e);color:#fff;font-size:28px;font-weight:900;box-shadow:0 8px 18px rgba(15,140,130,.28)}
+.pf-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-avatar-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.pf-avatar-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pf-avatar-btns .btn{padding:7px 12px;font-size:12.5px;min-height:34px;border-radius:12px}
+.pf-avatar-side>small{font-size:11px;line-height:1.45;color:var(--ink3);font-weight:600}
+.ai-history{margin:14px 0 4px;padding:6px 10px 10px}
+.ai-hist-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 8px;border:0;border-bottom:1px solid var(--line,rgba(0,0,0,.06));background:transparent;color:inherit;cursor:pointer;border-radius:12px}
+.ai-hist-item:last-child{border-bottom:0}
+.ai-hist-item.on{background:rgba(31,197,155,.1)}
+.ai-hist-ic{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;background:rgba(31,197,155,.14);color:var(--acc,#0b9e7e)}
+.ai-hist-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ai-hist-tx b{font-size:13.5px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-hist-tx small{font-size:11px;color:var(--ink3);font-weight:650}
+.ai-hist-tx em{font-style:normal;font-size:11.5px;color:var(--ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ai-hist-go{color:var(--ink3);flex:none;display:flex}
+</style>
 </head><body>
 <div id="app">
   <header id="topbar"></header>
@@ -1362,7 +1384,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER = '1.7.0';
+var APP_VER='1.8.0';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -1391,9 +1413,9 @@ function nativePlugin(name){
   return null;
 }
 var Bridge = IS_IOS ? null : nativePlugin('HealthBridge');
-var MiFit = IS_IOS ? null : nativePlugin('MiFit');
+var MiFit = nativePlugin('MiFit');
 var AppleHealth = IS_IOS ? nativePlugin('AppleHealth') : null;
-var HealthSrc = IS_IOS ? AppleHealth : MiFit;
+var HealthSrc = MiFit || (IS_IOS ? AppleHealth : null);
 var AiNative = IS_IOS ? nativePlugin('AiBridge') : MiFit;
 var HotNative = nativePlugin('HotUpdate');
 if (NATIVE) document.documentElement.className += ' native';
@@ -1502,7 +1524,7 @@ function normalizeDay(day, k){
   return b;
 }
 /* ---------------- 1.7.0 健康档案（我的） ---------------- */
-function defaultProfile(){ return { age:0, sex:'', grade:'', heightCm:0, weightKg:0, wakeTime:'06:30', bedTime:'23:00', sleepNeedH:8, studyHours:0, screenHours:4, exerciseDays:2, exerciseMin:40, breakfast:'', sugary:'', caffeine:'', dietNote:'', conditions:'', medications:'', allergies:'', familyHistory:'', concerns:[], goals:[], notes:'', updatedAt:0 }; }
+function defaultProfile(){ return { age:0, sex:'', grade:'', heightCm:0, weightKg:0, wakeTime:'06:30', bedTime:'23:00', sleepNeedH:8, studyHours:0, screenHours:4, exerciseDays:2, exerciseMin:40, breakfast:'', sugary:'', caffeine:'', dietNote:'', conditions:'', medications:'', allergies:'', familyHistory:'', concerns:[], goals:[], notes:'', avatar:'', updatedAt:0 }; }
 var PF_GOALS=['改善睡眠','提高学习精力','规律作息','增强体能','减压放松','改善饮食','保护视力','体重管理'];
 var PF_CONCERNS=['容易疲劳','入睡困难','容易早醒','白天犯困','注意力难集中','焦虑压力大','头痛头晕','心慌胸闷','肠胃不适','视力疲劳','体能偏差','暂无特别困扰'];
 function normalizeProfile(p){
@@ -1517,6 +1539,7 @@ function normalizeProfile(p){
   d.sugary=['很少','偶尔','经常','每天'].indexOf(x.sugary)>=0?x.sugary:'';
   d.caffeine=['不喝','偶尔','每天'].indexOf(x.caffeine)>=0?x.caffeine:'';
   d.dietNote=String(x.dietNote||'').slice(0,120); d.conditions=String(x.conditions||'').slice(0,200); d.medications=String(x.medications||'').slice(0,160); d.allergies=String(x.allergies||'').slice(0,120); d.familyHistory=String(x.familyHistory||'').slice(0,160); d.notes=String(x.notes||'').slice(0,300);
+  d.avatar=(typeof x.avatar==='string' && /^data:image\/(png|jpeg|webp);base64,/.test(x.avatar) && x.avatar.length<=320000)?x.avatar:'';
   d.concerns=Array.isArray(x.concerns)?x.concerns.filter(function(v){ return PF_CONCERNS.indexOf(v)>=0; }).slice(0,8):[];
   d.goals=Array.isArray(x.goals)?x.goals.filter(function(v){ return PF_GOALS.indexOf(v)>=0; }).slice(0,6):[];
   d.updatedAt=num(x.updatedAt); return d;
@@ -1569,8 +1592,8 @@ function loadDB(){
   s.meds=Array.isArray(ss.meds)?ss.meds.filter(function(m){ return m && m.id && validTime(m.time); }).map(function(m){ return {id:String(m.id), label:String(m.label||'用药').slice(0,14), time:m.time, on:m.on!==false}; }).slice(0,6):[];
   var sa=(saved&&saved.ai&&typeof saved.ai==='object')?saved.ai:{};
   var sy=(saved&&saved.sync&&typeof saved.sync==='object')?saved.sync:{};
-  var db={ v:2, profile:normalizeProfile(saved&&saved.profile), sync:{ url:String(sy.url||'https://dav.jianguoyun.com/dav/').slice(0,160), user:String(sy.user||'').slice(0,80), pass:String(sy.pass||'').slice(0,120), path:String(sy.path||'vitality-health-sync.json').replace(/^\/+/,'').slice(0,80)||'vitality-health-sync.json', auto:sy.auto!==false, lastSync:num(sy.lastSync), lastStatus:String(sy.lastStatus||''), deviceId:String(sy.deviceId||('dev-'+Math.random().toString(36).slice(2,8))), deviceName:String(sy.deviceName||'') }, settings:s, days:{}, hr:{}, relaxLog:[], weight:[], bp:[], water:{}, hydraLog:[], mood:{}, checkins:{}, focusLog:[], focusActive:null, demoWaterDays:[], device:{ name:'', lastSync:0 }, demoAt:(saved&&typeof saved.demoAt==='number')?saved.demoAt:0, miCloudAt:(saved&&typeof saved.miCloudAt==='number')?saved.miCloudAt:0,
-    ai:{ provider:sa.provider||'deepseek', baseUrl:sa.baseUrl||'', model:sa.model||'', lastReport:(sa.lastReport&&typeof sa.lastReport==='object')?sa.lastReport:null, raw:sa.raw||'', reportAt:num(sa.reportAt), mode:sa.mode||'daily', chat:Array.isArray(sa.chat)?sa.chat.filter(function(x){ return x && (x.role==='user'||x.role==='assistant') && x.text; }).slice(-20):[] } };
+  var db={ v:2, profile:normalizeProfile(saved&&saved.profile), sync:{ url:String(sy.url||'https://dav.jianguoyun.com/dav/').slice(0,160), user:String(sy.user||'').slice(0,80), pass:String(sy.pass||'').slice(0,120), path:((String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'')||'vitality-health/vitality-health-sync.json')==='vitality-health-sync.json' && sy.lastStatus!=='ok' ? 'vitality-health/vitality-health-sync.json' : (String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'').slice(0,80)||'vitality-health/vitality-health-sync.json')), auto:sy.auto!==false, lastSync:num(sy.lastSync), lastStatus:String(sy.lastStatus||''), deviceId:String(sy.deviceId||('dev-'+Math.random().toString(36).slice(2,8))), deviceName:String(sy.deviceName||'') }, settings:s, days:{}, hr:{}, relaxLog:[], weight:[], bp:[], water:{}, hydraLog:[], mood:{}, checkins:{}, focusLog:[], focusActive:null, demoWaterDays:[], device:{ name:'', lastSync:0 }, demoAt:(saved&&typeof saved.demoAt==='number')?saved.demoAt:0, miCloudAt:(saved&&typeof saved.miCloudAt==='number')?saved.miCloudAt:0,
+    ai:{ provider:sa.provider||'deepseek', baseUrl:sa.baseUrl||'', model:sa.model||'', lastReport:(sa.lastReport&&typeof sa.lastReport==='object')?sa.lastReport:null, raw:sa.raw||'', reportAt:num(sa.reportAt), mode:sa.mode||'daily', chat:normalizeAiChat(sa.chat), history:normalizeAiHistory(sa.history) } };
   if(db.profile.heightCm && !s.height) s.height=db.profile.heightCm;
   if(saved){
     if(saved.days) Object.keys(saved.days).forEach(function(k){ if(/^\d{4}-\d{2}-\d{2}$/.test(k)) db.days[k]=normalizeDay(saved.days[k], k); });
@@ -1590,6 +1613,54 @@ function loadDB(){
   }
   return db;
 }
+
+/* ---------------- 1.8.0 AI 历史归档 / 头像压缩 ---------------- */
+function normalizeAiEntry(x){
+  if(!x || typeof x!=='object') return null;
+  var rep=x.report; if(!rep || typeof rep!=='object' || (!rep.summary && !(rep.findings||[]).length && !(rep.dimensions||[]).length)) return null;
+  var at=num(x.reportAt);
+  return { id:String(x.id||('ai'+(at||Date.now())+'-'+(x.mode||'daily'))).slice(0,40), mode:String(x.mode||'daily').slice(0,20), report:rep, raw:String(x.raw||'').slice(0,60000), reportAt:at, model:String(x.model||'').slice(0,60) };
+}
+function normalizeAiHistory(arr){
+  var out=[], seen={};
+  (Array.isArray(arr)?arr:[]).forEach(function(x){ var e=normalizeAiEntry(x); if(!e||seen[e.id]) return; seen[e.id]=1; out.push(e); });
+  out.sort(function(a,b){ return (b.reportAt||0)-(a.reportAt||0); });
+  return out.slice(0,30);
+}
+function normalizeAiChat(arr){
+  return (Array.isArray(arr)?arr:[]).filter(function(x){ return x && (x.role==='user'||x.role==='assistant') && x.text; }).map(function(x){ return {role:x.role, text:String(x.text).slice(0,2000), ts:num(x.ts)}; }).slice(-60);
+}
+function compressAvatarFile(file, cb){
+  if(!file || !/^image\//.test(file.type||'')){ toast('请选择图片文件'); return; }
+  if(file.size>12*1024*1024){ toast('图片超过 12MB，请换一张小一点的'); return; }
+  var rd=new FileReader();
+  rd.onerror=function(){ toast('图片读取失败，请换一张'); };
+  rd.onload=function(){
+    var img=new Image();
+    img.onerror=function(){ toast('这张图片无法解析，请换一张'); };
+    img.onload=function(){
+      try{
+        var S=256, cv=document.createElement('canvas'); cv.width=S; cv.height=S; var cx=cv.getContext('2d');
+        cx.fillStyle='#dff5ef'; cx.fillRect(0,0,S,S);
+        var sw=Math.min(img.naturalWidth||img.width, img.naturalHeight||img.height);
+        var sx=((img.naturalWidth||img.width)-sw)/2, sy=((img.naturalHeight||img.height)-sw)/2;
+        cx.drawImage(img, sx, sy, sw, sw, 0, 0, S, S);
+        var url=cv.toDataURL('image/jpeg',0.86);
+        if(url.length>300000){ url=cv.toDataURL('image/jpeg',0.7); }
+        if(url.length>320000){ toast('图片太大，压缩失败，请换一张'); return; }
+        cb(url);
+      }catch(e){ toast('图片处理失败：'+((e&&e.message)||e)); }
+    };
+    img.src=String(rd.result||'');
+  };
+  rd.readAsDataURL(file);
+}
+function avatarInner(prof, nm){
+  var a=prof && prof.avatar;
+  if(a && /^data:image\//.test(a)) return '<img src="'+a.replace(/"/g,'')+'" alt="头像">';
+  return esc(String(nm||'元').charAt(0)||'元');
+}
+
 var P = loadDB();
 (function(){ var had=P.demoAt || Object.keys(P.days).some(function(k){ return P.days[k]&&P.days[k].demo; }); if(had){ clearDemoData(); } P.settings.demo=false; })();
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(P)); }catch(e){} try{ if(typeof scheduleCloudSync==='function') scheduleCloudSync(); }catch(e){} }
@@ -2067,8 +2138,8 @@ function mergeDays(items){
   });
   return changed;
 }
-/* ---------- 真实健康数据读取：Android 走小米运动健康云端，iOS 走 Apple 健康（HealthKit） ---------- */
-function healthName(){ return IS_IOS ? 'Apple 健康' : '小米运动健康'; }
+/* ---------- 真实健康数据读取：iPhone 与 Android 统一走小米运动健康云端 ---------- */
+function healthName(){ return '小米运动健康'; }
 function miSetStatus(){
   if(!HealthSrc) return;
   try{ HealthSrc.status().then(function(r){
@@ -2079,20 +2150,8 @@ function miSetStatus(){
   }).catch(function(){}); }catch(e){}
 }
 function miBegin(){
-  if(!HealthSrc){ toast(IS_IOS?'Apple 健康模块没有加载成功':'请在安装版手机 App 中使用'); return; }
+  if(!HealthSrc){ toast('小米运动健康模块没有加载成功：请确认安装的是 1.8.0 新版 iPhone/Android 安装包'); return; }
   if(UI.mi.busy) return;
-  if(IS_IOS){
-    UI.mi.busy=true; UI.mi.msg='正在请求 Apple 健康读取权限…'; render();
-    HealthSrc.request().then(function(r){
-      if(r && r.ok){
-        UI.mi.on=true; UI.mi.last=Date.now(); UI.mi.msg='授权完成，正在读取 Apple 健康数据…'; UI.mi.busy=false; render();
-        toast('已连接 Apple 健康'); miFetch();
-      } else {
-        UI.mi.busy=false; UI.mi.msg=(r&&r.message)||'没有获得 Apple 健康读取权限'; render(); toast(UI.mi.msg);
-      }
-    }).catch(function(e){ UI.mi.busy=false; UI.mi.msg='授权失败：'+((e&&e.message)||e); render(); toast(UI.mi.msg); });
-    return;
-  }
   UI.mi.busy=true; UI.mi.msg='正在向小米账号申请授权…'; render();
   MiFit.beginLogin().then(function(r){
     if(!r || !r.ok){ throw new Error((r&&r.message)||'申请授权失败'); }
@@ -2128,9 +2187,9 @@ function miPushCloud(){
   msgs.forEach(function(m,i){ setTimeout(function(){ if(UI.conn) sendObj(m); }, i*130); });
 }
 function miFetch(silent){
-  if(!HealthSrc){ if(!silent) toast(IS_IOS?'Apple 健康模块没有加载成功':'请在安装版手机 App 中使用'); return; }
+  if(!HealthSrc){ if(!silent) toast('小米运动健康模块没有加载成功：请确认安装的是 1.8.0 新版安装包'); return; }
   if(UI.mi.busy) return;
-  UI.mi.busy=true; UI.mi.msg=IS_IOS?'正在从 Apple 健康读取数据…':'正在从云端读取真实健康数据…'; render();
+  UI.mi.busy=true; UI.mi.msg='正在从云端读取真实健康数据…'; render();
   HealthSrc.fetchData({days:14}).then(function(r){
     UI.mi.busy=false;
     if(r && r.ok){
@@ -2145,12 +2204,12 @@ function miFetch(silent){
         miPushCloud();
         if(!silent) toast('已从'+healthName()+'读取真实数据');
       } else {
-        UI.mi.msg=(r&&r.message)||(IS_IOS?'Apple 健康最近 14 天没有可读取的数据：确认「健康」App 里有步数/心率/睡眠记录，并允许元气健康读取。':'云端最近 14 天没有记录，请先在小米运动健康里同步手表');
+        UI.mi.msg=(r&&r.message)||'云端最近 14 天没有记录，请先在小米运动健康里同步手表';
         if(!silent) toast(UI.mi.msg);
       }
       UI.mi.last=Date.now(); UI.mi.on=true;
     } else {
-      if(r && r.code==='AUTH'){ UI.mi.on=IS_IOS?false:false; UI.mi.msg=IS_IOS?'还没有授权 Apple 健康，请点「授权并读取」':'登录已过期，请重新授权'; }
+      if(r && r.code==='AUTH'){ UI.mi.on=false; UI.mi.msg='登录已过期或还没连接小米运动健康，请重新点「授权并读取」'; }
       else UI.mi.msg=(r&&r.message)||'读取失败，请稍后重试';
       if(!silent) toast(UI.mi.msg);
     }
@@ -2160,9 +2219,9 @@ function miFetch(silent){
 function miLogout(){
   if(!HealthSrc) return;
   try{
-    var fn = IS_IOS ? (HealthSrc.disconnect ? HealthSrc.disconnect() : Promise.resolve({ok:true})) : HealthSrc.logout();
+    var fn = HealthSrc.logout();
     fn.then(function(){
-      UI.mi.on=false; UI.mi.last=0; UI.mi.msg=IS_IOS?'已断开 Apple 健康连接，本机已有的健康记录保留':'已退出小米账号，本机已有的健康记录保留'; render(); toast(IS_IOS?'已断开连接':'已清除授权凭据');
+      UI.mi.on=false; UI.mi.last=0; UI.mi.msg='已退出小米账号，本机已有的健康记录保留'; render(); toast('已清除授权凭据');
     }).catch(function(){});
   }catch(e){}
 }
@@ -2351,7 +2410,7 @@ function viewToday(){
     html+='<div class="hero-main"><div class="hero-ring">'+ringSVG(sc.score,128,11,'rgba(255,255,255,.15)',scoreColor(sc.score))+'<div class="ring-c"><b>'+sc.score+'</b><small>/ 100</small></div></div>'+
       '<div class="hero-info"><div class="hero-grade">'+sc.grade+'</div><p class="hero-say">'+esc(oneLiner(sc))+'</p></div></div>';
   } else {
-    html+='<div class="hero-empty"><b>还没有今天的评分</b><p>'+(IS_IOS?'点下方「Apple 健康」授权读取步数、心率与睡眠；也可以先手动记录。':'点下方「小米运动健康」读取真实数据，或在手表打开「元气」同步。')+'</p></div>';
+    html+='<div class="hero-empty"><b>还没有今天的评分</b><p>'+'点下方「小米运动健康」授权读取真实数据，或在手表打开「元气」同步。'+'</p></div>';
   }
   html+='<div class="hero-tiles">'+
     '<div class="htile"><div class="hk">'+icon('heart',12)+'心率</div><div class="hv"><b>'+(d.hrLast||'--')+'</b><small>bpm</small></div></div>'+
@@ -2365,7 +2424,7 @@ function viewToday(){
   }
   html+='</section>';
   // 顶部快捷入口：小米运动健康 + 元气护航（轻量双卡，替代原来的两条深色横幅）
-  var hub='', hname=IS_IOS?'Apple 健康':'小米运动健康', hsub=IS_IOS?'步数 · 心率 · 睡眠':'睡眠 · 心率 · 血氧 · 压力';
+  var hub='', hname='小米运动健康', hsub='睡眠 · 心率 · 血氧 · 压力';
   if(NATIVE && HealthSrc){
     if(UI.mi.busy) hub+='<button class="hub-card mi" disabled><span class="hb-ic">'+icon('sync',16)+'</span><span class="hb-tx"><b>'+hname+'</b><small>'+esc((UI.mi.msg||'正在读取数据…').slice(0,14))+'</small></span></button>';
     else if(UI.mi.on) hub+='<button class="hub-card mi on" data-act="chip"><span class="hb-ic">'+icon('check',16,2.4)+'</span><span class="hb-tx"><b>'+hname+'</b><small>已连接 · 点此查看</small></span><span class="hb-arrow">'+icon('right',14)+'</span></button>';
@@ -2820,7 +2879,7 @@ function viewMe(){
   var pw=(prof.weightKg||(lw?lw.kg:0)); if(pw) pchips.push('体重 '+pw.toFixed(1)+' kg');
   if(bmi!=null) pchips.push('BMI '+bmi.toFixed(1)+'（'+bmiLevel(bmi).label+'）');
   var goalTxt=(prof.goals&&prof.goals.length)?prof.goals.slice(0,3).join(' · '):'还没有填写健康目标';
-  html+='<div class="profile hp-top"><span class="avatar">'+(nm.charAt(0)||'元')+'</span><div class="pm"><b>'+esc(nm)+' <em class="hp-verified">'+icon('shield',10)+' 健康档案</em></b><small>'+esc(pchips.length?pchips.join(' · '):'填好档案，AI 才能给出真正适合你的建议')+'</small></div><button class="edit" data-act="openProfile" aria-label="编辑健康档案">'+icon('edit',17)+'</button></div>';
+  html+='<div class="profile hp-top"><span class="avatar hp-av'+(prof.avatar?' has-img':'')+'">'+avatarInner(prof,nm)+'</span><div class="pm"><b>'+esc(nm)+' <em class="hp-verified">'+icon('shield',10)+' 健康档案</em></b><small>'+esc(pchips.length?pchips.join(' · '):'填好档案，AI 才能给出真正适合你的建议')+'</small></div><button class="edit" data-act="openProfile" aria-label="编辑健康档案">'+icon('edit',17)+'</button></div>';
   html+='<div class="card hp-card">'+
     '<div class="hp-head"><div><b>档案完整度</b><span class="hp-pct'+(pc.pct>=80?' good':(pc.pct>=50?' mid':''))+'">'+pc.pct+'%</span></div><small>'+(pc.pct>=80?'信息很完整，AI 会围绕你的作息、目标和困扰来分析':'补全后，AI 的每条建议都会结合你的年龄、年级、作息与健康目标')+'</small></div>'+
     '<div class="hp-bar"><i style="width:'+Math.max(4,pc.pct)+'%"></i></div>'+
@@ -2830,17 +2889,17 @@ function viewMe(){
     '<div class="hp-privacy">'+icon('shield',11)+' 档案保存在本机；开启坚果云同步后会随数据同步到你自己的坚果云；AI 分析时会发送给你配置的 AI 服务商。</div></div>';
   // 设备 / 数据来源
   if(IS_IOS){
-    html+='<div class="card ios-note"><div class="card-h"><h3>iPhone 独立版</h3><span class="hsub">不需要 Redmi Watch 5</span></div><div class="an-tip" style="margin:0">'+icon('shield',14)+'<span>iPhone 版直接从「Apple 健康」读取步数、心率、静息心率、血氧、睡眠和活动能量；不连接 Redmi Watch 5 蓝牙，也不受小米账号影响。手动记录、AI 分析、周报与热更新都完整可用。</span></div></div>';
+    html+='<div class="card ios-note"><div class="card-h"><h3>iPhone × 小米运动健康</h3><span class="hsub">支持 Redmi Watch 5</span></div><div class="an-tip" style="margin:0">'+icon('shield',14)+'<span>iPhone 版同样支持通过小米账号授权读取「小米运动健康」云端数据，Redmi Watch 5 同步到小米运动健康后的睡眠、心率、血氧、压力和步数都能读到；授权凭据只存本机。同步与 AI 分析完整可用。</span></div></div>';
   }
   var connTxt=UI.conn?'已连接':(NATIVE?'未连接':'观感预览');
   // 真实健康数据来源：Android 小米运动健康 / iOS Apple 健康
   if(!HealthSrc){
     html+='<div class="card"><div class="card-h"><h3>'+healthName()+'</h3><span class="hsub">真实睡眠 · 心率 · 步数</span></div><div class="disclaimer">'+(NATIVE?'原生插件没有加载成功，请确认安装的是最新安装包，并把这段提示发给我。':'当前是浏览器预览；安装手机 App 后可在这里授权读取'+healthName()+'数据。')+'</div></div>';
   } else {
-    var miTxt=UI.mi.msg || (UI.mi.on ? ('已连接 · 上次同步 '+(UI.mi.last||P.miCloudAt?fmtAgo(UI.mi.last||P.miCloudAt):'刚刚')) : (IS_IOS?'允许读取「健康」App 中的步数、心率、血氧、睡眠和活动能量；数据只在本机分析':'在浏览器登录小米账号并同意授权；凭据只存本机，之后自动读取'));
-    var miBtn = UI.mi.busy ? '<button class="btn ghost" disabled style="flex:1;justify-content:center">读取中…</button>' : (UI.mi.on ? '<button class="btn ghost" data-act="miLogout" style="flex:1;justify-content:center">'+(IS_IOS?'断开':'退出')+'</button><button class="btn primary" data-act="miFetch" style="flex:1.4;justify-content:center">'+icon('sync',15)+'立即读取</button>' : '<button class="btn primary" data-act="miLogin" style="flex:1;justify-content:center">'+icon('sync',15)+'授权并读取真实数据</button>');
-    var hsub=IS_IOS?'步数 · 心率 · 血氧 · 睡眠 · 活动能量':'真实睡眠 · 心率 · 血氧 · 压力';
-    var hdesc=IS_IOS?'通过 iOS 系统权限读取「Apple 健康」里的数据并只保存在本机，不上传到任何服务器。你可以在系统「设置 → 健康 → 数据访问权限」里随时关闭；如果「健康」里没有数据，可先用 Mi Fitness / Apple Watch 同步。':'通过你的授权从「小米运动健康」云端读取你本人的数据并保存到本机；授权凭据只保存在本机应用私有存储，不上传到任何其他服务器。这是非官方接口，若小米调整服务可能失效，可随时点「退出」清除授权。';
+    var miTxt=UI.mi.msg || (UI.mi.on ? ('已连接 · 上次同步 '+(UI.mi.last||P.miCloudAt?fmtAgo(UI.mi.last||P.miCloudAt):'刚刚')) : '点「授权并读取」，在 App 内用小米账号登录并同意授权；凭据只存本机，之后自动读取');
+    var miBtn = UI.mi.busy ? '<button class="btn ghost" disabled style="flex:1;justify-content:center">读取中…</button>' : (UI.mi.on ? '<button class="btn ghost" data-act="miLogout" style="flex:1;justify-content:center">退出</button><button class="btn primary" data-act="miFetch" style="flex:1.4;justify-content:center">'+icon('sync',15)+'立即读取</button>' : '<button class="btn primary" data-act="miLogin" style="flex:1;justify-content:center">'+icon('sync',15)+'授权并读取真实数据</button>');
+    var hsub='真实睡眠 · 心率 · 血氧 · 压力';
+    var hdesc='通过你的授权从「小米运动健康」云端读取你本人的数据并保存到本机（iPhone 与 Android 都支持）；授权凭据只保存在本机应用私有存储，不上传到任何其他服务器。这是非官方接口，若小米调整服务可能失效，可随时点「退出」清除授权。';
     html+='<div class="card"><div class="card-h"><h3>'+healthName()+'</h3><span class="hsub">'+hsub+'</span></div>'+
       '<div class="row" style="border-bottom:none;padding-bottom:6px"><span class="ri">'+icon('sync',17)+'</span><span class="rm"><b>'+(UI.mi.on?'已连接你的真实数据':('读取'+healthName()+'数据'))+'</b><small>'+esc(miTxt)+'</small></span></div>'+
       '<div style="display:flex;gap:8px;padding:0 16px 12px">'+miBtn+'</div>'+
@@ -2875,7 +2934,7 @@ function viewMe(){
     '<div class="row"><span class="ri">'+icon('download',17)+'</span><span class="rm"><b>导出数据</b><small>把手机端全部记录打包成 JSON，方便备份</small></span><button class="btn ghost sm" data-act="openExport">导出</button></div>'+
     '<div class="row"><span class="ri">'+icon('file',17)+'</span><span class="rm"><b>导入数据</b><small>粘贴之前导出的 JSON，合并到当前记录</small></span><button class="btn ghost sm" data-act="openImport">导入</button></div>'+
     '<div class="row"><span class="ri" style="color:#e04848">'+icon('trash',17)+'</span><span class="rm"><b>清空所有记录</b><small>删除手机上的健康数据与手写记录，不可恢复</small></span><button class="btn danger sm" data-act="openClear">清空</button></div>'+
-    '<div class="disclaimer">健康记录只保存在这台手机本地；连接小米运动健康或 Apple 健康后，会用授权读取并保存在本机，不会上传到其他服务器。手表联动为可选功能。</div></div>';
+    '<div class="disclaimer">健康记录只保存在这台手机本地；连接小米运动健康后，会用授权读取并保存在本机，不会上传到其他服务器。手表联动为可选功能。</div></div>';
   // 关于
   var hotInfo=HotState.info||{}, hotActive=!!hotInfo.active, hotVer=hotInfo.version||APP_VER;
   var hotSub=HotState.installing ? (HotState.msg||'正在下载更新…') : (HotState.checking ? '正在检查更新…' : (HotState.available ? ('发现新版本 v'+HotState.available.version+'，点击更新') : (hotActive ? '已启用热更新，无需重装 APK' : '热更新已就绪，可在线检查新版本')));
@@ -2885,7 +2944,7 @@ function viewMe(){
   if(hotActive) hotAct+='<button class="linkbtn plain" data-act="hotReset">恢复内置</button>';
   html+='<div class="card about"><div class="card-h"><h3>关于元气健康</h3><span class="hsub">v'+esc(hotVer)+'</span></div>'+
     '<div class="update-box"><span class="ub-ic">'+icon('download',16)+'</span><div class="ub-tx"><b>应用更新 · v'+esc(hotVer)+(hotActive?' · 热更新':' · 内置版')+'</b><small>'+esc(hotSub)+'</small></div><div class="ub-act">'+hotAct+'</div></div>'+
-    '<p>'+(IS_IOS?'iPhone 端负责读取 Apple 健康数据、分析、记录与提醒，不依赖 Redmi Watch 5 蓝牙；手动记录与 AI 分析完整可用。':'手机端可直接从「小米运动健康」读取数据并完成分析、记录与提醒；Redmi Watch 5 手表端「元气」是可选联动，用于实时查看、专注计时与震动提醒。')+'</p>'+
+    '<p>iPhone 与 Android 都支持授权连接「小米运动健康」，读取 Redmi Watch 5 同步到云端的睡眠、心率、血氧、压力、步数与热量；授权凭据只存本机。手表端「元气」是可选联动，用于实时查看、专注计时与震动提醒。</p>'+
     '<p>元气分由睡眠（45%）、心率（20%）、活动（20%）、血氧与压力（15%）加权得出，评分规则与手表端完全一致。</p>'+
     '<div class="disclaimer">'+icon('shield',13)+' 免责声明：本应用仅用于日常健康管理与自我观察，评分、分级与建议仅供参考，不是医疗器械，不能替代医生的专业诊断。若出现持续胸闷、心悸、血氧偏低等不适，请及时就医。</div></div>';
   return html;
@@ -4214,8 +4273,8 @@ function aiSnapshot(){
 }
 function aiModeById(id){ for(var i=0;i<AI_MODES.length;i++) if(AI_MODES[i].id===id) return AI_MODES[i]; return AI_MODES[0]; }
 var AI_SYSTEM='你是「元气健康」App 里的 AI 健康教练与数据分析师，服务对象主要是中国高中生与大学生。你既懂青少年作息、学习精力、睡眠与运动生理，也擅长把连续健康数据讲清楚。语气温和、专业、具体、不说教，像一个懂数据也懂学生的健康老师。\n\n【最高优先级：围绕 userProfile（我的健康档案）】\n1. 在写任何分析之前，先读取快照里的 userProfile。所有结论与建议都必须结合档案中的年龄、性别、年级、作息时间、学习与屏幕时长、运动习惯、饮食、当前困扰、健康目标、既往病史、长期用药、过敏史、家族病史与备注。\n2. 这不是背景装饰：至少多数核心发现/建议要能对应到档案中的具体信息，并明确写出“结合你…的情况”。例如高三学生需要结合晚自习与早起时间，运动少的人不能直接照搬高强度方案，有过敏或用药时要主动避开冲突。禁止输出放到任何人身上都成立的模板话术。\n3. 如果 userProfile 的关键字段缺失（completenessPercent 低或 missingFields 非空），必须在 summary 或 findings 里说明缺了哪些信息、会造成什么判断限制，以及你采用的最小假设；绝不编造档案。\n4. 安全边界：用户可能是未成年人。不做疾病诊断，不推荐自行用药、停药或调整补剂；涉及饮食、运动、减重或作息建议时，要考虑其年龄、病史、用药与过敏。\n\n【数据与专业性】\n5. 只根据真实提供的数据分析；缺失字段为 null 就写缺少数据，绝不编造日期或数值。引用具体数字、日期、周对比、样本天数，并说明数据覆盖天数与可信度。\n6. 区分事实：“数据表明”“同时出现/可能相关”“建议继续观察”；相关不等于因果。对心率解读要提醒运动、情绪、咖啡因等混杂因素。\n7. 每个问题按“结论 → 数据证据 → 可能原因/机制 → 对你的影响 → 个体化行动”展开；不要只复述数字，也不要堆砌术语。专业但让高中生看得懂。\n8. 建议必须具体可执行：写清时间点、时长、次数、场景（如晚自习后 15 分钟快走、睡前 30 分钟离屏、午间小睡 20 分钟），贴合校园作息，优先小改变，不制造焦虑。\n9. 异常信号（静息心率持续 >100 或 <50、血氧 <90%、长期睡眠 <5 小时、极端压力、胸闷心悸晕厥等）要明确提醒尽快告诉家长并咨询医生；同时说明可穿戴设备数据仅供参考，不作为医疗诊断。';
-var AI_SCHEMA='请严格输出一个 JSON 对象，不要 Markdown 代码块、注释或 JSON 以外的文字。格式：{"title":"一句有判断的标题，20字以内","summary":"3-4 句话：先说最重要的结论，再给关键数据依据，并点明与 userProfile 的关系","profile_context":"一句话说明档案中最影响本次结论的 2-3 个因素（如：17岁高二 · 23:00睡06:30起 · 目标改善睡眠）","findings":[{"tone":"good|warn|bad|info","icon":"sleep|heart|activity|stress|mind|food|study|alert","title":"发现标题，14字以内","detail":"2-3 句解释，必须引用具体数字与趋势，说明可能原因和对学习/身体的影响","evidence":"引用具体数值/对比/样本天数","why":"可能原因或机制，1-2 句（用可能、提示等措辞）","advice":"针对你档案的具体做法，1-2 句","priority":"high|mid|low"}],"actions":[{"time":"现在|上午|午间|下午|傍晚|晚自习后|今晚|明天","title":"具体可执行的行动，20字以内","why":"为什么这么做，1 句","how":"具体怎么做（多长时间/多少量/在哪里），1-2 句"}],"focus_tip":"结合学生作息、档案目标与精力的学习建议，2-3 句","followups":["可以继续追问的问题1","问题2"]}。findings 给 4-5 条，actions 给 3-5 条，evidence/why/advice 都要填写，不要留空。';
-var AI_DEEP_SCHEMA='这是「全面体检」深度报告，请严格输出一个 JSON 对象，不要 Markdown 代码块或 JSON 以外的文字，务必给出足够详细、专业、紧扣 userProfile 的内容。格式：{"title":"有判断力的体检标题，22字以内","summary":"180-260 字的总评：总体状态如何、最需要优先处理的一个核心问题及其依据、与档案目标的关系、数据可信度限制","profile_context":"档案中最影响本次体检结论的 3-4 个因素","overall":{"status":"good|warn|bad","label":"总体状态（如：基础不错但恢复不足）","comment":"70-120 字总结","confidence":"高|中|低（基于 X 天有效数据）"},"findings":[{"tone":"good|warn|bad|info","icon":"sleep|heart|activity|stress|mind|food|study|alert","title":"发现标题，14字以内","detail":"2-3 句，含数据证据、可能原因、对健康/学习的影响","evidence":"引用具体数值、周对比或样本天数","why":"机制或可能原因，1-2 句","advice":"结合档案的个体化做法，1-2 句","priority":"high|mid|low"}],"dimensions":[{"name":"睡眠质量与节律","status":"good|warn|bad|info","assessment":"80-130 字专业解读：说明现状、原因、与档案作息/困扰的关系及改善方向","evidence":"具体数字与对比","profile_link":"结合档案中的哪项信息","actions":["具体做法1（写清时间/剂量/时长）","具体做法2"]}],"risks":[{"level":"red|amber|info","title":"风险/需留意点","explain":"为什么需要留意","next_step":"接下来怎么做/何时就医"}],"plan7d":[{"phase":"第 1–2 天","focus":"这一阶段重点","tasks":["具体任务1","具体任务2"]}],"focus_tip":"结合年级、学习时长与精力节奏的具体学习安排建议，3-4 句","followups":["可以继续追问的问题1","问题2"]}。要求：findings 给 6-8 条，按 priority 从高到低；dimensions 必须覆盖且只能多不能少这 7 个维度：睡眠质量与节律、心血管与血氧、活动与体能、压力与情绪、饮食与能量、学习作息与屏幕、习惯与目标执行——每个维度都要有 assessment/evidence/profile_link/actions，即使该维度数据缺失也要明确写“缺少数据”并给出基于档案的观察建议；plan7d 给 4 个阶段（第1–2天、第3–4天、第5–6天、第7天复盘），每阶段 2-3 个具体任务；risks 0-3 条，没有明显风险也要如实说明。所有内容围绕 userProfile 与真实数据，禁止空话和编造。';
+var AI_SCHEMA='【输出格式硬性要求】只输出一个紧凑的 JSON 对象，不要 Markdown 代码块、不要注释、不要任何 JSON 以外的文字，不要在每个字段之间添加空行。所有字段必须完整闭合，避免超长被截断。格式：{"title":"有判断的标题，18字以内","summary":"90-130字：先给最重要结论，再给关键数据依据，并说明与 userProfile 的关系","profile_context":"一句话点出档案中最影响结论的2-3个因素，40字以内","findings":[{"tone":"good|warn|bad|info","icon":"sleep|heart|activity|stress|mind|food|study|alert","title":"发现标题，14字以内","detail":"45-65字，引用具体数字与趋势，说明可能原因和对学习/身体的影响","evidence":"具体数值/对比/样本天数，20字以内","why":"可能原因或机制，25-35字","advice":"针对档案的具体做法，30-40字","priority":"high|mid|low"}],"actions":[{"time":"现在|上午|午间|下午|傍晚|晚自习后|今晚|明天","title":"具体行动，16字以内","why":"为什么，25字以内","how":"具体怎么做（时长/数量/地点），25字以内"}],"focus_tip":"结合学生作息、目标与精力的学习建议，45-60字","followups":["可继续追问的问题"]}。findings 给 4 条，actions 给 3 条；不要留空，不要写长段落。';
+var AI_DEEP_SCHEMA='【输出格式硬性要求】只输出一个紧凑的 JSON 对象，不要 Markdown 代码块、不要注释、不要任何 JSON 以外的文字，不要在每个字段之间添加空行。控制总长度，确保完整闭合、不被截断。格式：{"title":"有判断力的体检标题，20字以内","summary":"130-170字总评：总体状态、最优先的核心问题及依据、与档案目标的关系、数据可信度限制","profile_context":"档案中最影响体检结论的3-4个因素，45字以内","overall":{"status":"good|warn|bad","label":"总体状态，10字以内","comment":"50-70字总结","confidence":"高|中|低（基于X天有效数据）"},"findings":[{"tone":"good|warn|bad|info","icon":"sleep|heart|activity|stress|mind|food|study|alert","title":"发现标题，14字以内","detail":"45-60字，含数据证据、可能原因、对健康/学习的影响","evidence":"具体数值/周对比/样本天数，20字以内","why":"机制或可能原因，25-35字","advice":"结合档案的个体化做法，30-40字","priority":"high|mid|low"}],"dimensions":[{"name":"维度名","status":"good|warn|bad|info","assessment":"60-80字专业解读：现状、原因、与档案作息/困扰的关系及改善方向","evidence":"具体数字与对比，20字以内","profile_link":"结合档案中的哪项信息，20字以内","actions":["具体做法1，18字以内","具体做法2，18字以内"]}],"risks":[{"level":"red|amber|info","title":"风险或需留意点，16字以内","explain":"为什么需留意，35字以内","next_step":"接下来怎么做/何时就医，30字以内"}],"plan7d":[{"phase":"第1–2天","focus":"阶段重点，12字以内","tasks":["具体任务，14字以内","具体任务，14字以内"]}],"focus_tip":"结合年级、学习时长与精力节奏的学习安排，50-70字","followups":["可继续追问的问题"]}。数量要求：findings 给 5 条，按 priority 从高到低；dimensions 必须且只列这 7 个维度：睡眠质量与节律、心血管与血氧、活动与体能、压力与情绪、饮食与能量、学习作息与屏幕、习惯与目标执行，每个维度 assessment/evidence/profile_link/actions 都要有，缺数据要写“缺少数据”并给档案观察建议；risks 给 0-2 条；plan7d 给 4 个阶段（第1–2天、第3–4天、第5–6天、第7天复盘），每阶段 2 个任务；focus_tip 2 句。所有内容围绕 userProfile 与真实数据，禁止空话和编造。';
 function aiModePrompt(mode, snap){
   var modeText={
     daily:'任务：生成今天的详细健康简报。先看 today 与 habits，再结合最近 7 天趋势与 todayActionPlan，不要只复述数字。必须点明今天的状态与 userProfile（作息、目标、困扰、病史）的关系，给出符合今天学习节奏的具体安排。',
@@ -4253,13 +4312,67 @@ function aiNormalizeReport(o, raw){
   if(!out.summary && !out.findings.length && !out.actions.length && !out.dimensions.length) return null;
   return out;
 }
-function aiParseReport(text){
-  var raw=String(text||'').trim(), s=raw.replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'').trim();
-  var a=s.indexOf('{'), b=s.lastIndexOf('}');
-  if(a>=0 && b>a){
-    try{ var o=JSON.parse(s.slice(a,b+1)); var norm=aiNormalizeReport(o, raw); if(norm) return norm; }catch(e){}
+function aiSanitizeJson(s){
+  var out='', inStr=false, esc=false;
+  for(var i=0;i<s.length;i++){
+    var ch=s[i], c=s.charCodeAt(i);
+    if(inStr){
+      if(esc){ esc=false; out+=ch; }
+      else if(ch==='\\'){ esc=true; out+=ch; }
+      else if(ch==='"'){ inStr=false; out+=ch; }
+      else if(c<32){ out+= ch==='\n'?'\\n':(ch==='\r'?'':(ch==='\t'?'\\t':' ')); }
+      else out+=ch;
+    } else {
+      if(ch==='"'){ inStr=true; out+=ch; } else out+=ch;
+    }
   }
-  return { title:'AI 健康分析', summary:'', findings:[], actions:[], focus_tip:'', followups:[], raw:raw };
+  return out;
+}
+function aiCloseJson(prefix){
+  var st=[], inStr=false, esc=false;
+  for(var i=0;i<prefix.length;i++){ var ch=prefix[i];
+    if(inStr){ if(esc) esc=false; else if(ch==='\\') esc=true; else if(ch==='"') inStr=false; }
+    else { if(ch==='"') inStr=true; else if(ch==='{') st.push('}'); else if(ch==='[') st.push(']'); else if(ch==='}'||ch===']') st.pop(); }
+  }
+  var out=prefix;
+  if(inStr){ if(esc) out=out.slice(0,-1); out+='"'; }
+  for(var k=st.length-1;k>=0;k--) out+=st[k];
+  return out;
+}
+function aiParseObjectLoose(raw){
+  var s=raw.replace(/^\uFEFF/,'').replace(/```(?:json)?/gi,'').trim();
+  var a=s.indexOf('{'); if(a<0) return null;
+  var t=s.slice(a), b=t.lastIndexOf('}'), cands=[];
+  if(b>0) cands.push(t.slice(0,b+1));
+  cands.push(t);
+  for(var ci=0;ci<cands.length;ci++){
+    var base=aiSanitizeJson(cands[ci]);
+    var tries=[base, base.replace(/,\s*([}\]])/g,'$1')];
+    for(var ti=0;ti<tries.length;ti++){
+      try{ var o=JSON.parse(tries[ti]); if(o&&typeof o==='object'&&!Array.isArray(o)) return { obj:o, partial:false }; }catch(e){}
+    }
+  }
+  // 输出被截断时：从后往前找字符串外的逗号，截到上一个完整字段并补齐括号
+  var san=aiSanitizeJson(t), cuts=[], inS=false, es=false;
+  for(var i=0;i<san.length;i++){ var ch=san[i];
+    if(inS){ if(es) es=false; else if(ch==='\\') es=true; else if(ch==='"') inS=false; }
+    else { if(ch==='"') inS=true; else if(ch===',') cuts.push(i); }
+  }
+  for(var k=cuts.length-1; k>=Math.max(0,cuts.length-140); k--){
+    var prefix=san.slice(0,cuts[k]).replace(/,\s*$/,'');
+    var cand=aiCloseJson(prefix).replace(/,\s*([}\]])/g,'$1');
+    try{ var o2=JSON.parse(cand); if(o2&&typeof o2==='object'&&!Array.isArray(o2)) return { obj:o2, partial:true }; }catch(e){}
+  }
+  return null;
+}
+function aiParseReport(text){
+  var raw=String(text||'').trim();
+  var res=aiParseObjectLoose(raw);
+  if(res){
+    var norm=aiNormalizeReport(res.obj, raw);
+    if(norm){ if(res.partial) norm.partial=true; return norm; }
+  }
+  return { title:'AI 健康分析', summary:'', findings:[], dimensions:[], risks:[], plan7d:[], actions:[], focus_tip:'', followups:[], raw:raw, broken:true };
 }
 function aiIcon(key){
   var map={ sleep:'moon', heart:'heart', activity:'steps', stress:'wind', mind:'smile', food:'drop', study:'plan', alert:'alert', good:'check', info:'info' };
@@ -4317,7 +4430,11 @@ function aiRun(){
   var snap=aiSnapshot();
   aiRequest(AI_SYSTEM, aiModePrompt(mode, snap), maxTok).then(function(r){
     var rep=aiParseReport(r.text);
-    P.ai.lastReport=rep; P.ai.raw=rep.raw||r.text||''; P.ai.reportAt=Date.now(); P.ai.mode=mode; P.ai.chat=[];
+    var nowAt=Date.now();
+    P.ai.lastReport=rep; P.ai.raw=rep.raw||r.text||''; P.ai.reportAt=nowAt; P.ai.mode=mode; P.ai.chat=[];
+    if(rep && (rep.summary || (rep.findings||[]).length || (rep.dimensions||[]).length)){
+      P.ai.history=normalizeAiHistory((P.ai.history||[]).concat([{ id:'ai'+nowAt, mode:mode, report:rep, raw:P.ai.raw, reportAt:nowAt, model:AIState.model||P.ai.model||'' }]));
+    }
     save(); UI.ai.busy=false; UI.ai.err=''; render();
     toast('AI 分析完成');
     setTimeout(function(){ try{ var el=$('ai-result'); if(el && el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }, 120);
@@ -4398,6 +4515,7 @@ function aiReportHTML(rep){
   var mode=aiModeById(P.ai.mode||'daily'), when=P.ai.reportAt?fmtAgo(P.ai.reportAt):'刚刚', pc=profileCompleteness();
   var h='<div class="ai-result" id="ai-result"><div class="ai-res-head"><span class="ai-res-ic">'+icon('sparkles',20)+'</span><div><small>'+esc(mode.name)+' · '+esc(when)+' · '+esc(AIState.model||P.ai.model||'AI')+'</small><h3>'+esc(rep.title||'AI 健康分析')+'</h3></div><div class="ai-res-acts"><button class="ai-copy" data-act="aiCopy" aria-label="复制分析">'+icon('copy',15)+'</button><button class="ai-copy" data-act="openShare" data-v="ai" aria-label="导出或分享报告">'+icon('share',15)+'</button></div></div>';
   h+='<div class="ai-profile-used">'+icon('shield',12)+' 已结合你的健康档案（完整度 '+pc.pct+'%）'+(rep.profile_context?'：'+esc(rep.profile_context):'')+'</div>';
+  if(rep.partial) h+='<div class="ai-error">'+icon('alert',15)+'<span>这次 AI 输出较长，末尾被截断；下面展示的是已成功解析的部分。建议重新生成一次，或换用上下文/输出上限更大的模型。</span></div>';
   if(rep.overall && (rep.overall.label||rep.overall.comment)){
     h+='<div class="ai-overall '+(rep.overall.status||'info')+'"><div class="ao-top"><span class="ao-dot"></span><b>'+esc(rep.overall.label||'总体判断')+'</b>'+(rep.overall.confidence?'<em>可信度 '+esc(rep.overall.confidence)+'</em>':'')+'</div>'+(rep.overall.comment?'<p>'+esc(rep.overall.comment)+'</p>':'')+'</div>';
   }
@@ -4442,7 +4560,7 @@ function aiReportHTML(rep){
     }).join('');
   }
   if(rep.focus_tip) h+='<div class="ai-tip"><b>'+icon('plan',12)+' 给学习与精力的建议</b>'+esc(rep.focus_tip)+'</div>';
-  if(rep.raw && !rep.summary && !(rep.findings||[]).length && !(rep.actions||[]).length) h+='<div class="ai-summary ai-prose">'+aiRich(rep.raw)+'</div>';
+  if(!rep.summary && !(rep.findings||[]).length && !(rep.actions||[]).length && !(rep.dimensions||[]).length){ h+='<div class="card ai-empty-data"><b>这次 AI 返回的格式没有解析成功</b>'+(rep.broken?'可能是输出过长被截断，或没有按 JSON 格式返回。':'')+'请点「重新生成」再试一次；如果反复出现，建议换用 deepseek-chat、qwen-plus、kimi 等非推理模型。</div><button class="btn primary ai-run-btn" data-act="aiRun">'+icon('sync',16)+'重新生成一次</button>'; }
   h+='<div class="ai-export-row"><button class="btn ghost sm" data-act="openShare" data-v="ai">'+icon('share',15)+'导出 / 分享这份 AI 报告</button><button class="btn plain sm" data-act="aiCopy">'+icon('copy',15)+'复制全文</button></div>';
   h+='<div class="ai-disclaimer">'+icon('shield',11)+' AI 建议基于你提供的健康数据与健康档案生成，仅供日常健康管理参考，不能替代医生诊断；如有明显不适请及时就医。</div></div>';
   return h;
@@ -4461,6 +4579,14 @@ function aiChatHTML(rep, followups){
   return h;
 }
 function viewAI(){
+  if(P.ai.lastReport && !P.ai.lastReport.summary && !(P.ai.lastReport.findings||[]).length && !(P.ai.lastReport.dimensions||[]).length && P.ai.raw){
+    var _fx=aiParseReport(P.ai.raw);
+    if(_fx.summary || _fx.findings.length || _fx.dimensions.length){ P.ai.lastReport=_fx; try{ save(); }catch(e){} }
+  }
+  if(P.ai.lastReport && (P.ai.lastReport.summary || (P.ai.lastReport.findings||[]).length || (P.ai.lastReport.dimensions||[]).length)){
+    var _hcur=normalizeAiEntry({id:'ai'+(P.ai.reportAt||0), mode:P.ai.mode||'daily', report:P.ai.lastReport, raw:P.ai.raw||'', reportAt:P.ai.reportAt||Date.now(), model:P.ai.model||''});
+    if(_hcur && !(P.ai.history||[]).some(function(e){ return e && e.reportAt===_hcur.reportAt; })){ P.ai.history=normalizeAiHistory((P.ai.history||[]).concat([_hcur])); try{ save(); }catch(e){} }
+  }
   var rep=P.ai.lastReport, hasData=aiDaysWithData().length>0, mname=AIState.model||P.ai.model||'未配置';
   var html='';
   html+='<section class="ai-hero"><div class="ai-hero-top"><span class="ai-badge">'+icon('sparkles',13)+' AI 健康教练</span><span class="ai-model-chip">'+esc(mname)+'</span></div>'+
@@ -4494,6 +4620,18 @@ function viewAI(){
     } else if(hasData){
       html+='<div class="card ai-empty-data"><b>选择一种分析，或直接生成今日简报</b>AI 会引用你数据里的具体数字，给出发现和今天能做的 3 件小事。</div>';
     }
+    var ah=P.ai.history||[];
+    if(ah.length){
+      html+='<div class="ai-history card"><div class="card-h"><h3>历史 AI 分析</h3><span class="hsub">共 '+ah.length+' 份 · 自动随坚果云同步</span></div>';
+      html+=ah.map(function(e){
+        var md=aiModeById(e.mode)||{name:e.mode||'分析'};
+        var isCur=(e.reportAt===P.ai.reportAt);
+        var tt=(e.report&&e.report.title)||((md.name)+'分析');
+        var sum=(e.report&&e.report.summary)||'';
+        return '<button class="ai-hist-item'+(isCur?' on':'')+'" data-act="aiOpenHistory" data-id="'+esc(e.id)+'"><span class="ai-hist-ic">'+icon((md.icon)||'sparkles',15)+'</span><span class="ai-hist-tx"><b>'+esc(tt)+'</b><small>'+esc(md.name)+' · '+new Date(e.reportAt||Date.now()).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+(isCur?' · 当前查看':'')+'</small>'+(sum?'<em>'+esc(String(sum).slice(0,58))+'</em>':'')+'</span><span class="ai-hist-go">'+icon('right',13)+'</span></button>';
+      }).join('');
+      html+='</div>';
+    }
   }
   return html;
 }
@@ -4506,14 +4644,16 @@ function viewAI(){
 var SYNC_SCHEMA='vitality-health-sync';
 function syncConfigured(){ return !!(P.sync && P.sync.user && P.sync.pass); }
 function syncBase(){ var u=String((P.sync&&P.sync.url)||'https://dav.jianguoyun.com/dav/').trim(); if(!/^https:\/\//.test(u)) u='https://dav.jianguoyun.com/dav/'; if(!/\/$/.test(u)) u+='/'; return u; }
-function syncRel(){ return String((P.sync&&P.sync.path)||'vitality-health-sync.json').replace(/^\/+/,'').replace(/\.\.+/g,'').slice(0,90)||'vitality-health-sync.json'; }
+function syncRel(){ return String((P.sync&&P.sync.path)||'vitality-health/vitality-health-sync.json').replace(/^\/+/,'').replace(/\.\.+/g,'').slice(0,90)||'vitality-health/vitality-health-sync.json'; }
 function syncDeviceLabel(){ return (P.sync&&P.sync.deviceName) || (IS_IOS?'iPhone':'Android 手机'); }
 function syncErrMsg(r){
   var st=(r&&r.status)||0, msg=(r&&r.message)||'';
+  if(msg==='NEED_APK_170') return '当前安装包的原生层还不支持坚果云同步：请安装一次 1.7.0 安装包（仅此一次需要重装）。装好后，后续更新仍然直接热更新，不用再重装。';
+  if(msg==='BROWSER_NO_CORS') return '浏览器预览无法直连坚果云（跨域限制）：请在手机 App 内同步，或安装 1.7.0 安装包一次。';
   if(st===401) return '账号或密码不对（401）。坚果云 WebDAV 必须填写「应用密码」，不是登录密码。';
   if(st===403) return '坚果云拒绝访问（403）：请检查应用密码是否正确、是否被撤销。';
-  if(st===404) return '云端路径不存在（404）：请检查同步文件名/文件夹。';
-  if(st===409) return '云端文件夹不存在（409），请把同步文件名改为根目录下的文件名，例如 vitality-health-sync.json。';
+  if(st===404) return '云端路径不存在（404）：请检查同步文件名/文件夹。建议在设置里使用默认路径 vitality-health/vitality-health-sync.json，并确认两台设备填写完全一致。';
+  if(st===409) return '云端文件夹不存在（409）：应用会自动创建 vitality-health 文件夹；若仍失败，请把同步文件名改为 vitality-health/vitality-health-sync.json 再试。';
   if(st===413) return '同步文件过大（413），坚果云当前账户空间不足或单文件超限。';
   if(st===429||st===503) return '请求太频繁或服务繁忙（'+st+'），请等 1 分钟再试。';
   if(st===0) return '网络连接失败'+(msg?'：'+msg:'，请检查网络后重试')+'。';
@@ -4521,21 +4661,28 @@ function syncErrMsg(r){
 }
 function webdavCall(method, rel, body){
   var url=syncBase()+rel, user=P.sync.user, pass=P.sync.pass;
-  if(AiNative && typeof AiNative.webdav==='function'){
+  function davNativeErr(e){
+    var m=(e&&e.message)||String(e||'');
+    if(/not[ _-]?implemented|not[ _-]?found|unknown[ _-]?method|not[ _-]?available|no such method/i.test(m)) m='NEED_APK_170';
+    return m;
+  }
+  var hasNative=!!(AiNative && typeof AiNative.webdav==='function');
+  if(NATIVE && !hasNative){ return Promise.resolve({ ok:false, status:0, body:'', message:'NEED_APK_170' }); }
+  if(hasNative){
     try{
       return AiNative.webdav({ method:method, url:url, user:user, pass:pass, body:body||'' }).then(function(r){
-        return { ok:!!(r&&r.ok), status:(r&&r.status)||0, body:(r&&r.body)||'', message:(r&&r.message)||'' };
-      }).catch(function(e){ return { ok:false, status:0, body:'', message:(e&&e.message)||String(e||'') }; });
-    }catch(e){ return Promise.resolve({ ok:false, status:0, body:'', message:(e&&e.message)||String(e||'') }); }
+        return { ok:!!(r&&r.ok), status:(r&&r.status)||0, body:(r&&r.body)||'', message:(r&&r.message)||'', url:url };
+      }).catch(function(e){ return { ok:false, status:0, body:'', message:davNativeErr(e), url:url }; });
+    }catch(e){ return Promise.resolve({ ok:false, status:0, body:'', message:davNativeErr(e), url:url }); }
   }
-  // 浏览器预览环境：受 CORS 限制，仅作兜底；真机使用原生桥
+  // 浏览器预览环境：受 CORS 限制，仅作兜底；真机必须使用原生桥
   try{
     var headers={ 'Authorization':'Basic '+btoa(unescape(encodeURIComponent(user+':'+pass))) };
     if(body){ headers['Content-Type']='application/json; charset=utf-8'; }
     return fetch(url,{ method:method, headers:headers, body:body||undefined, cache:'no-store' }).then(function(r){
-      return r.text().then(function(t){ return { ok:r.ok, status:r.status, body:t, message:'' }; });
-    }).catch(function(e){ return { ok:false, status:0, body:'', message:(e&&e.message)||'无法连接到坚果云' }; });
-  }catch(e){ return Promise.resolve({ ok:false, status:0, body:'', message:(e&&e.message)||'无法发起请求' }); }
+      return r.text().then(function(t){ return { ok:r.ok, status:r.status, body:t, message:'', url:url }; });
+    }).catch(function(e){ return { ok:false, status:0, body:'', message:NATIVE?'NEED_APK_170':'BROWSER_NO_CORS', url:url }; });
+  }catch(e){ return Promise.resolve({ ok:false, status:0, body:'', message:NATIVE?'NEED_APK_170':'BROWSER_NO_CORS' }); }
 }
 function syncEnsureDir(rel){
   if(rel.indexOf('/')<0) return Promise.resolve();
@@ -4547,15 +4694,38 @@ function syncEnsureDir(rel){
   }
   return next();
 }
+function syncSettingsAll(src){
+  var d=defaultSettings(), s=Object.assign({}, d, src||{});
+  delete s.demo;
+  var out={
+    nickname:String((src&&src.nickname)||'').slice(0,12), height:clamp(Math.round(num(s.height)),0,250),
+    stepGoal:clamp(Math.round(num(s.stepGoal))||d.stepGoal,2000,30000), sleepGoalMin:clamp(Math.round(num(s.sleepGoalMin))||d.sleepGoalMin,300,660),
+    waterGoal:clamp(Math.round(num(s.waterGoal))||d.waterGoal,4,16), relaxGoal:clamp(Math.round(num(s.relaxGoal))||d.relaxGoal,1,6),
+    relaxSec:clamp(Math.round(num(s.relaxSec))||d.relaxSec,60,300), vibe:s.vibe!==false,
+    theme:(s.theme==='dark'||s.theme==='auto')?s.theme:'light',
+    sit:normalizeRem('sit', s.sit, d.sit), water:normalizeRem('water', s.water, d.water),
+    bed:{on:!!(s.bed&&s.bed.on), time:validTime(s.bed&&s.bed.time)?s.bed.time:d.bed.time},
+    weigh:{on:!!(s.weigh&&s.weigh.on), time:validTime(s.weigh&&s.weigh.time)?s.weigh.time:d.weigh.time},
+    meds:Array.isArray(s.meds)?s.meds.filter(function(m){ return m && m.id && validTime(m.time); }).map(function(m){ return {id:String(m.id), label:String(m.label||'用药').slice(0,14), time:m.time, on:m.on!==false}; }).slice(0,6):[]
+  };
+  return out;
+}
+function aiHistoryWithCurrent(){
+  var hist=normalizeAiHistory(P.ai.history);
+  var cur=normalizeAiEntry(P.ai.lastReport?{id:'ai'+(P.ai.reportAt||0), mode:P.ai.mode||'daily', report:P.ai.lastReport, raw:P.ai.raw||'', reportAt:P.ai.reportAt||Date.now(), model:P.ai.model||''}:null);
+  if(cur && !hist.some(function(e){ return e.reportAt===cur.reportAt; })) hist=normalizeAiHistory(hist.concat([cur]));
+  return hist;
+}
 function syncPayload(){
   var s=P.settings;
   return {
-    schema:SYNC_SCHEMA, schemaVersion:1, updatedAt:Date.now(), device:syncDeviceLabel(), appVersion:APP_VER,
-    settings:{ nickname:s.nickname||'', height:s.height||0, stepGoal:s.stepGoal, sleepGoalMin:s.sleepGoalMin, waterGoal:s.waterGoal, relaxGoal:s.relaxGoal },
+    schema:SYNC_SCHEMA, schemaVersion:2, updatedAt:Date.now(), device:syncDeviceLabel(), appVersion:APP_VER,
+    settings:syncSettingsAll(s),
     profile:normalizeProfile(P.profile),
     days:P.days, hr:P.hr, water:P.water, mood:P.mood, checkins:P.checkins, focusLog:P.focusLog,
     weight:P.weight, bp:P.bp, relaxLog:P.relaxLog, hydraLog:P.hydraLog, focusActive:P.focusActive||null,
-    ai:{ lastReport:P.ai.lastReport||null, raw:P.ai.raw||'', reportAt:P.ai.reportAt||0, mode:P.ai.mode||'daily', chat:Array.isArray(P.ai.chat)?P.ai.chat.slice(-20):[] }
+    ai:{ lastReport:P.ai.lastReport||null, raw:String(P.ai.raw||'').slice(0,60000), reportAt:P.ai.reportAt||0, mode:P.ai.mode||'daily',
+         chat:normalizeAiChat(P.ai.chat), history:aiHistoryWithCurrent() }
   };
 }
 function syncClone(o){ try{ return JSON.parse(JSON.stringify(o)); }catch(e){ return {}; } }
@@ -4568,14 +4738,21 @@ function syncMergeList(a,b,keyFn){
 }
 function mergeSyncPayload(a, b){
   a=a||{}; b=b||{};
-  var out={ schema:SYNC_SCHEMA, schemaVersion:1, updatedAt:Date.now(), device:syncDeviceLabel(), appVersion:APP_VER };
+  var out={ schema:SYNC_SCHEMA, schemaVersion:2, updatedAt:Date.now(), device:syncDeviceLabel(), appVersion:APP_VER };
   // profile + goal settings: 以档案更新时间较新的一方为准
   var ap=a.profile||defaultProfile(), bp=b.profile||defaultProfile();
   var useB=(bp.updatedAt||0)>(ap.updatedAt||0);
   var winP=useB?bp:ap, winS=useB?(b.settings||{}):(a.settings||{});
   out.profile=normalizeProfile(winP);
   var as=a.settings||{}, bs=b.settings||{};
-  out.settings={ nickname:winS.nickname||as.nickname||bs.nickname||'', height:winS.height||as.height||bs.height||0, stepGoal:winS.stepGoal||as.stepGoal||bs.stepGoal||8000, sleepGoalMin:winS.sleepGoalMin||as.sleepGoalMin||bs.sleepGoalMin||450, waterGoal:winS.waterGoal||as.waterGoal||bs.waterGoal||8, relaxGoal:winS.relaxGoal||as.relaxGoal||bs.relaxGoal||1 };
+  // 设置：随档案更新时间较新的一方；缺失字段用另一方补齐（不同步 demo 与任何账号/API Key）
+  var mergedS=Object.assign({}, syncSettingsAll(as), {});
+  var ws=syncSettingsAll(winS), os=syncSettingsAll(useB?as:bs);
+  Object.keys(ws).forEach(function(k){ if(ws[k]!==undefined) mergedS[k]=ws[k]; });
+  Object.keys(os).forEach(function(k){ if((mergedS[k]===undefined||mergedS[k]===''||mergedS[k]===0) && os[k]!==undefined) mergedS[k]=os[k]; });
+  // 头像单独按 profile.updatedAt 取较新的非空值，避免另一端旧档案覆盖新头像
+  if(!mergedS.nickname) mergedS.nickname=as.nickname||bs.nickname||'';
+  out.settings=syncSettingsAll(mergedS);
   // days: 每天取 updated 更新的一份
   out.days={};
   var dk={}; Object.keys(a.days||{}).forEach(function(k){ dk[k]=1; }); Object.keys(b.days||{}).forEach(function(k){ dk[k]=1; });
@@ -4606,10 +4783,15 @@ function mergeSyncPayload(a, b){
   out.relaxLog=syncMergeList(a.relaxLog,b.relaxLog,idKey).sort(function(x,y){ return (x.ts||0)-(y.ts||0); });
   out.hydraLog=syncMergeList(a.hydraLog,b.hydraLog,idKey).sort(function(x,y){ return (x.ts||0)-(y.ts||0); });
   out.focusActive=a.focusActive||b.focusActive||null;
-  // ai: 取较新的报告；若一方没有报告则用另一方
+  // ai: 当前报告取较新；全部历史报告按 id 合并去重；追问记录合并去重
   var aa=a.ai||{}, ab=b.ai||{};
   var winAi=(ab.reportAt||0)>(aa.reportAt||0)?ab:aa; if(!winAi.lastReport) winAi=(aa.lastReport?aa:ab);
-  out.ai={ lastReport:winAi.lastReport||null, raw:winAi.raw||'', reportAt:winAi.reportAt||0, mode:winAi.mode||'daily', chat:Array.isArray(winAi.chat)?syncClone(winAi.chat).slice(-20):[] };
+  function mergeChat(ca,cb){
+    var map={}, arr=[]; (normalizeAiChat(ca)).concat(normalizeAiChat(cb)).forEach(function(m){ var k=(m.ts||0)+'|'+m.role+'|'+m.text.slice(0,24); if(!map[k]){ map[k]=1; arr.push(m); } });
+    arr.sort(function(x,y){ return (x.ts||0)-(y.ts||0); }); return arr.slice(-60);
+  }
+  out.ai={ lastReport:winAi.lastReport||null, raw:String(winAi.raw||'').slice(0,60000), reportAt:winAi.reportAt||0, mode:winAi.mode||'daily',
+    chat:mergeChat(aa.chat,ab.chat), history:normalizeAiHistory((aa.history||[]).concat(ab.history||[])) };
   return out;
 }
 function applySyncPayload(m){
@@ -4618,12 +4800,12 @@ function applySyncPayload(m){
   try{
     P.profile=normalizeProfile(m.profile);
     if(m.settings){
-      P.settings.nickname=String(m.settings.nickname||P.settings.nickname||'').slice(0,12);
-      if(m.settings.height) P.settings.height=clamp(Math.round(num(m.settings.height)),0,250);
-      if(m.settings.stepGoal) P.settings.stepGoal=clamp(Math.round(num(m.settings.stepGoal))||P.settings.stepGoal,2000,30000);
-      if(m.settings.sleepGoalMin) P.settings.sleepGoalMin=clamp(Math.round(num(m.settings.sleepGoalMin))||P.settings.sleepGoalMin,300,660);
-      if(m.settings.waterGoal) P.settings.waterGoal=clamp(Math.round(num(m.settings.waterGoal))||P.settings.waterGoal,4,16);
-      if(m.settings.relaxGoal) P.settings.relaxGoal=clamp(Math.round(num(m.settings.relaxGoal))||P.settings.relaxGoal,1,6);
+      var ms=syncSettingsAll(m.settings);
+      P.settings.nickname=String(ms.nickname||P.settings.nickname||'').slice(0,12);
+      P.settings.height=ms.height||P.settings.height||0;
+      P.settings.stepGoal=ms.stepGoal; P.settings.sleepGoalMin=ms.sleepGoalMin; P.settings.waterGoal=ms.waterGoal; P.settings.relaxGoal=ms.relaxGoal;
+      P.settings.relaxSec=ms.relaxSec; P.settings.vibe=ms.vibe; P.settings.theme=ms.theme;
+      P.settings.sit=ms.sit; P.settings.water=ms.water; P.settings.bed=ms.bed; P.settings.weigh=ms.weigh; P.settings.meds=ms.meds;
     }
     var daysNew={}; Object.keys(m.days||{}).forEach(function(k){ if(/^\d{4}-\d{2}-\d{2}$/.test(k) && m.days[k]) daysNew[k]=normalizeDay(m.days[k],k); });
     P.days=daysNew;
@@ -4637,7 +4819,7 @@ function applySyncPayload(m){
     P.relaxLog=Array.isArray(m.relaxLog)?m.relaxLog.slice(-150):[];
     P.hydraLog=Array.isArray(m.hydraLog)?m.hydraLog.slice(-400):[];
     P.focusActive=m.focusActive||null;
-    var ai=m.ai||{}; P.ai.lastReport=ai.lastReport||null; P.ai.raw=ai.raw||''; P.ai.reportAt=num(ai.reportAt); P.ai.mode=ai.mode||'daily'; P.ai.chat=Array.isArray(ai.chat)?ai.chat.slice(-20):[];
+    var ai=m.ai||{}; P.ai.lastReport=ai.lastReport||null; P.ai.raw=String(ai.raw||'').slice(0,60000); P.ai.reportAt=num(ai.reportAt); P.ai.mode=ai.mode||'daily'; P.ai.chat=normalizeAiChat(ai.chat); P.ai.history=normalizeAiHistory(ai.history);
     prune(); save();
   } finally { UI.syncApplying=false; }
 }
@@ -4647,7 +4829,7 @@ function cloudSyncNow(opts){
   if(!syncConfigured()){ if(!silent){ toast('先配置坚果云账号和应用密码'); openSheet('cloudSync'); } return Promise.resolve(false); }
   UI.syncBusy=true; UI.syncErr=false; UI.syncMsg=(opts.downloadOnly?'正在从坚果云读取云端数据…':'正在读取坚果云数据并合并…'); UI.syncDetail='';
   if(UI.tab==='me') render(); syncSheetMsgRefresh();
-  var rel=syncRel();
+  var rel=syncRel(), relDir=rel.indexOf('/')>=0?rel.split('/')[0]:'';
   return webdavCall('GET', rel).then(function(r){
     var remote=null, exists=false;
     if(r.status===404 || r.status===410){ remote=null; exists=false; }
@@ -4664,12 +4846,22 @@ function cloudSyncNow(opts){
     var merged=exists?mergeSyncPayload(local,remote):local;
     merged.updatedAt=Date.now(); merged.device=syncDeviceLabel(); merged.appVersion=APP_VER;
     return syncEnsureDir(rel).then(function(){ return webdavCall('PUT', rel, JSON.stringify(merged)); }).then(function(pr){
-      if(!pr.ok) throw new Error(syncErrMsg(pr));
+      if(!pr.ok){
+        var em=syncErrMsg(pr);
+        if((pr.status===404||pr.status===409) && relDir){
+          em='云端文件夹「'+relDir+'」还不存在（HTTP '+pr.status+'）。当前安装包的原生层不能自动创建文件夹：请先在坚果云 App 或网页版根目录手动新建文件夹「'+relDir+'」，再回来点「立即同步」。';
+        } else if(pr.status===404){
+          em='云端路径不存在（HTTP 404）：请先在坚果云根目录新建文件夹「vitality-health」，并在设置里把同步文件名改为 vitality-health/vitality-health-sync.json，再同步。（PUT '+(pr.url||rel)+'）';
+        }
+        throw new Error(em);
+      }
       // 应用合并后的数据（保留本机同步配置）
       applySyncPayload(merged);
+      try{ applyTheme(); }catch(e){}
+      try{ if(Bridge) pushReminders(); }catch(e){}
       P.sync.lastSync=Date.now(); P.sync.lastStatus='ok'; P.sync.lastError='';
       UI.syncBusy=false; UI.syncErr=false; UI.syncMsg=''; UI.syncDetail=(exists?'已合并云端数据并回传':'首次同步：已把本机数据上传到坚果云')+' · '+Object.keys(merged.days||{}).length+' 天记录';
-      save(); if(UI.tab==='me') render(); syncSheetMsgRefresh();
+      save(); render(); syncSheetMsgRefresh();
       if(HotState && HotState.info) hotStatus();
       if(!silent){ toast('同步完成：已和坚果云双向合并'); }
       return true;
@@ -4694,10 +4886,10 @@ function syncCardHTML(){
   var sy=P.sync, on=syncConfigured(), busy=UI.syncBusy;
   var state=busy?'同步中':(on?(sy.lastStatus==='err'?'同步异常':(sy.lastSync?'已连接':'待同步')):'未连接');
   var stateCls=busy?'':(on?(sy.lastStatus==='err'?'err':'on'):'');
-  var sub=busy?(UI.syncMsg||'正在同步…'):(on?('双向同步健康数据、健康档案与 AI 报告；'+(sy.lastSync?('上次同步 '+fmtAgo(sy.lastSync)):'点「立即同步」开始')):'填一次坚果云账号和应用密码，Android 与 iPhone 自动互相同步');
+  var sub=busy?(UI.syncMsg||'正在同步…'):(on?('双向同步全部健康数据、个人档案与头像、设置、AI 历史分析；'+(sy.lastSync?('上次同步 '+fmtAgo(sy.lastSync)):'点「立即同步」开始')):'填一次坚果云账号和应用密码，Android 与 iPhone 自动互相同步');
   var msg=(UI.syncErr&&UI.syncMsg)?('<div class="sc-msg err">'+icon('alert',13)+'<span>'+esc(UI.syncMsg)+'</span></div>'):((UI.syncDetail&&!busy)?('<div class="sc-msg">'+icon('check',13)+'<span>'+esc(UI.syncDetail)+'</span></div>'):'');
   return '<div class="card sync-card"><div class="sc-top"><span class="sc-ic">'+icon('sync',20)+'</span><div class="sc-tx"><b>坚果云 · 跨设备同步</b><small>'+esc(sub)+'</small></div><span class="sc-state '+stateCls+'">'+(busy?'<span class="sc-wait"></span>':'' )+state+'</span></div>'+
-    (on?'<div class="sc-info"><div><small>坚果云账号</small><b>'+esc(sy.user||'')+'</b></div><div><small>同步文件</small><b>'+esc(sy.path||'vitality-health-sync.json')+'</b></div></div>':'')+
+    (on?'<div class="sc-info"><div><small>坚果云账号</small><b>'+esc(sy.user||'')+'</b></div><div><small>同步文件</small><b>'+esc(sy.path||'vitality-health/vitality-health-sync.json')+'</b></div></div>':'')+
     (on&&sy.deviceName?'<div class="sc-info" style="grid-template-columns:1fr;margin-top:8px"><div><small>本机名称（会显示在同步记录里）</small><b>'+esc(sy.deviceName)+'</b></div></div>':'')+
     msg+
     '<div class="sc-acts"><button class="btn ghost" data-act="openCloudSync">'+icon('edit',14)+(on?'设置':'连接坚果云')+'</button><button class="btn primary" data-act="cloudSyncNow"'+(busy?' disabled':'')+'>'+(busy?'<span class="sc-wait"></span>同步中…':(icon('sync',14)+'立即同步'))+'</button></div>'+
@@ -4714,15 +4906,16 @@ function syncSheetMsgRefresh(){
 function cloudSyncSheetHTML(){
   var sy=P.sync, on=syncConfigured();
   var h='<div class="sh-head"><h3>坚果云 · 跨设备同步</h3><button class="x" data-act="closeSheet">'+icon('x',16)+'</button></div>';
-  h+='<div class="sh-sub">Android 与 iPhone 用同一个坚果云文件互相同步：健康数据、健康档案、周报/AI 报告都会双向合并，两边记录都会保留。</div>';
+  h+='<div class="sh-sub">Android 与 iPhone 用同一个坚果云文件互相同步：全部健康记录、个人档案（含自定义头像）、提醒与目标设置、全部 AI 历史分析及追问记录都会双向合并，两边记录都会保留。</div>';
   h+='<div class="sync-help"><b>怎么拿到「应用密码」？</b><br>1. 打开坚果云网页版/App，登录你的坚果云账号；<br>2. 进入「账户信息 → 安全选项 → 第三方应用管理」；<br>3. 添加应用（名称随便填，如「元气健康」），生成一枚<b>应用密码</b>；<br>4. 回到这里填账号 + 应用密码即可。不要填坚果云的登录密码。</div>';
   h+='<div class="field"><label>坚果云账号（邮箱 / 手机号）</label><input class="inp" id="sync-user" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="yourname@example.com" value="'+esc(sy.user||'')+'"></div>';
   h+='<div class="field"><label>应用密码 '+(sy.pass?'（已保存，留空表示不修改）':'')+'</label><input class="inp" id="sync-pass" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="'+(sy.pass?'•••••••• 已保存应用密码':'粘贴坚果云应用密码')+'"></div>';
-  h+='<div class="field"><label>同步文件名（两台设备必须完全一致）</label><input class="inp" id="sync-path" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vitality-health-sync.json" value="'+esc(sy.path||'vitality-health-sync.json')+'"></div>';
+  h+='<div class="field"><label>同步文件名（两台设备必须完全一致）</label><input class="inp" id="sync-path" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="vitality-health/vitality-health-sync.json" value="'+esc(sy.path||'vitality-health/vitality-health-sync.json')+'"></div>';
+  h+='<div class="sync-help" style="margin-top:8px"><b>首次使用请先建一个文件夹：</b>在坚果云 App 或网页版根目录新建文件夹 <b>vitality-health</b>，下方同步文件名保持默认 <b>vitality-health/vitality-health-sync.json</b>；两台设备填完全一致即可。</div>';
   h+='<div class="field"><label>本机名称（方便辨认是谁同步的）</label><input class="inp" id="sync-device" type="text" maxlength="20" placeholder="例如：我的安卓 / 我的 iPhone" value="'+esc(sy.deviceName||'')+'"></div>';
   h+='<div class="share-row tog" style="border-bottom:0"><span>自动同步（修改记录后和打开 App 时）</span><button class="sw'+(sy.auto?' on':'')+'" id="sync-auto" data-act="syncAutoToggle" aria-label="自动同步"></button></div>';
   h+='<div id="syncSheetMsg" class="sc-msg"></div>';
-  h+='<div class="hp-privacy">'+icon('shield',11)+' 账号与应用密码只保存在这台手机的应用私有存储；同步文件里不含密码、不含 API Key；数据直接上传到你的坚果云 WebDAV，不经过我们的服务器。AI 分析记录也会随同步文件保存。坚果云免费版有流量/请求频率限制，手动同步或每 12 秒防抖的自动同步已尽量节省请求。</div>';
+  h+='<div class="hp-privacy">'+icon('shield',11)+' 账号与应用密码只保存在这台手机的应用私有存储；同步文件里不含坚果云密码、不含 API Key；数据直接上传到你的坚果云 WebDAV，不经过我们的服务器。所有 AI 分析都保存在「历史 AI 分析」中，最多保留最近 30 份并随同步文件保存。坚果云免费版有流量/请求频率限制，手动同步或每 12 秒防抖的自动同步已尽量节省请求。</div>';
   h+='<div class="sh-acts"><button class="btn plain" data-act="closeSheet">关闭</button><button class="btn primary" data-act="saveCloudSync">'+icon('sync',16)+(on?'保存并同步':'连接并同步')+'</button></div>';
   if(on) h+='<button class="linkbtn" style="display:block;margin:4px auto 0;color:var(--ink2)" data-act="cloudSyncClear">断开并清除坚果云账号与密码</button>';
   return h;
@@ -4808,6 +5001,7 @@ function openSheet(type, data){
   UI.sheet=Object.assign({type:type}, data||{});
   if(type==='share'){ UI.share.source=UI.sheet.source||'weekly'; if(UI.share.source==='ai' && !P.ai.lastReport) UI.share.source='weekly'; }
   if(type==='report'){ buildReport(); }
+  if(type==='profile'){ UI.pfAvatar=P.profile.avatar||''; }
   var s=$('sheet'); s.innerHTML='<div class="sheet-bg" data-act="closeSheet"></div><div class="sheet-panel"><div class="grab"></div>'+sheetHTML()+'</div>';
   s.classList.add('show');
   setTimeout(afterSheet, 30);
@@ -4868,6 +5062,8 @@ function sheetHTML(){
     function opts(list,cur){ return list.map(function(x){ return '<option value="'+x+'"'+(cur===x?' selected':'')+'>'+x+'</option>'; }).join(''); }
     var sexOpts=['男','女','不便透露'], gradeOpts=['高一','高二','高三','大学','其他'];
     var h='<div class="pf-head"><div><h3>我的健康档案</h3><p>越完整，AI 的建议越贴近你。所有分析都会以这份档案为背景，而不是套模板。</p></div><span class="pf-badge">'+icon('shield',12)+' 仅你可见</span></div>';
+    var curAv=(UI.pfAvatar!==undefined?UI.pfAvatar:(pf.avatar||''));
+    h+='<div class="pf-avatar-row"><span class="pf-avatar" id="pf-avatar-prev">'+avatarInner({avatar:curAv}, s.nickname||'元')+'</span><div class="pf-avatar-side"><div class="pf-avatar-btns"><button class="btn primary sm" data-act="pfPickAvatar">'+icon('me',13)+' 选择头像</button><button class="btn ghost sm" data-act="pfClearAvatar">用默认</button></div><small>从相册选照片或图片，自动裁成圆形头像并压缩，随健康档案一起同步到坚果云</small><input type="file" id="pf-avatar-file" accept="image/*" style="display:none"></div></div>';
     h+='<div class="pf-sec"><div class="pf-sec-h"><b>① 基本信息</b><small>让 AI 知道它在给谁建议</small></div>'+
       '<div class="field"><label>昵称</label><input class="inp" id="pf-nick" type="text" maxlength="12" placeholder="元气同学" value="'+esc(s.nickname)+'"></div>'+
       '<div class="two"><div class="field"><label>性别</label><select class="inp" id="pf-sex"><option value=""'+(!pf.sex?' selected':'')+'>请选择</option>'+opts(sexOpts,pf.sex)+'</select></div><div class="field"><label>年龄（岁）</label><input class="inp" id="pf-age" type="number" inputmode="numeric" min="10" max="80" placeholder="例如 17" value="'+(pf.age||'')+'"></div></div>'+
@@ -5103,7 +5299,8 @@ function saveProfile(){
     if(grp==='goal'){ if(goals.indexOf(txt)<0) goals.push(txt); } else { if(concerns.indexOf(txt)<0) concerns.push(txt); }
   }
   P.settings.nickname=nick; P.settings.height=h||0;
-  P.profile=normalizeProfile({ age:age, sex:val('pf-sex'), grade:val('pf-grade'), heightCm:h, weightKg:isNaN(w)?0:w, wakeTime:val('pf-wake')||'06:30', bedTime:val('pf-bed')||'23:00', sleepNeedH:isNaN(nd)?8:nd, studyHours:isNaN(st)?0:st, screenHours:isNaN(sc)?4:sc, exerciseDays:isNaN(ed)?0:ed, exerciseMin:isNaN(em)?0:em, breakfast:val('pf-breakfast'), sugary:val('pf-sugary'), caffeine:val('pf-caffeine'), dietNote:val('pf-diet'), conditions:val('pf-conditions'), medications:val('pf-meds'), allergies:val('pf-allergy'), familyHistory:val('pf-family'), notes:val('pf-notes'), concerns:concerns, goals:goals, updatedAt:Date.now() });
+  P.profile=normalizeProfile({ age:age, sex:val('pf-sex'), grade:val('pf-grade'), heightCm:h, weightKg:isNaN(w)?0:w, wakeTime:val('pf-wake')||'06:30', bedTime:val('pf-bed')||'23:00', sleepNeedH:isNaN(nd)?8:nd, studyHours:isNaN(st)?0:st, screenHours:isNaN(sc)?4:sc, exerciseDays:isNaN(ed)?0:ed, exerciseMin:isNaN(em)?0:em, breakfast:val('pf-breakfast'), sugary:val('pf-sugary'), caffeine:val('pf-caffeine'), dietNote:val('pf-diet'), conditions:val('pf-conditions'), medications:val('pf-meds'), allergies:val('pf-allergy'), familyHistory:val('pf-family'), notes:val('pf-notes'), concerns:concerns, goals:goals, avatar:(UI.pfAvatar!==undefined?UI.pfAvatar:(P.profile.avatar||'')), updatedAt:Date.now() });
+  UI.pfAvatar=undefined;
   save(); closeSheet(); render(); toast('健康档案已保存 · 完整度 '+profileCompleteness().pct+'%');
   scheduleCloudSync();
 }
@@ -5222,6 +5419,14 @@ function handleAct(el, e){
   if(act==='aiTest'){ aiTest(); return; }
   if(act==='aiClear'){ aiClearKey(); return; }
   if(act==='aiCopy'){ aiCopyReport(); return; }
+  if(act==='aiOpenHistory'){
+    var hid=el.getAttribute('data-id'), hit=null;
+    (P.ai.history||[]).forEach(function(e){ if(e && e.id===hid) hit=e; });
+    if(!hit){ toast('没有找到这份历史分析'); return; }
+    P.ai.lastReport=hit.report; P.ai.raw=hit.raw||''; P.ai.reportAt=hit.reportAt||0; P.ai.mode=hit.mode||'daily'; P.ai.chat=[]; save(); UI.tab='ai'; render();
+    toast('已切换到这份历史分析');
+    setTimeout(function(){ try{ var ar=$('ai-result'); if(ar && ar.scrollIntoView) ar.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){} }, 100); return;
+  }
   if(act==='aiPreset'){ aiPickPreset(v||'custom'); return; }
   if(act==='miLogin'){ miBegin(); return; }
   if(act==='miFetch'){ miFetch(); return; }
@@ -5260,6 +5465,8 @@ function handleAct(el, e){
   if(act==='saveNote'){ saveNote(); return; }
   if(act==='saveProfile'){ saveProfile(); return; }
   if(act==='pfToggle'){ pfToggle(el); return; }
+  if(act==='pfPickAvatar'){ var fi=$('pf-avatar-file'); if(fi) fi.click(); return; }
+  if(act==='pfClearAvatar'){ UI.pfAvatar=''; var pv2=$('pf-avatar-prev'); if(pv2){ pv2.innerHTML=avatarInner({}, P.settings.nickname||'元'); pv2.classList.remove('has-img'); } toast('已改回默认头像，保存后生效'); return; }
   if(act==='aiWithProfile'){ UI.tab='ai'; UI.ai.mode='deep'; window.scrollTo(0,0); render(); if(!AIState.hasKey) openSheet('aiConfig'); return; }
   if(act==='saveGoals'){ saveGoals(); return; }
   if(act==='saveRem'){ saveRem(el.getAttribute('data-key')); return; }
@@ -5319,7 +5526,7 @@ function handleAct(el, e){
     return;
   }
   if(act==='doClear'){
-    P.days={}; P.hr={}; P.relaxLog=[]; P.weight=[]; P.bp=[]; P.water={}; P.hydraLog=[]; P.mood={}; P.checkins={}; P.focusLog=[]; P.focusActive=null; P.demoWaterDays=[]; P.demoAt=0; P.device={name:'',lastSync:0}; P.ai.lastReport=null; P.ai.raw=''; P.ai.reportAt=0; P.ai.chat=[];
+    P.days={}; P.hr={}; P.relaxLog=[]; P.weight=[]; P.bp=[]; P.water={}; P.hydraLog=[]; P.mood={}; P.checkins={}; P.focusLog=[]; P.focusActive=null; P.demoWaterDays=[]; P.demoAt=0; P.device={name:'',lastSync:0}; P.ai.lastReport=null; P.ai.raw=''; P.ai.reportAt=0; P.ai.chat=[]; P.ai.history=[];
     P.settings.demo=false;
     save(); closeSheet(); toast('已清空全部记录'); render(); return;
   }
@@ -5331,6 +5538,11 @@ document.addEventListener('click', function(e){
   try{ handleAct(el, e); }catch(err){ try{ toast('操作出错了：'+((err&&err.message)||err)); }catch(e2){} }
 });
 document.addEventListener('change', function(e){
+  if(e.target && e.target.id==='pf-avatar-file' && e.target.files && e.target.files[0]){
+    var avf=e.target.files[0]; e.target.value='';
+    compressAvatarFile(avf, function(url){ UI.pfAvatar=url; var pv=$('pf-avatar-prev'); if(pv){ pv.innerHTML=avatarInner({avatar:url}, P.settings.nickname||'元'); pv.classList.add('has-img'); } toast('头像已选好，点「保存健康档案」生效'); });
+    return;
+  }
   if(e.target && e.target.id==='in-import-file' && e.target.files && e.target.files[0]){
     var f=e.target.files[0], rd=new FileReader();
     rd.onload=function(){ var ta=$('in-import'); if(ta) ta.value=String(rd.result||''); toast('文件已读取，点「合并导入」'); };
@@ -5340,55 +5552,81 @@ document.addEventListener('change', function(e){
 var rzT=null;
 window.addEventListener('resize', function(){ clearTimeout(rzT); rzT=setTimeout(function(){ drawCharts(); }, 160); });
 var miVisT=0;
-document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ if(Date.now()-miVisT>8000){ miVisT=Date.now(); miSetStatus(); } if(HotNative && Date.now()-HotState.lastCheck>60000) hotCheck(false); if(syncConfigured() && P.sync.auto && !UI.syncBusy && Date.now()-(P.sync.lastSync||0)>5*60000) cloudSyncNow({silent:true}); } });
+document.addEventListener('visibilitychange', function(){ if(document.visibilityState==='visible'){ if(Date.now()-miVisT>8000){ miVisT=Date.now(); miSetStatus(); } if(hotPlugin() && Date.now()-HotState.lastCheck>60000) hotCheck(false); if(syncConfigured() && P.sync.auto && !UI.syncBusy && Date.now()-(P.sync.lastSync||0)>5*60000) cloudSyncNow({silent:true}); } });
 
 /* ---------------- 热更新（在线下载新版页面，免重装 APK） ---------------- */
 var HOT_MANIFEST = 'https://vitality-health-62c.pages.dev/hot-update.json';
-var HotState = { native:!!HotNative, checking:false, installing:false, available:null, info:null, msg:'', err:'', lastCheck:0, dismissed:'', checked:false };
+var HotState = { native:!!HotNative, checking:false, installing:false, available:null, info:null, msg:'', err:'', lastCheck:0, dismissed:'', checked:false, via:'native' };
+function hotPlugin(){ try{ if(HotNative && (HotNative.check || HotNative.status)) return HotNative; var p=nativePlugin('HotUpdate'); if(p){ HotNative=p; HotState.native=true; return p; } }catch(e){} return null; }
+function verCmp(a,b){ var pa=String(a||'').split('.').map(function(x){ return parseInt(x,10)||0; }), pb=String(b||'').split('.').map(function(x){ return parseInt(x,10)||0; }); var n=Math.max(pa.length,pb.length); for(var i=0;i<n;i++){ var x=pa[i]||0, y=pb[i]||0; if(x!==y) return x>y?1:-1; } return 0; }
+function hotWebCheck(){
+  if(!(typeof fetch==='function')) return Promise.resolve(null);
+  var u=HOT_MANIFEST+(HOT_MANIFEST.indexOf('?')>=0?'&':'?')+'t='+Date.now();
+  return fetch(u,{method:'GET',cache:'no-store',headers:{'Cache-Control':'no-cache'}}).then(function(res){ if(!res||!res.ok) throw new Error('HTTP '+(res?res.status:'0')); return res.json(); }).then(function(obj){
+    if(!obj || !obj.version || !obj.url) throw new Error('更新清单格式不正确');
+    var local=APP_VER;
+    return {ok:true, version:obj.version, notes:obj.notes||'', url:obj.url, sha256:obj.sha256||'', size:obj.size||0, localVersion:local, updateAvailable:verCmp(obj.version, local)>0, via:'web'};
+  }).catch(function(e){ return {ok:false, message:'检查更新失败：'+((e&&e.message)||e)}; });
+}
 function hotRender(){
   var bar=$('hotbar'); if(!bar) return;
   var a=HotState.available, installing=HotState.installing;
   if(!(installing || (a && HotState.dismissed!==a.version))){ bar.className=''; bar.innerHTML=''; return; }
   var title=installing ? '正在更新元气健康…' : ('发现新版本 v'+(a?a.version:''));
-  var sub=installing ? (HotState.msg||'正在下载更新，完成后自动重启') : ((a&&a.notes)||'界面与功能更新，无需重新安装 APK');
+  var sub=installing ? (HotState.msg||'正在下载更新，完成后自动重启') : ((a&&a.notes)||'界面与功能更新，无需重新安装安装包');
   bar.innerHTML='<div class="hot-banner"><span class="hot-ic">'+icon('download',16)+'</span><div class="hot-tx"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></div>'+
     (installing?'<button class="hot-btn" disabled><span class="spin">'+icon('sync',13)+'</span>更新中</button>':'<button class="hot-btn" data-act="hotInstall">立即更新</button><button class="hot-x" data-act="hotDismiss" aria-label="稍后更新">'+icon('x',13)+'</button>')+'</div>';
   bar.className='show';
 }
 function hotStatus(){
-  if(!HotNative) return Promise.resolve(null);
-  return HotNative.status().then(function(r){ if(r && r.ok){ HotState.info=r; hotRender(); if(UI.tab==='me') render(); } return r; }).catch(function(){ return null; });
+  var hn=hotPlugin(); if(!hn) return Promise.resolve(null);
+  return hn.status().then(function(r){ if(r && r.ok){ HotState.info=r; hotRender(); if(UI.tab==='me') render(); } return r; }).catch(function(){ return null; });
+}
+function applyHotResult(r,manual){
+  HotState.checking=false; HotState.checked=true; HotState.lastCheck=Date.now();
+  if(r && r.ok){
+    var localV=r.localVersion||APP_VER, avail=!!r.updateAvailable || verCmp(r.version, APP_VER)>0;
+    if(avail){
+      HotState.available={version:r.version,notes:r.notes||'',url:r.url,sha256:r.sha256||'',size:r.size||0,via:r.via||'native'};
+      HotState.err='';
+      if(manual) toast('发现新版本 v'+r.version+'（当前 v'+localV+'）');
+    } else {
+      HotState.available=null; HotState.dismissed=''; HotState.err='';
+      if(manual) toast('已是最新版本 · 当前 v'+localV+' · 云端 v'+r.version);
+    }
+  } else {
+    HotState.err=(r&&(r.message||r.error))||'检查更新失败';
+    if(manual) toast(HotState.err);
+  }
+  hotRender(); if(UI.tab==='me') render();
+  return r;
 }
 function hotCheck(manual){
-  if(!HotNative){ if(manual) toast('当前是浏览器预览，安装手机 App 后可使用热更新'); return Promise.resolve(); }
+  var hn=hotPlugin();
   if(HotState.checking) return Promise.resolve();
   HotState.checking=true; if(manual) toast('正在检查更新…'); if(UI.tab==='me') render();
-  return HotNative.check({url:HOT_MANIFEST}).then(function(r){
-    HotState.checking=false; HotState.checked=true; HotState.lastCheck=Date.now();
-    hotStatus();
-    if(r && r.ok){
-      if(r.updateAvailable){
-        HotState.available={version:r.version,notes:r.notes||'',url:r.url,sha256:r.sha256||'',size:r.size||0};
-        HotState.err=''; if(manual) toast('发现新版本 v'+r.version);
-      } else {
-        HotState.available=null; HotState.dismissed='';
-        if(manual) toast('已是最新版本 v'+(r.localVersion||APP_VER));
-      }
-    } else {
-      HotState.err=(r&&(r.message||r.error))||'检查更新失败'; if(manual) toast(HotState.err);
+  var nativeP = hn ? Promise.resolve().then(function(){ return hn.check({url:HOT_MANIFEST}); }).catch(function(e){ return {ok:false, message:'检查更新失败：'+((e&&e.message)||e)}; }) : Promise.resolve(null);
+  return nativeP.then(function(r){
+    if(r && r.ok){ hotStatus(); return applyHotResult(r,manual); }
+    // 原生检查不可用或失败时，用网页请求兜底检查，确保至少能发现新版本
+    if(!r || !r.ok){
+      return hotWebCheck().then(function(w){
+        if(w && w.ok){ w.via='web'; hotStatus(); return applyHotResult(w,manual); }
+        HotState.checking=false; HotState.err=(r&&r.message)||(w&&w.message)||'检查更新失败'; if(manual) toast(HotState.err); if(UI.tab==='me') render(); hotRender(); return r||w;
+      });
     }
-    hotRender(); if(UI.tab==='me') render();
-    return r;
-  }).catch(function(){ HotState.checking=false; HotState.err='检查更新失败，请检查网络'; if(manual) toast(HotState.err); if(UI.tab==='me') render(); });
+    return applyHotResult(r,manual);
+  }).catch(function(){ HotState.checking=false; HotState.err='检查更新失败，请检查网络'; if(manual) toast(HotState.err); if(UI.tab==='me') render(); hotRender(); });
 }
 function hotInstall(){
-  if(!HotNative){ toast('当前是浏览器预览，安装手机 App 后可使用热更新'); return; }
+  var hn=hotPlugin();
   var a=HotState.available; if(!a || HotState.installing) return;
+  if(!hn){ toast('已发现 v'+a.version+'，但当前安装包缺少热更新组件：请安装一次 1.8.0 新安装包，之后即可正常热更新'); if(UI.tab==='me') render(); return; }
   HotState.installing=true; HotState.msg='正在下载 v'+a.version+'…'; hotRender(); if(UI.tab==='me') render();
-  HotNative.install({url:a.url, version:a.version, notes:a.notes||'', sha256:a.sha256||''}).then(function(r){
+  hn.install({url:a.url, version:a.version, notes:a.notes||'', sha256:a.sha256||''}).then(function(r){
     if(r && r.ok){ HotState.msg='校验通过，正在重启…'; hotRender(); toast('更新完成，正在重新加载'); }
     else { HotState.installing=false; HotState.err=(r&&(r.message||r.error))||'更新失败'; hotRender(); if(UI.tab==='me') render(); toast(HotState.err); }
-  }).catch(function(){ HotState.installing=false; hotRender(); if(UI.tab==='me') render(); toast('更新失败，请检查网络后重试'); });
+  }).catch(function(e){ HotState.installing=false; hotRender(); if(UI.tab==='me') render(); toast('更新失败：'+((e&&e.message)||'请检查网络后重试')); });
 }
 function hotDismiss(){ if(HotState.available){ HotState.dismissed=HotState.available.version; } hotRender(); }
 function hotReset(){
@@ -5396,14 +5634,15 @@ function hotReset(){
   openSheet('hotReset');
 }
 function hotResetNow(){
-  if(!HotNative) return;
+  var hn=hotPlugin(); if(!hn) return;
   closeSheet();
-  HotNative.reset().then(function(r){ if(r && r.ok) toast('已恢复内置版本，正在重启…'); else toast('恢复失败，请重试'); }).catch(function(){ toast('恢复失败，请重试'); });
+  hn.reset().then(function(r){ if(r && r.ok) toast('已恢复内置版本，正在重启…'); else toast('恢复失败，请重试'); }).catch(function(){ toast('恢复失败，请重试'); });
 }
 function hotInit(){
-  if(!HotNative) return;
+  var hn=hotPlugin(); HotState.native=!!hn;
+  if(!hn){ setTimeout(function(){ hotCheck(false); }, 300); return; }
   hotStatus().then(function(){
-    try{ var pr=HotNative.markOk({version:APP_VER}); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
+    try{ var pr=hn.markOk({version:APP_VER}); if(pr && pr.catch) pr.catch(function(){}); }catch(e){}
     setTimeout(function(){ hotCheck(false); }, 900);
   });
 }

@@ -1,8 +1,8 @@
 {
   "name": "vitality-health",
-  "version": "1.6.1",
+  "version": "1.8.0",
   "private": true,
-  "description": "元气健康 · iOS 端（Capacitor 混合壳 + Apple 健康 + AI + 热更新）",
+  "description": "元气健康 · iOS 端（Capacitor 混合壳 + 小米运动健康/Apple 健康 + AI + 热更新）",
   "dependencies": {
     "@capacitor/cli": "^6.2.4",
     "@capacitor/core": "^6.2.4",

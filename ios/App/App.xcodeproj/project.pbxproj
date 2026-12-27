@@ -19,6 +19,8 @@
 		AA1600000000000000000012 /* AiBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1600000000000000000002 /* AiBridgePlugin.swift */; };
 		AA1600000000000000000013 /* HotUpdatePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1600000000000000000003 /* HotUpdatePlugin.swift */; };
 		AA1600000000000000000014 /* VitalityBridgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1600000000000000000004 /* VitalityBridgeViewController.swift */; };
+		AA1600000000000000000015 /* MiFitPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1600000000000000000006 /* MiFitPlugin.swift */; };
+		AA1600000000000000000016 /* MiLoginViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1600000000000000000007 /* MiLoginViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -39,6 +41,8 @@
 		AA1600000000000000000003 /* HotUpdatePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotUpdatePlugin.swift; sourceTree = "<group>"; };
 		AA1600000000000000000004 /* VitalityBridgeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VitalityBridgeViewController.swift; sourceTree = "<group>"; };
 		AA1600000000000000000005 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		AA1600000000000000000006 /* MiFitPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiFitPlugin.swift; sourceTree = "<group>"; };
+		AA1600000000000000000007 /* MiLoginViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiLoginViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -88,6 +92,8 @@
 				AA1600000000000000000003 /* HotUpdatePlugin.swift */,
 				AA1600000000000000000002 /* AiBridgePlugin.swift */,
 				AA1600000000000000000001 /* AppleHealthPlugin.swift */,
+				AA1600000000000000000006 /* MiFitPlugin.swift */,
+				AA1600000000000000000007 /* MiLoginViewController.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -228,6 +234,8 @@
 				AA1600000000000000000013 /* HotUpdatePlugin.swift in Sources */,
 				AA1600000000000000000012 /* AiBridgePlugin.swift in Sources */,
 				AA1600000000000000000011 /* AppleHealthPlugin.swift in Sources */,
+				AA1600000000000000000015 /* MiFitPlugin.swift in Sources */,
+				AA1600000000000000000016 /* MiLoginViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -367,11 +375,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 14;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.8.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.zhu.vitality;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -388,11 +396,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 14;
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.8.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zhu.vitality;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
