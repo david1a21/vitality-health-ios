@@ -190,7 +190,7 @@ public class HotUpdatePlugin: CAPPlugin {
         req.timeoutInterval = 20
         req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
-        req.setValue("VitalityHotUpdate/1.6 iOS", forHTTPHeaderField: "User-Agent")
+        req.setValue("VitalityHotUpdate/1.7 iOS", forHTTPHeaderField: "User-Agent")
         makeSession().dataTask(with: req) { data, response, error in
             if let error = error {
                 completion(["ok": false, "message": "检查更新失败：\(error.localizedDescription)"])
@@ -274,7 +274,7 @@ public class HotUpdatePlugin: CAPPlugin {
         req.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
         req.setValue("no-cache", forHTTPHeaderField: "Pragma")
-        req.setValue("VitalityHotUpdate/1.6 iOS", forHTTPHeaderField: "User-Agent")
+        req.setValue("VitalityHotUpdate/1.7 iOS", forHTTPHeaderField: "User-Agent")
 
         makeSession().dataTask(with: req) { [weak self] data, response, error in
             guard let self = self else { return }
