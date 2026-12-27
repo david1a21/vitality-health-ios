@@ -1,6 +1,8 @@
 import Foundation
+import UIKit
 import Security
 import Capacitor
+import Photos
 
 /**
  * 元气健康 · AI 代理插件（iOS）
@@ -215,5 +217,91 @@ public class AiBridgePlugin: CAPPlugin {
             }
             finish(["ok": true, "text": trimmed, "model": model])
         }.resume()
+    }
+
+    // MARK: - 1.7.0 坚果云 WebDAV（账号与应用密码只随请求发送给坚果云）
+    @objc func webdav(_ call: CAPPluginCall) {
+        let method = (call.getString("method") ?? "GET").uppercased()
+        let urlStr = call.getString("url") ?? ""
+        let user = call.getString("user") ?? ""
+        let pass = call.getString("pass") ?? ""
+        let body = call.getString("body") ?? ""
+        guard urlStr.hasPrefix("https://"), let url = URL(string: urlStr) else {
+            call.resolve(["ok": false, "status": 0, "message": "同步地址必须以 https:// 开头"])
+            return
+        }
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 20
+        config.timeoutIntervalForResource = 30
+        config.waitsForConnectivity = false
+        let session = URLSession(configuration: config)
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        req.timeoutInterval = 30
+        let authData = "\(user):\(pass)".data(using: .utf8) ?? Data()
+        req.setValue("Basic \(authData.base64EncodedString())", forHTTPHeaderField: "Authorization")
+        req.setValue("VitalityHealth/1.7 iOS WebDAV", forHTTPHeaderField: "User-Agent")
+        req.setValue("*/*", forHTTPHeaderField: "Accept")
+        if !body.isEmpty && (method == "PUT" || method == "POST" || method == "PROPPATCH") {
+            req.httpBody = body.data(using: .utf8)
+            req.setValue("application/json; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        }
+        session.dataTask(with: req) { data, response, error in
+            func finish(_ result: [String: Any]) {
+                DispatchQueue.main.async { call.resolve(result) }
+            }
+            if let e = error as? URLError {
+                let msg: String
+                if e.code == .timedOut { msg = "连接坚果云超时，请检查网络后重试" }
+                else if e.code == .notConnectedToInternet || e.code == .networkConnectionLost || e.code == .cannotFindHost || e.code == .dnsLookupFailed { msg = "网络不可用或无法解析坚果云地址" }
+                else { msg = e.localizedDescription }
+                finish(["ok": false, "status": 0, "message": msg])
+                return
+            }
+            if let e = error {
+                finish(["ok": false, "status": 0, "message": e.localizedDescription])
+                return
+            }
+            let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+            let text = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+            finish(["ok": status >= 200 && status < 300, "status": status, "body": text])
+        }.resume()
+    }
+
+    // MARK: - 1.7.0 保存分享长图到系统相册
+    @objc func saveImage(_ call: CAPPluginCall) {
+        let b64 = call.getString("base64") ?? ""
+        let name = call.getString("name") ?? "vitality-report.png"
+        guard let data = Data(base64Encoded: b64, options: .ignoreUnknownCharacters), let image = UIImage(data: data) else {
+            call.resolve(["ok": false, "message": "图片内容为空或无法解码"])
+            return
+        }
+        func save() {
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetChangeRequest.creationRequestForAsset(from: image)
+            }) { success, error in
+                DispatchQueue.main.async {
+                    if success {
+                        call.resolve(["ok": true, "path": "相册 / 元气健康"])
+                    } else {
+                        call.resolve(["ok": false, "message": error?.localizedDescription ?? "保存到相册失败"])
+                    }
+                }
+            }
+        }
+        if #available(iOS 14, *) {
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+                if status == .authorized || status == .limited {
+                    save()
+                } else {
+                    DispatchQueue.main.async { call.resolve(["ok": false, "message": "没有相册写入权限，请在系统设置中允许「元气健康」添加照片"]) }
+                }
+            }
+        } else {
+            PHPhotoLibrary.requestAuthorization { status in
+                if status == .authorized { save() }
+                else { DispatchQueue.main.async { call.resolve(["ok": false, "message": "没有相册写入权限"]) } }
+            }
+        }
     }
 }

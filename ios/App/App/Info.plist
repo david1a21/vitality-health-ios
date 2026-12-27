@@ -45,6 +45,8 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>用于把健康报告分享长图保存到你的系统相册。</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>元气健康需要读取你的步数、心率、静息心率、血氧、睡眠和活动能量，用于在本机生成元气分、趋势分析和个性化健康建议。数据只保存在本机，不会上传到任何服务器。</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
