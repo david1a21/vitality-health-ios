@@ -15,7 +15,7 @@ public class HotUpdatePlugin: CAPPlugin {
     private let fm = FileManager.default
     private let maxBytes = 5 * 1024 * 1024
     private let minBytes = 20000
-    private let watchdogSeconds: TimeInterval = 20
+    private let watchdogSeconds: TimeInterval = 30
     private var watchdog: DispatchWorkItem?
 
     private func builtinVersion() -> String {
@@ -56,12 +56,19 @@ public class HotUpdatePlugin: CAPPlugin {
     }
 
     private func setBase(_ path: String) {
-        if let vc = bridge?.viewController as? CAPBridgeViewController {
-            vc.setServerBasePath(path: path)
-        } else {
-            bridge?.setServerBasePath(path)
-            bridge?.webView?.reload()
+        let work = {
+            if let vc = self.bridge?.viewController as? CAPBridgeViewController {
+                // setServerBasePath 只更新资源目录参数，在多个 iOS/Capacitor 版本上不会主动重载 WebView，必须显式 reload
+                vc.setServerBasePath(path: path)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                    vc.webView?.reload()
+                }
+            } else {
+                self.bridge?.setServerBasePath(path)
+                self.bridge?.webView?.reload()
+            }
         }
+        if Thread.isMainThread { work() } else { DispatchQueue.main.async(execute: work) }
     }
 
     /// 某些 iOS 版本上 setServerBasePath 更新了资源目录，但首屏 load 请求可能被旧页面/竞态吞掉。
@@ -94,6 +101,25 @@ public class HotUpdatePlugin: CAPPlugin {
 
     override public func load() {
         super.load()
+        // 完整 IPA 升级后的首次启动：清理旧包遗留的热更新路径/pending 标记，确保内置新版本直接生效，不被旧热缓存劫持。
+        let cleanKey = "hotStateCleanedForBuild_" + builtinVersion()
+        if !defaults.bool(forKey: cleanKey) {
+            cancelWatchdog()
+            for k in ["pending", "prevPath", "prevVersion", "version", "notes"] {
+                defaults.removeObject(forKey: k)
+            }
+            defaults.set(0.0, forKey: "installedAt")
+            persistBase("")
+            defaults.set(true, forKey: cleanKey)
+            deleteHotDirs(keeping: [])
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self = self else { return }
+                if !self.isActiveHot(self.currentBasePath()) {
+                    self.setBase(self.builtinDir().path)
+                }
+            }
+            return
+        }
         if let pending = defaults.string(forKey: "pending"), !pending.isEmpty {
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
@@ -113,9 +139,19 @@ public class HotUpdatePlugin: CAPPlugin {
     }
 
     @objc func markOk(_ call: CAPPluginCall) {
-        defaults.removeObject(forKey: "pending")
-        cancelWatchdog()
-        call.resolve(["ok": true, "version": call.getString("version") ?? ""])
+        let reported = (call.getString("version") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if let pending = defaults.string(forKey: "pending"), !pending.isEmpty {
+            // 只接受目标新版本自己上报 markOk；旧页面重载时不得误清新版本的 pending/看门狗
+            if reported == pending {
+                defaults.removeObject(forKey: "pending")
+                cancelWatchdog()
+            } else {
+                CAPLog.print("⚡️ HotUpdate ignore markOk version mismatch: reported=\(reported), pending=\(pending)")
+            }
+        } else {
+            cancelWatchdog()
+        }
+        call.resolve(["ok": true, "version": reported])
     }
 
     private func compareVersion(_ a: String, _ b: String) -> Int {
@@ -314,8 +350,8 @@ public class HotUpdatePlugin: CAPPlugin {
                 self.persistBase(target.path)
                 self.setBase(target.path)
                 self.startWatchdog(version: version)
-                self.schedulePendingReload(version: version, targetPath: target.path, delay: 1.4)
-                self.schedulePendingReload(version: version, targetPath: target.path, delay: 3.8)
+                self.schedulePendingReload(version: version, targetPath: target.path, delay: 3.5)
+                self.schedulePendingReload(version: version, targetPath: target.path, delay: 8.0)
                 self.cleanupOldHotDirs(keeping: [target.path, prevHot ? prevPath : ""])
                 call.resolve(["ok": true, "version": version])
             }
