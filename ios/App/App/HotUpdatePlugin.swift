@@ -373,3 +373,17 @@ public class HotUpdatePlugin: CAPPlugin {
         }
     }
 }
+
+extension HotUpdatePlugin: CAPBridgedPlugin {
+    @objc public var identifier: String { "HotUpdatePlugin" }
+    @objc public var jsName: String { "HotUpdate" }
+    @objc public var pluginMethods: [CAPPluginMethod] {
+        [
+            CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "markOk", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "check", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "install", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "reset", returnType: CAPPluginReturnPromise)
+        ]
+    }
+}

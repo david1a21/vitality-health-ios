@@ -700,3 +700,20 @@ public class MiFitPlugin: CAPPlugin {
         return out
     }
 }
+
+extension MiFitPlugin: CAPBridgedPlugin {
+    @objc public var identifier: String { "MiFitPlugin" }
+    @objc public var jsName: String { "MiFit" }
+    @objc public var pluginMethods: [CAPPluginMethod] {
+        [
+            CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "logout", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "openUrl", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "openLogin", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "closeLogin", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "beginLogin", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "pollLogin", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "fetchData", returnType: CAPPluginReturnPromise)
+        ]
+    }
+}

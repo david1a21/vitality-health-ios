@@ -331,3 +331,16 @@ public class AppleHealthPlugin: CAPPlugin {
         }
     }
 }
+
+extension AppleHealthPlugin: CAPBridgedPlugin {
+    @objc public var identifier: String { "AppleHealthPlugin" }
+    @objc public var jsName: String { "AppleHealth" }
+    @objc public var pluginMethods: [CAPPluginMethod] {
+        [
+            CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "disconnect", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "fetchData", returnType: CAPPluginReturnPromise)
+        ]
+    }
+}

@@ -305,3 +305,18 @@ public class AiBridgePlugin: CAPPlugin {
         }
     }
 }
+
+extension AiBridgePlugin: CAPBridgedPlugin {
+    @objc public var identifier: String { "AiBridgePlugin" }
+    @objc public var jsName: String { "AiBridge" }
+    @objc public var pluginMethods: [CAPPluginMethod] {
+        [
+            CAPPluginMethod(name: "aiConfig", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "aiSave", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "aiClear", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "aiComplete", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "webdav", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise)
+        ]
+    }
+}
