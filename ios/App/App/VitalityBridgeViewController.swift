@@ -24,7 +24,10 @@ class VitalityBridgeViewController: CAPBridgeViewController, UITabBarDelegate, W
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        setupNativeTabBar()
+        // 1.9.1：1.9.0 的原生 UITabBar 在部分真机上出现图标缺失、安全区叠加和背景异常。
+        // 先停用未通过真机验收的原生接管，底部导航恢复为已适配安全区的 Web 导航。
+        // 系统玻璃 TabBar 会在后续版本完成真机视觉验收后再重新启用。
+        // setupNativeTabBar()
     }
 
     override open func capacitorDidLoad() {
@@ -33,7 +36,8 @@ class VitalityBridgeViewController: CAPBridgeViewController, UITabBarDelegate, W
         bridge?.registerPluginInstance(AiBridgePlugin())
         bridge?.registerPluginInstance(HotUpdatePlugin())
         bridge?.registerPluginInstance(MiFitPlugin())
-        installChromeBridgeScript()
+        // 同步停用会隐藏 Web #tabs 的注入脚本，避免原生栏与 Web 导航互相接管。
+        // installChromeBridgeScript()
     }
 
     // MARK: - 原生玻璃底部导航

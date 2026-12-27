@@ -484,7 +484,7 @@ svg{display:block}
 .disclaimer{margin-top:10px;padding:11px 13px;border-radius:14px;background:var(--card2);font-size:11.5px;color:var(--ink3);line-height:1.6}
 
 /* ---------- 底部导航 ---------- */
-#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:480px;margin:0 auto;background:var(--tab-bg);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));transition:background .3s}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:480px;margin:0 auto;background:var(--tab-bg);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px;transition:background .3s}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--ink3);transition:color .2s}
 .tab .tic{width:46px;height:28px;border-radius:99px;display:grid;place-items:center;transition:.26s cubic-bezier(.2,.8,.2,1)}
 .tab.on{color:var(--brand-ink)}
@@ -1626,7 +1626,7 @@ body{
 
 /* 底部悬浮导航：更大胶囊与实心选中块 */
 #app{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-#tabs{left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));border-radius:30px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));border:1px solid var(--line);box-shadow:0 18px 42px rgba(8,45,38,.16)!important}
+#tabs{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));border-radius:28px;padding:7px 8px 7px;border:1px solid var(--line);box-shadow:0 18px 42px rgba(8,45,38,.16)!important}
 .tab{font-size:10.5px;gap:3px}
 .tab .tic{width:52px;height:32px;border-radius:16px;transition:.24s cubic-bezier(.2,.9,.25,1)}
 .tab.on .tic{background:linear-gradient(135deg,#1bd3a0,#0a9278)!important;color:#fff!important;box-shadow:0 9px 18px rgba(12,150,122,.30)!important;transform:translateY(-1px)}
@@ -1982,6 +1982,8 @@ body{
 .hero-info{text-align:left}
 .hero-grade{color:#073c31!important;font-size:27px!important;letter-spacing:-.035em}
 .hero-say{color:#4c6f66!important;font-size:12.5px!important;line-height:1.6}
+.hero-empty b{color:#073c31!important}
+.hero-empty p{color:#55766d!important;font-weight:650!important}
 .hero-ring{width:122px!important;height:122px!important}
 .hero-ring .ring-c b{color:#073c31!important;font-size:42px!important;letter-spacing:-.05em}
 .hero-ring .ring-c small{color:#6f9187!important}
@@ -2009,6 +2011,8 @@ body{
 [data-theme="dark"] .hero-grade-chip{background:rgba(255,255,255,.12)!important;color:#fff!important;border-color:rgba(255,255,255,.14)!important}
 [data-theme="dark"] .hero-grade,[data-theme="dark"] .hero-ring .ring-c b{color:#fff!important}
 [data-theme="dark"] .hero-say,[data-theme="dark"] .hero-ring .ring-c small{color:rgba(255,255,255,.75)!important}
+[data-theme="dark"] .hero-empty b{color:#fff!important}
+[data-theme="dark"] .hero-empty p{color:rgba(255,255,255,.74)!important}
 [data-theme="dark"] .hero-ring svg circle:first-child{stroke:rgba(255,255,255,.16)!important}
 [data-theme="dark"] .htile{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.09)!important;box-shadow:none}
 [data-theme="dark"] .htile .hk,[data-theme="dark"] .htile .hv small{color:rgba(255,255,255,.64)!important}
@@ -2137,11 +2141,31 @@ body{
 (function(){
 'use strict';
 
-var APP_VER='2.2.2';
+var APP_VER='2.2.3';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
 var IS_IOS = NATIVE && PLATFORM === 'ios';
+/* 2.2.3：1.9.0 原生 UITabBar 在部分真机上只显示标题、背景异常并与 Web 安全区叠加。
+   在原生 documentEnd 注入脚本执行前关闭那套未验收的接管层，并主动隐藏原生 bar；
+   底部导航暂时统一使用经过安全区修正的 Web 磨砂导航，避免继续出现残缺底栏。 */
+if (IS_IOS) {
+  window.__vitalityNativeChromeInstalled = true;
+  (function hideBrokenNativeChrome(){
+    function postHide(){
+      try {
+        var h = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.vitalityChrome;
+        if (h && typeof h.postMessage === 'function') h.postMessage({type:'chrome', hidden:true});
+      } catch (e) {}
+    }
+    postHide();
+    try {
+      document.addEventListener('DOMContentLoaded', postHide);
+      window.addEventListener('load', postHide);
+    } catch (e) {}
+    [60, 240, 800, 1600].forEach(function(t){ setTimeout(postHide, t); });
+  })();
+}
 /* 本页是单文件静态页，没有打包 @capacitor/core；真机 WebView 只有原生注入的 CAP.nativePromise / CAP.addListener。
    这里自己生成插件代理：优先用已有的 CAP.Plugins，其次 registerPlugin，最后直接用 nativePromise 调原生。 */
 function nativePlugin(name){
@@ -5685,6 +5709,62 @@ function syncMergeList(a,b,keyFn){
   });
   return out;
 }
+function mergeDayRecord(a, b, dayKey){
+  if(!a && !b) return null;
+  if(!a) return normalizeDay(b, dayKey || b.day);
+  if(!b) return normalizeDay(a, dayKey || a.day);
+  var out=normalizeDay(a, dayKey || a.day), inc=normalizeDay(b, dayKey || b.day);
+  var newer=(inc.updated||0)>(out.updated||0);
+  function maxField(f){ out[f]=Math.max(num(out[f]), num(inc[f])); }
+  function minPositiveField(f){
+    var x=num(out[f]), y=num(inc[f]);
+    if(x>0 && y>0) out[f]=Math.min(x,y);
+    else if(y>0) out[f]=y;
+  }
+  function latestPositiveField(f){
+    var x=num(out[f]), y=num(inc[f]);
+    if(newer && y>0) out[f]=y;
+    else if(x>0) out[f]=x;
+    else out[f]=y;
+  }
+  ['steps','kcal','hrMax','stressMax','relax'].forEach(maxField);
+  ['hrMin','spo2Min'].forEach(minPositiveField);
+  ['hrLast','resting','spo2','stress'].forEach(latestPositiveField);
+  if(inc.sleep && inc.sleep.dur>0 && (!out.sleep || inc.sleep.dur>=out.sleep.dur)) out.sleep=inc.sleep;
+  out.updated=Math.max(num(out.updated), num(inc.updated));
+  // 任意一端已经写入真实数据后，演示标记不能在同步合并中复活。
+  if(out.demo || inc.demo){
+    if(out.demo && inc.demo) out.demo=true;
+    else delete out.demo;
+  }
+  return out;
+}
+function mergeCheckinMap(a, b){
+  var out={};
+  [a,b].forEach(function(src){
+    if(!src || typeof src!=='object') return;
+    Object.keys(src).forEach(function(action){
+      // 勾选状态以“已完成”为优先，避免另一台设备的旧空对象把真实完成记录覆盖成 false。
+      if(src[action]===true) out[action]=true;
+      else if(!(action in out)) out[action]=!!src[action];
+    });
+  });
+  return out;
+}
+function syncCounts(m){
+  m=m||{};
+  function objectKeys(o){ return o && typeof o==='object' ? Object.keys(o).length : 0; }
+  return {
+    days:objectKeys(m.days),
+    sleep:Object.keys(m.days||{}).filter(function(k){ return m.days[k] && m.days[k].sleep && m.days[k].sleep.dur>0; }).length,
+    water:objectKeys(m.water),
+    hr:objectKeys(m.hr),
+    weight:(m.weight||[]).length,
+    bp:(m.bp||[]).length,
+    focus:(m.focusLog||[]).length,
+    ai:(m.ai && Array.isArray(m.ai.history)?m.ai.history.length:0)
+  };
+}
 function mergeSyncPayload(a, b){
   a=a||{}; b=b||{};
   var out={ schema:SYNC_SCHEMA, schemaVersion:2, updatedAt:Date.now(), device:syncDeviceLabel(), appVersion:APP_VER };
@@ -5706,8 +5786,8 @@ function mergeSyncPayload(a, b){
   out.days={};
   var dk={}; Object.keys(a.days||{}).forEach(function(k){ dk[k]=1; }); Object.keys(b.days||{}).forEach(function(k){ dk[k]=1; });
   Object.keys(dk).forEach(function(k){
-    var da=(a.days||{})[k], db=(b.days||{})[k];
-    if(!da) out.days[k]=syncClone(db); else if(!db) out.days[k]=syncClone(da); else out.days[k]=syncClone(((db.updated||0)>(da.updated||0))?db:da);
+    var mergedDay=mergeDayRecord((a.days||{})[k], (b.days||{})[k], k);
+    if(mergedDay) out.days[k]=mergedDay;
   });
   // hr：按时间点合并去重
   out.hr={}; var hk={}; Object.keys(a.hr||{}).forEach(function(k){ hk[k]=1; }); Object.keys(b.hr||{}).forEach(function(k){ hk[k]=1; });
@@ -5723,7 +5803,7 @@ function mergeSyncPayload(a, b){
   Object.keys(mk).forEach(function(k){ var ma=(a.mood||{})[k], mb=(b.mood||{})[k]; if(ma&&mb) out.mood[k]=syncClone(((mb.ts||0)>(ma.ts||0))?mb:ma); else out.mood[k]=syncClone(ma||mb); });
   // checkins
   out.checkins={}; var ck={}; Object.keys(a.checkins||{}).forEach(function(k){ ck[k]=1; }); Object.keys(b.checkins||{}).forEach(function(k){ ck[k]=1; });
-  Object.keys(ck).forEach(function(k){ out.checkins[k]=Object.assign({}, (a.checkins||{})[k]||{}, (b.checkins||{})[k]||{}); });
+  Object.keys(ck).forEach(function(k){ out.checkins[k]=mergeCheckinMap((a.checkins||{})[k], (b.checkins||{})[k]); });
   // lists
   function idKey(x){ return x.id || (x.ts||'')+'|'+(x.kg||x.sys||'')+'|'+(x.min||''); }
   out.focusLog=syncMergeList(a.focusLog,b.focusLog,idKey).sort(function(x,y){ return (x.ts||0)-(y.ts||0); });
@@ -5794,6 +5874,8 @@ function cloudSyncNow(opts){
     var local=syncPayload();
     var merged=exists?mergeSyncPayload(local,remote):local;
     merged.updatedAt=Date.now(); merged.device=syncDeviceLabel(); merged.appVersion=APP_VER;
+    var counts=syncCounts(merged);
+    var remoteLabel=exists && remote && remote.device ? String(remote.device) : '';
     return syncEnsureDir(rel).then(function(){ return webdavCall('PUT', rel, JSON.stringify(merged)); }).then(function(pr){
       if(!pr.ok){
         var em=syncErrMsg(pr);
@@ -5807,12 +5889,25 @@ function cloudSyncNow(opts){
       // 应用合并后的数据（保留本机同步配置）
       applySyncPayload(merged);
       try{ applyTheme(); }catch(e){}
+      try{ if(typeof drawCharts==='function') drawCharts(); }catch(e){}
       try{ if(Bridge) pushReminders(); }catch(e){}
       P.sync.lastSync=Date.now(); P.sync.lastStatus='ok'; P.sync.lastError='';
-      UI.syncBusy=false; UI.syncErr=false; UI.syncMsg=''; UI.syncDetail=(exists?'已合并云端数据并回传':'首次同步：已把本机数据上传到坚果云')+' · '+Object.keys(merged.days||{}).length+' 天记录';
-      save(); render(); syncSheetMsgRefresh();
+      var detailParts=[
+        counts.days+' 天健康',
+        counts.sleep+' 天睡眠',
+        counts.water+' 天饮水',
+        counts.weight+' 条体重',
+        counts.bp+' 条血压',
+        counts.ai+' 份 AI'
+      ];
+      UI.syncBusy=false; UI.syncErr=false; UI.syncMsg='';
+      UI.syncDetail=(exists?'已双向合并并刷新本机':'首次同步：已把本机数据上传到坚果云')+'（'+detailParts.join(' · ')+'）';
+      if(remoteLabel) UI.syncDetail+='；云端来源：'+remoteLabel;
+      save(); render();
+      setTimeout(function(){ try{ if(typeof drawCharts==='function') drawCharts(); }catch(e){} }, 80);
+      syncSheetMsgRefresh();
       if(HotState && HotState.info) hotStatus();
-      if(!silent){ toast('同步完成：已和坚果云双向合并'); }
+      if(!silent){ toast('同步完成，数据已合并并刷新'); }
       return true;
     });
   }).catch(function(e){
@@ -6612,15 +6707,42 @@ function hotCheck(manual){
     return applyHotResult(r,manual);
   }).catch(function(){ HotState.checking=false; HotState.err='检查更新失败，请检查网络'; if(manual) toast(HotState.err); if(UI.tab==='me') render(); hotRender(); });
 }
+function hotScheduleReload(){
+  var reloaded=false;
+  function reload(){
+    if(reloaded) return;
+    reloaded=true;
+    try{ window.location.reload(); }catch(e){}
+  }
+  // 正常情况下原生 setServerBasePath 会在约 0.4s 后自行 reload；
+  // 若个别 iOS 版本只切换目录没有刷新，这里兜底，避免横幅永久停在“正在重启”。
+  setTimeout(reload, 1600);
+}
 function hotInstall(){
   var hn=hotPlugin();
   var a=HotState.available; if(!a || HotState.installing) return;
-  if(!hn){ toast('已发现 v'+a.version+'，但当前安装包缺少热更新组件：请安装一次 1.8.0 新安装包，之后即可正常热更新'); if(UI.tab==='me') render(); return; }
-  HotState.installing=true; HotState.msg='正在下载 v'+a.version+'…'; hotRender(); if(UI.tab==='me') render();
+  if(!hn){ toast('已发现 v'+a.version+'，但当前安装包缺少热更新组件：请安装一次 1.9.0 新安装包，之后即可正常热更新'); if(UI.tab==='me') render(); return; }
+  HotState.installing=true; HotState.err=''; HotState.msg='正在下载 v'+a.version+'…'; hotRender(); if(UI.tab==='me') render();
+  var settled=false;
+  var watchdog=setTimeout(function(){
+    if(settled) return;
+    settled=true;
+    HotState.installing=false;
+    HotState.err='下载或切换超时。请确认网络后重试；若反复卡住，请安装 1.9.0 新安装包。';
+    hotRender(); if(UI.tab==='me') render(); toast(HotState.err);
+  }, 40000);
   hn.install({url:a.url, version:a.version, notes:a.notes||'', sha256:a.sha256||''}).then(function(r){
-    if(r && r.ok){ HotState.msg='校验通过，正在重启…'; hotRender(); toast('更新完成，正在重新加载'); }
-    else { HotState.installing=false; HotState.err=(r&&(r.message||r.error))||'更新失败'; hotRender(); if(UI.tab==='me') render(); toast(HotState.err); }
-  }).catch(function(e){ HotState.installing=false; hotRender(); if(UI.tab==='me') render(); toast('更新失败：'+((e&&e.message)||'请检查网络后重试')); });
+    if(!settled){ settled=true; clearTimeout(watchdog); }
+    if(r && r.ok){
+      HotState.msg='校验通过，正在重启…'; hotRender(); toast('更新完成，正在重新加载');
+      hotScheduleReload();
+    } else {
+      HotState.installing=false; HotState.err=(r&&(r.message||r.error))||'更新失败'; hotRender(); if(UI.tab==='me') render(); toast(HotState.err);
+    }
+  }).catch(function(e){
+    if(!settled){ settled=true; clearTimeout(watchdog); }
+    HotState.installing=false; HotState.err=(e&&e.message)||'更新失败'; hotRender(); if(UI.tab==='me') render(); toast('更新失败：'+HotState.err);
+  });
 }
 function hotDismiss(){ if(HotState.available){ HotState.dismissed=HotState.available.version; } hotRender(); }
 function hotReset(){
@@ -6630,7 +6752,7 @@ function hotReset(){
 function hotResetNow(){
   var hn=hotPlugin(); if(!hn) return;
   closeSheet();
-  hn.reset().then(function(r){ if(r && r.ok) toast('已恢复内置版本，正在重启…'); else toast('恢复失败，请重试'); }).catch(function(){ toast('恢复失败，请重试'); });
+  hn.reset().then(function(r){ if(r && r.ok){ toast('已恢复内置版本，正在重启…'); hotScheduleReload(); } else toast('恢复失败，请重试'); }).catch(function(){ toast('恢复失败，请重试'); });
 }
 function hotInit(){
   var hn=hotPlugin(); HotState.native=!!hn;
