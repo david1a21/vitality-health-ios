@@ -2141,7 +2141,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER='2.2.3';
+var APP_VER='2.3.0';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -5696,7 +5696,7 @@ function syncPayload(){
     settings:syncSettingsAll(s),
     profile:normalizeProfile(P.profile),
     days:P.days, hr:P.hr, water:P.water, mood:P.mood, checkins:P.checkins, focusLog:P.focusLog,
-    weight:P.weight, bp:P.bp, relaxLog:P.relaxLog, hydraLog:P.hydraLog, focusActive:P.focusActive||null,
+    weight:P.weight, bp:P.bp, relaxLog:P.relaxLog, hydraLog:P.hydraLog, focusActive:P.focusActive||null, miCloudAt:num(P.miCloudAt),
     ai:{ lastReport:P.ai.lastReport||null, raw:String(P.ai.raw||'').slice(0,60000), reportAt:P.ai.reportAt||0, mode:P.ai.mode||'daily',
          chat:normalizeAiChat(P.ai.chat), history:aiHistoryWithCurrent() }
   };
@@ -5751,11 +5751,17 @@ function mergeCheckinMap(a, b){
   });
   return out;
 }
+function syncDayHasHealth(d){
+  return !!(d && (num(d.steps)>0 || num(d.hrLast)>0 || num(d.hrMin)>0 || num(d.hrMax)>0 || num(d.resting)>0 ||
+    num(d.spo2)>0 || num(d.spo2Min)>0 || num(d.stress)>0 || num(d.stressMax)>0 || num(d.kcal)>0 ||
+    (d.sleep && num(d.sleep.dur)>0)));
+}
 function syncCounts(m){
   m=m||{};
   function objectKeys(o){ return o && typeof o==='object' ? Object.keys(o).length : 0; }
   return {
     days:objectKeys(m.days),
+    activeDays:Object.keys(m.days||{}).filter(function(k){ return syncDayHasHealth(m.days[k]); }).length,
     sleep:Object.keys(m.days||{}).filter(function(k){ return m.days[k] && m.days[k].sleep && m.days[k].sleep.dur>0; }).length,
     water:objectKeys(m.water),
     hr:objectKeys(m.hr),
@@ -5821,6 +5827,7 @@ function mergeSyncPayload(a, b){
   }
   out.ai={ lastReport:winAi.lastReport||null, raw:String(winAi.raw||'').slice(0,60000), reportAt:winAi.reportAt||0, mode:winAi.mode||'daily',
     chat:mergeChat(aa.chat,ab.chat), history:normalizeAiHistory((aa.history||[]).concat(ab.history||[])) };
+  out.miCloudAt=Math.max(num(a.miCloudAt), num(b.miCloudAt));
   return out;
 }
 function applySyncPayload(m){
@@ -5848,70 +5855,177 @@ function applySyncPayload(m){
     P.relaxLog=Array.isArray(m.relaxLog)?m.relaxLog.slice(-150):[];
     P.hydraLog=Array.isArray(m.hydraLog)?m.hydraLog.slice(-400):[];
     P.focusActive=m.focusActive||null;
+    if(num(m.miCloudAt)>num(P.miCloudAt)) P.miCloudAt=num(m.miCloudAt);
     var ai=m.ai||{}; P.ai.lastReport=ai.lastReport||null; P.ai.raw=String(ai.raw||'').slice(0,60000); P.ai.reportAt=num(ai.reportAt); P.ai.mode=ai.mode||'daily'; P.ai.chat=normalizeAiChat(ai.chat); P.ai.history=normalizeAiHistory(ai.history);
     prune(); save();
   } finally { UI.syncApplying=false; }
+}
+function syncNormalizeRel(rel){
+  return String(rel||'').trim().replace(/^\/+/,'').replace(/\.\.+/g,'').replace(/\\/g,'/').slice(0,90);
+}
+function syncCandidateRels(primary){
+  var canonical=[
+    'vitality-health/vitality-health-sync.json',
+    'vitality-health-sync.json',
+    'vitality-health.json'
+  ];
+  var out=[];
+  [primary].concat(canonical).forEach(function(x){
+    var r=syncNormalizeRel(x);
+    if(r && /\.json$/i.test(r) && out.indexOf(r)<0) out.push(r);
+  });
+  return out;
+}
+function syncReadRemoteFile(rel){
+  return webdavCall('GET', rel).then(function(r){
+    if(r.status===404 || r.status===410) return {rel:rel, exists:false, status:r.status, payload:null};
+    if(!r.ok) throw new Error(syncErrMsg(r));
+    var txt=String(r.body||'').trim();
+    if(!txt) return {rel:rel, exists:false, empty:true, status:r.status, payload:null};
+    var obj=null;
+    try{ obj=JSON.parse(txt); }
+    catch(e){
+      var badJson=new Error('云端文件不是有效的 JSON，可能已损坏或被其他文件占用（路径：'+rel+'）');
+      badJson.code='BAD_JSON'; throw badJson;
+    }
+    if(!obj || obj.schema!==SYNC_SCHEMA){
+      var badSchema=new Error('云端文件不是元气健康同步数据（'+rel+'）');
+      badSchema.code='BAD_SCHEMA'; throw badSchema;
+    }
+    var c=syncCounts(obj);
+    return {rel:rel, exists:true, status:r.status, payload:obj, counts:c,
+      device:String(obj.device||''), updatedAt:num(obj.updatedAt), appVersion:String(obj.appVersion||'')};
+  });
+}
+function syncPutFile(rel, payload){
+  var relDir=rel.indexOf('/')>=0?rel.split('/')[0]:'';
+  return syncEnsureDir(rel).then(function(){
+    return webdavCall('PUT', rel, JSON.stringify(payload));
+  }).then(function(pr){
+    if(pr.ok) return pr;
+    var em=syncErrMsg(pr);
+    if((pr.status===404||pr.status===409) && relDir){
+      em='云端文件夹「'+relDir+'」还不存在（HTTP '+pr.status+'）。请先在坚果云 App 或网页版根目录手动新建文件夹「'+relDir+'」，再回来点「立即同步」。';
+    } else if(pr.status===404){
+      em='云端路径不存在（HTTP 404）：请检查同步路径中的文件夹是否已创建（PUT '+(pr.url||rel)+'）。';
+    }
+    var err=new Error(em); err.status=pr.status; throw err;
+  });
+}
+function syncShortRel(rel){
+  var parts=String(rel||'').split('/');
+  return parts.length>1 ? parts.slice(-2).join('/') : rel;
 }
 function cloudSyncNow(opts){
   opts=opts||{}; var silent=!!opts.silent;
   if(UI.syncBusy) return Promise.resolve(false);
   if(!syncConfigured()){ if(!silent){ toast('先配置坚果云账号和应用密码'); openSheet('cloudSync'); } return Promise.resolve(false); }
-  UI.syncBusy=true; UI.syncErr=false; UI.syncMsg=(opts.downloadOnly?'正在从坚果云读取云端数据…':'正在读取坚果云数据并合并…'); UI.syncDetail='';
+  UI.syncBusy=true; UI.syncErr=false; UI.syncMsg=(opts.downloadOnly?'正在从坚果云读取云端数据…':'正在读取坚果云文件、旧路径备份并合并…'); UI.syncDetail='';
   if(UI.tab==='me') render(); syncSheetMsgRefresh();
-  var rel=syncRel(), relDir=rel.indexOf('/')>=0?rel.split('/')[0]:'';
-  return webdavCall('GET', rel).then(function(r){
-    var remote=null, exists=false;
-    if(r.status===404 || r.status===410){ remote=null; exists=false; }
-    else if(!r.ok){ throw new Error(syncErrMsg(r)); }
-    else {
-      var txt=String(r.body||'').trim(); if(!txt) { remote=null; exists=false; }
-      else {
-        var obj=null; try{ obj=JSON.parse(txt); }catch(e){ throw new Error('云端文件不是有效的 JSON，可能已损坏或被其他文件占用（路径：'+rel+'）'); }
-        if(!obj || obj.schema!==SYNC_SCHEMA) throw new Error('云端文件不是元气健康同步数据（'+rel+'），请换一个没用过的文件名');
-        remote=obj; exists=true;
-      }
+
+  var primary=syncRel();
+  var candidates=syncCandidateRels(primary);
+  var localBefore=syncCounts(syncPayload());
+  var sources=[];
+  var warnings=[];
+  var merged=syncPayload();
+  var primaryError=null;
+
+  // 主文件必须严格校验；旧版本遗留路径只作为恢复来源，损坏时不能阻断主文件同步。
+  return syncReadRemoteFile(primary).then(function(main){
+    if(main.exists){
+      sources.push(main);
+      merged=mergeSyncPayload(merged, main.payload);
     }
-    var local=syncPayload();
-    var merged=exists?mergeSyncPayload(local,remote):local;
-    merged.updatedAt=Date.now(); merged.device=syncDeviceLabel(); merged.appVersion=APP_VER;
+    var secondaryRels=candidates.filter(function(r){ return r!==primary; });
+    return secondaryRels.reduce(function(chain, rel){
+      return chain.then(function(){
+        return syncReadRemoteFile(rel).then(function(sr){
+          if(sr.exists){
+            sources.push(sr);
+            merged=mergeSyncPayload(merged, sr.payload);
+          }
+        }).catch(function(e){
+          warnings.push(syncShortRel(rel)+'：'+((e&&e.message)||'读取失败'));
+        });
+      });
+    }, Promise.resolve());
+  }, function(e){
+    primaryError=e;
+    return Promise.resolve();
+  }).then(function(){
+    if(primaryError) throw primaryError;
+
+    merged.updatedAt=Date.now();
+    merged.device=syncDeviceLabel();
+    merged.appVersion=APP_VER;
     var counts=syncCounts(merged);
-    var remoteLabel=exists && remote && remote.device ? String(remote.device) : '';
-    return syncEnsureDir(rel).then(function(){ return webdavCall('PUT', rel, JSON.stringify(merged)); }).then(function(pr){
-      if(!pr.ok){
-        var em=syncErrMsg(pr);
-        if((pr.status===404||pr.status===409) && relDir){
-          em='云端文件夹「'+relDir+'」还不存在（HTTP '+pr.status+'）。当前安装包的原生层不能自动创建文件夹：请先在坚果云 App 或网页版根目录手动新建文件夹「'+relDir+'」，再回来点「立即同步」。';
-        } else if(pr.status===404){
-          em='云端路径不存在（HTTP 404）：请先在坚果云根目录新建文件夹「vitality-health」，并在设置里把同步文件名改为 vitality-health/vitality-health-sync.json，再同步。（PUT '+(pr.url||rel)+'）';
-        }
-        throw new Error(em);
-      }
-      // 应用合并后的数据（保留本机同步配置）
+
+    // 多路径并存通常是旧版根文件/新版文件夹迁移造成的。把同一份合并结果回写到
+    // 主路径和所有已存在的旧路径，让尚未升级的安卓端仍能从原文件读到 iPhone 合并结果。
+    var targetRels=[primary];
+    sources.forEach(function(s){ if(s.exists && targetRels.indexOf(s.rel)<0) targetRels.push(s.rel); });
+
+    return targetRels.reduce(function(chain, rel, idx) {
+      return chain.then(function(){
+        UI.syncMsg='正在写入坚果云（'+(idx+1)+'/'+targetRels.length+'）…';
+        syncSheetMsgRefresh();
+        return syncPutFile(rel, merged).catch(function(e){
+          if(rel===primary) throw e;
+          warnings.push(syncShortRel(rel)+' 回写失败：'+((e&&e.message)||e));
+        });
+      });
+    }, Promise.resolve()).then(function(){
       applySyncPayload(merged);
       try{ applyTheme(); }catch(e){}
       try{ if(typeof drawCharts==='function') drawCharts(); }catch(e){}
       try{ if(Bridge) pushReminders(); }catch(e){}
-      P.sync.lastSync=Date.now(); P.sync.lastStatus='ok'; P.sync.lastError='';
+
+      P.sync.lastSync=Date.now();
+      P.sync.lastStatus='ok';
+      P.sync.lastError='';
+      P.sync.diag={
+        at:P.sync.lastSync, primary:primary, candidates:candidates, targets:targetRels,
+        localBefore:localBefore, merged:counts,
+        sources:sources.map(function(s){ return {rel:s.rel, device:s.device, updatedAt:s.updatedAt, appVersion:s.appVersion, counts:s.counts}; }),
+        warnings:warnings
+      };
+
       var detailParts=[
-        counts.days+' 天健康',
+        counts.activeDays+' 天有健康数据',
         counts.sleep+' 天睡眠',
         counts.water+' 天饮水',
         counts.weight+' 条体重',
         counts.bp+' 条血压',
         counts.ai+' 份 AI'
       ];
-      UI.syncBusy=false; UI.syncErr=false; UI.syncMsg='';
-      UI.syncDetail=(exists?'已双向合并并刷新本机':'首次同步：已把本机数据上传到坚果云')+'（'+detailParts.join(' · ')+'）';
-      if(remoteLabel) UI.syncDetail+='；云端来源：'+remoteLabel;
+      var detail;
+      if(!sources.length){
+        detail='首次同步：已把本机数据上传到 '+syncShortRel(primary)+'（'+detailParts.join(' · ')+'）';
+      } else {
+        detail='已合并 '+sources.length+' 个云端文件（'+detailParts.join(' · ')+'）';
+        var srcBrief=sources.map(function(s){
+          return syncShortRel(s.rel)+' '+(s.counts.activeDays||0)+' 天'+(s.device?(' / '+s.device):'');
+        }).join('；');
+        if(srcBrief) detail+='。来源：'+srcBrief;
+      }
+      if(counts.activeDays===0){
+        detail+='。当前合并结果没有步数、睡眠、心率等健康日记录；若安卓端刚读取完，请在安卓端点一次「立即同步」，并确认两端同步文件名一致。';
+      }
+      if(warnings.length) detail+='。部分旧路径提示：'+warnings.slice(0,2).join('；');
+
+      UI.syncBusy=false; UI.syncErr=false; UI.syncMsg=''; UI.syncDetail=detail;
       save(); render();
       setTimeout(function(){ try{ if(typeof drawCharts==='function') drawCharts(); }catch(e){} }, 80);
       syncSheetMsgRefresh();
-      if(HotState && HotState.info) hotStatus();
-      if(!silent){ toast('同步完成，数据已合并并刷新'); }
+      if(!silent){ toast(counts.activeDays>0?'同步完成，健康数据已刷新':'同步完成，但云端暂未合并到健康记录'); }
       return true;
     });
   }).catch(function(e){
-    UI.syncBusy=false; UI.syncErr=true; UI.syncMsg=(e&&e.message)||'同步失败'; P.sync.lastStatus='err'; P.sync.lastError=UI.syncMsg; try{ save(); }catch(_){}
+    UI.syncBusy=false; UI.syncErr=true; UI.syncMsg=(e&&e.message)||'同步失败';
+    P.sync.lastStatus='err'; P.sync.lastError=UI.syncMsg;
+    P.sync.diag={at:Date.now(), primary:primary, candidates:candidates, localBefore:localBefore, warnings:warnings, error:UI.syncMsg};
+    try{ save(); }catch(_){}
     if(UI.tab==='me') render(); syncSheetMsgRefresh();
     if(!silent) toast('同步失败：'+UI.syncMsg);
     return false;
@@ -5926,12 +6040,25 @@ function scheduleCloudSync(){
     if(document.visibilityState==='visible' && !UI.syncBusy) cloudSyncNow({silent:true});
   }, 12000);
 }
+function syncDiagText(){
+  var d=P.sync&&P.sync.diag;
+  if(!d) return '';
+  if(d.error) return '上次同步诊断：'+d.error;
+  var c=d.merged||{};
+  var txt='上次合并：'+(c.activeDays||0)+' 天健康 · '+(c.sleep||0)+' 天睡眠 · '+(c.water||0)+' 天饮水 · '+(c.weight||0)+' 条体重';
+  if(Array.isArray(d.sources) && d.sources.length){
+    txt+='；读取文件 '+d.sources.map(function(s){ return syncShortRel(s.rel)+'('+((s.counts&&s.counts.activeDays)||0)+'天)'; }).join('、');
+  }
+  if(Array.isArray(d.warnings) && d.warnings.length) txt+='；提示：'+d.warnings[0];
+  return txt;
+}
 function syncCardHTML(){
   var sy=P.sync, on=syncConfigured(), busy=UI.syncBusy;
   var state=busy?'同步中':(on?(sy.lastStatus==='err'?'同步异常':(sy.lastSync?'已连接':'待同步')):'未连接');
   var stateCls=busy?'':(on?(sy.lastStatus==='err'?'err':'on'):'');
   var sub=busy?(UI.syncMsg||'正在同步…'):(on?('双向同步全部健康数据、个人档案与头像、设置、AI 历史分析；'+(sy.lastSync?('上次同步 '+fmtAgo(sy.lastSync)):'点「立即同步」开始')):'填一次坚果云账号和应用密码，Android 与 iPhone 自动互相同步');
-  var msg=(UI.syncErr&&UI.syncMsg)?('<div class="sc-msg err">'+icon('alert',13)+'<span>'+esc(UI.syncMsg)+'</span></div>'):((UI.syncDetail&&!busy)?('<div class="sc-msg">'+icon('check',13)+'<span>'+esc(UI.syncDetail)+'</span></div>'):'');
+  var diag=syncDiagText();
+  var msg=(UI.syncErr&&UI.syncMsg)?('<div class="sc-msg err">'+icon('alert',13)+'<span>'+esc(UI.syncMsg)+'</span></div>'):((UI.syncDetail&&!busy)?('<div class="sc-msg">'+icon('check',13)+'<span>'+esc(UI.syncDetail)+'</span></div>'):(diag?('<div class="sc-msg">'+icon('info',13)+'<span>'+esc(diag)+'</span></div>'):''));
   return '<div class="card sync-card"><div class="sc-top"><span class="sc-ic">'+icon('sync',20)+'</span><div class="sc-tx"><b>坚果云 · 跨设备同步</b><small>'+esc(sub)+'</small></div><span class="sc-state '+stateCls+'">'+(busy?'<span class="sc-wait"></span>':'' )+state+'</span></div>'+
     (on?'<div class="sc-info"><div><small>坚果云账号</small><b>'+esc(sy.user||'')+'</b></div><div><small>同步文件</small><b>'+esc(sy.path||'vitality-health/vitality-health-sync.json')+'</b></div></div>':'')+
     (on&&sy.deviceName?'<div class="sc-info" style="grid-template-columns:1fr;margin-top:8px"><div><small>本机名称（会显示在同步记录里）</small><b>'+esc(sy.deviceName)+'</b></div></div>':'')+
@@ -5944,6 +6071,7 @@ function syncSheetMsgRefresh(){
   if(UI.syncBusy){ el.className='sc-msg'; el.innerHTML='<span class="sc-wait"></span><span>'+esc(UI.syncMsg||'正在同步…')+'</span>'; }
   else if(UI.syncErr && UI.syncMsg){ el.className='sc-msg err'; el.innerHTML=icon('alert',13)+'<span>'+esc(UI.syncMsg)+'</span>'; }
   else if(UI.syncDetail){ el.className='sc-msg'; el.innerHTML=icon('check',13)+'<span>'+esc(UI.syncDetail)+'</span>'; }
+  else if(syncDiagText()){ el.className='sc-msg'; el.innerHTML=icon('info',13)+'<span>'+esc(syncDiagText())+'</span>'; }
   else if(syncConfigured()&&P.sync.lastSync){ el.className='sc-msg'; el.innerHTML=icon('check',13)+'<span>上次同步：'+esc(fmtAgo(P.sync.lastSync))+'（'+esc(syncDeviceLabel())+'）</span>'; }
   else { el.className='sc-msg'; el.innerHTML=icon('info',13)+'<span>填好账号和应用密码后，点「保存并同步」；另一台设备用同样的账号、应用密码和文件名即可。</span>'; }
 }
@@ -6778,7 +6906,7 @@ try{
   var mqDark=window.matchMedia('(prefers-color-scheme: dark)');
   if(mqDark.addEventListener) mqDark.addEventListener('change', function(){ if(P.settings.theme==='auto'){ applyTheme(); render(); } });
 }catch(e){}
-window.__vitality={ P:P, UI:UI, syncPayload:syncPayload, mergeSyncPayload:mergeSyncPayload, applySyncPayload:applySyncPayload, cloudSyncNow:cloudSyncNow, webdavCall:webdavCall, syncConfigured:syncConfigured, openSheet:openSheet, buildShareReport:buildShareReport, shareTextFor:shareTextFor, renderShareCanvas:renderShareCanvas, shareReportURL:shareReportURL, buildMonthlyShareReport:buildMonthlyShareReport, buildAiShareReport:buildAiShareReport, SHARE_THEMES:SHARE_THEMES, SHARE_LAYOUTS:SHARE_LAYOUTS, SHARE_RATIOS:SHARE_RATIOS, aiModePrompt:aiModePrompt, aiProfileBrief:aiProfileBrief, profileCompleteness:profileCompleteness, AIState:AIState, HotState:HotState, IS_IOS:IS_IOS, NATIVE:NATIVE, PLATFORM:PLATFORM, HealthSrc:HealthSrc, AiNative:AiNative, AppleHealth:AppleHealth, hotCheck:hotCheck, hotInstall:hotInstall, hotRender:hotRender, hotInit:hotInit, hotReset:hotReset, hotResetNow:hotResetNow, aiLoadCfg:aiLoadCfg, aiSnapshot:aiSnapshot, aiParseReport:aiParseReport, aiRun:aiRun, aiAsk:aiAsk, aiSaveCfg:aiSaveCfg, aiTest:aiTest, viewAI:viewAI, handleRaw:handleRaw, miFetch:miFetch, miBegin:miBegin, miPushCloud:miPushCloud, mergeDays:mergeDays, dayScore:dayScore, sleepScore:sleepScore, sleepAdvice:sleepAdvice, save:save, render:render, clearDemoData:clearDemoData, fillDemo:fillDemo, buildReport:buildReport, reportPlainText:reportPlainText, buildBadges:buildBadges, buildWeeklyCompare:buildWeeklyCompare, buildCorrelations:buildCorrelations, buildSleepRegularity:buildSleepRegularity, buildEnergyProfile:buildEnergyProfile, buildActionPlan:buildActionPlan, buildCalendar:buildCalendar, toggleCheckin:toggleCheckin, dayDetailHTML:dayDetailHTML, viewAnalysis:viewAnalysis, buildTimeline:buildTimeline, buildInsights:buildInsights, addWater:addWater, openSheet:openSheet, closeSheet:closeSheet, startBreathe:startBreathe, drawReportCard:drawReportCard, RP_THEMES:RP_THEMES, metricSeries:metricSeries, importInto:importInto, statsRows:statsRows, statsCSVText:statsCSVText, statsSummaryText:statsSummaryText, statsJSONText:statsJSONText, buildStatsShareReport:buildStatsShareReport };
+window.__vitality={ P:P, UI:UI, syncPayload:syncPayload, mergeSyncPayload:mergeSyncPayload, applySyncPayload:applySyncPayload, cloudSyncNow:cloudSyncNow, webdavCall:webdavCall, syncConfigured:syncConfigured, syncCandidateRels:syncCandidateRels, syncReadRemoteFile:syncReadRemoteFile, syncCounts:syncCounts, openSheet:openSheet, buildShareReport:buildShareReport, shareTextFor:shareTextFor, renderShareCanvas:renderShareCanvas, shareReportURL:shareReportURL, buildMonthlyShareReport:buildMonthlyShareReport, buildAiShareReport:buildAiShareReport, SHARE_THEMES:SHARE_THEMES, SHARE_LAYOUTS:SHARE_LAYOUTS, SHARE_RATIOS:SHARE_RATIOS, aiModePrompt:aiModePrompt, aiProfileBrief:aiProfileBrief, profileCompleteness:profileCompleteness, AIState:AIState, HotState:HotState, IS_IOS:IS_IOS, NATIVE:NATIVE, PLATFORM:PLATFORM, HealthSrc:HealthSrc, AiNative:AiNative, AppleHealth:AppleHealth, hotCheck:hotCheck, hotInstall:hotInstall, hotRender:hotRender, hotInit:hotInit, hotReset:hotReset, hotResetNow:hotResetNow, aiLoadCfg:aiLoadCfg, aiSnapshot:aiSnapshot, aiParseReport:aiParseReport, aiRun:aiRun, aiAsk:aiAsk, aiSaveCfg:aiSaveCfg, aiTest:aiTest, viewAI:viewAI, handleRaw:handleRaw, miFetch:miFetch, miBegin:miBegin, miPushCloud:miPushCloud, mergeDays:mergeDays, dayScore:dayScore, sleepScore:sleepScore, sleepAdvice:sleepAdvice, save:save, render:render, clearDemoData:clearDemoData, fillDemo:fillDemo, buildReport:buildReport, reportPlainText:reportPlainText, buildBadges:buildBadges, buildWeeklyCompare:buildWeeklyCompare, buildCorrelations:buildCorrelations, buildSleepRegularity:buildSleepRegularity, buildEnergyProfile:buildEnergyProfile, buildActionPlan:buildActionPlan, buildCalendar:buildCalendar, toggleCheckin:toggleCheckin, dayDetailHTML:dayDetailHTML, viewAnalysis:viewAnalysis, buildTimeline:buildTimeline, buildInsights:buildInsights, addWater:addWater, openSheet:openSheet, closeSheet:closeSheet, startBreathe:startBreathe, drawReportCard:drawReportCard, RP_THEMES:RP_THEMES, metricSeries:metricSeries, importInto:importInto, statsRows:statsRows, statsCSVText:statsCSVText, statsSummaryText:statsSummaryText, statsJSONText:statsJSONText, buildStatsShareReport:buildStatsShareReport };
 })();
 </script>
 </body>
