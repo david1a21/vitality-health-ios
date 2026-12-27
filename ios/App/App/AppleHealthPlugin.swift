@@ -234,12 +234,14 @@ public class AppleHealthPlugin: CAPPlugin {
                 struct Agg { var deep = 0.0; var light = 0.0; var rem = 0.0; var awake = 0.0; var start = Date.distantFuture; var end = Date.distantPast }
                 var aggs: [String: Agg] = [:]
                 for s in list {
-                    let val = s.value
-                    if val == HKCategoryValueSleepAnalysis.inBed.rawValue { continue }
+                    // HealthKit 睡眠分类原始值（跨 iOS 版本稳定）：
+                    // 0=inBed，1=asleepUnspecified（旧版 asleep），2=awake，3=asleepCore，4=asleepDeep，5=asleepREM
+                    let v = Int(s.value)
+                    if v == 0 { continue }
                     let dur = max(0, s.endDate.timeIntervalSince(s.startDate))
                     if dur <= 0 { continue }
                     let hour = cal.component(.hour, from: s.endDate)
-                    var dayDate = startOfDay(s.endDate)
+                    var dayDate = self.startOfDay(s.endDate)
                     if hour >= 18 {
                         guard let next = cal.date(byAdding: .day, value: 1, to: dayDate) else { continue }
                         dayDate = next
@@ -249,18 +251,14 @@ public class AppleHealthPlugin: CAPPlugin {
                     }
                     let key = self.dayKey(dayDate)
                     var a = aggs[key] ?? Agg()
-                    let v = Int(val)
-                    if v == HKCategoryValueSleepAnalysis.awake.rawValue {
+                    if v == 2 {
                         a.awake += dur
-                    } else if #available(iOS 16.0, *), v == HKCategoryValueSleepAnalysis.asleepDeep.rawValue {
+                    } else if v == 4 {
                         a.deep += dur
-                    } else if #available(iOS 16.0, *), v == HKCategoryValueSleepAnalysis.asleepREM.rawValue {
+                    } else if v == 5 {
                         a.rem += dur
-                    } else if v == HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue {
-                        a.light += dur
-                    } else if #available(iOS 16.0, *), v == HKCategoryValueSleepAnalysis.asleepCore.rawValue {
-                        a.light += dur
                     } else {
+                        // 1=未分期（旧版 asleep）、3=核心睡眠，都归入浅睡
                         a.light += dur
                     }
                     if s.startDate < a.start { a.start = s.startDate }
