@@ -2643,6 +2643,26 @@ body{
 
 <style id="v272-no-flicker">
 .view.no-anim>*{animation:none!important;transition:none!important}
+
+/* 专注联动 · 专注一下 Ultra（2.8.1） */
+.pomo-card .sc-top{align-items:flex-start}
+.pomo-pill{display:inline-block;margin-left:7px;font-size:10.5px;font-weight:600;line-height:1.4;padding:1px 7px;border-radius:999px;background:var(--card3);color:var(--ink2);vertical-align:2px}
+.pomo-pill.on{background:var(--brand-soft);color:var(--brand-ink)}
+.pomo-pill.busy{background:rgba(245,165,36,.18);color:#9a6a14}
+.pomo-card .sc-tx{flex:1;min-width:0}
+.pomo-card .sc-state{flex:0 0 auto;margin-left:8px;margin-top:1px}
+.pomo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:11px 0 4px}
+.pomo-grid>div{background:var(--card2);border-radius:15px;padding:9px 10px;min-width:0}
+.pomo-grid small{display:block;font-size:11px;color:var(--ink3);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pomo-grid b{font-size:17px;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;display:block}
+.pomo-grid b i{font-size:11px;font-style:normal;font-weight:600;color:var(--ink3);margin-left:2px}
+.pomo-split{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pomo-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;line-height:1;padding:6px 9px;border-radius:999px;background:var(--card2);color:var(--ink2)}
+.pomo-chip.b{background:var(--brand-soft);color:var(--brand-ink);font-weight:600}
+.pomo-acts{display:flex;gap:8px;margin-top:10px}
+.pomo-acts .btn{flex:1;justify-content:center}
+.pomo-src{font-size:10px;font-style:normal;font-weight:600;padding:1px 5px;border-radius:999px;background:var(--brand-soft);color:var(--brand-ink);margin-left:5px;vertical-align:1px}
+.pm-err{color:var(--coral-ink)}
 </style>
 
 </head><body>
@@ -2655,15 +2675,32 @@ body{
 <div id="sheet" aria-hidden="true"></div>
 <div id="breathe" aria-hidden="true"></div>
 <div id="toast"></div>
+<style>
+/* 2.9.0 真实单次运动：今日入口、记录卡、独立分析视图与详情 */
+.an26-nav{grid-template-columns:repeat(5,1fr)!important}.an26-nav button{min-width:0;padding-left:2px!important;padding-right:2px!important}.an26-nav button span{font-size:11px}
+.today-workout-card{width:100%;margin:2px 0 14px;padding:15px 16px;border:1px solid rgba(232,139,75,.18);border-radius:22px;background:linear-gradient(120deg,rgba(255,244,231,.96),rgba(255,255,255,.96));display:flex;align-items:center;gap:12px;text-align:left;color:var(--ink);box-shadow:0 8px 24px rgba(103,76,44,.06)}
+.twc-ic{width:43px;height:43px;flex:none;border-radius:15px;background:linear-gradient(145deg,#ffba73,#ee7f49);color:#fff;display:grid;place-items:center;box-shadow:0 7px 16px rgba(238,127,73,.24)}.twc-copy{min-width:0;flex:1}.twc-copy small,.twc-copy b,.twc-copy em{display:block}.twc-copy small{font-size:10px;letter-spacing:.08em;color:#bc744a}.twc-copy b{font-size:16px;margin:3px 0}.twc-copy em{font-size:11px;color:var(--ink3);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.twc-go{font-size:11px;font-weight:700;color:#c66e3f;display:flex;align-items:center;gap:2px;white-space:nowrap}
+.an-workout-entry{width:100%;margin:0 0 14px;padding:16px;border:1px solid rgba(238,139,82,.18);border-radius:23px;background:linear-gradient(125deg,#fff4e8,#fff 58%,#eefaf6);display:flex;align-items:center;gap:12px;text-align:left;color:var(--ink)}.awe-icon{width:45px;height:45px;flex:none;border-radius:16px;background:linear-gradient(145deg,#ffb36b,#ef8150);display:grid;place-items:center;color:#fff}.awe-copy{min-width:0;flex:1}.awe-copy small,.awe-copy b,.awe-copy em{display:block}.awe-copy small{font-size:10px;color:#bd744d;letter-spacing:.05em}.awe-copy b{font-size:16px;margin:3px 0}.awe-copy em{font-size:11px;color:var(--ink3);font-style:normal}.awe-go{font-size:11px;color:#c66e3f;font-weight:800;white-space:nowrap;display:flex;align-items:center}
+.workout-record-card{margin:0 0 15px;padding:18px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(145deg,var(--card),var(--card2));box-shadow:0 10px 28px rgba(31,61,52,.06)}.wrc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.wrc-eyebrow{font-size:9px;letter-spacing:.16em;color:#e3854f;font-weight:800}.wrc-head h3{font-size:20px;margin:3px 0}.wrc-head p{margin:0;font-size:11px;color:var(--ink3)}.wrc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px 0 12px}.wrc-stats div{padding:11px 4px;border-radius:15px;background:rgba(255,255,255,.58);text-align:center}.wrc-stats b,.wrc-stats small{display:block}.wrc-stats b{font-size:20px;letter-spacing:-.04em}.wrc-stats small{font-size:9px;color:var(--ink3);margin-top:3px}.wrc-recent{border-top:1px solid var(--line)}.wrc-empty{padding:16px 8px 10px;color:var(--ink3);font-size:12px;line-height:1.7;text-align:center}.wrc-analysis{width:100%;border:0;background:transparent;color:#bd6f43;padding:12px 0 0;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:4px}
+.wk-hero{position:relative;overflow:hidden;padding:21px 19px 18px;border-radius:29px;color:#fff;background:radial-gradient(circle at 90% 0,rgba(255,209,137,.34),transparent 38%),linear-gradient(145deg,#3d2826,#774638 55%,#276c5e);box-shadow:0 18px 38px rgba(66,44,36,.17)}.wk-hero-glow{position:absolute;width:170px;height:170px;right:-60px;bottom:-85px;border-radius:50%;background:rgba(100,238,190,.14);filter:blur(4px)}.wk-hero-top{position:relative;display:flex;justify-content:space-between;gap:10px}.wk-hero-top span{font-size:9px;letter-spacing:.12em;color:#ffd2ae;font-weight:800}.wk-hero-top h3{font-size:19px;line-height:1.35;margin:6px 0}.wk-hero-top p{font-size:11px;line-height:1.5;margin:0;color:rgba(255,255,255,.66)}.wk-hero-top button{height:34px;flex:none;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.12);color:#fff;padding:0 10px;display:flex;align-items:center;gap:4px}.wk-total{position:relative;margin:19px 0 15px;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}.wk-total b{font-size:48px;line-height:1;letter-spacing:-.06em}.wk-total small{font-size:11px;color:rgba(255,255,255,.7)}.wk-total span{margin-left:auto;font-size:10px;color:#baf7dd}.wk-kpis{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding-top:14px;border-top:1px solid rgba(255,255,255,.13)}.wk-kpis div{padding:0 8px;border-right:1px solid rgba(255,255,255,.1)}.wk-kpis div:first-child{padding-left:0}.wk-kpis div:last-child{border:0}.wk-kpis small,.wk-kpis b{display:block}.wk-kpis small{font-size:9px;color:rgba(255,255,255,.6)}.wk-kpis b{font-size:18px;margin-top:5px}.wk-kpis em{font-size:8px;font-style:normal;font-weight:500;margin-left:2px;color:rgba(255,255,255,.62)}
+.wk-range{display:flex;align-items:center;gap:4px;margin:14px 0;padding:5px;border-radius:15px;background:var(--card2)}.wk-range button{border:0;border-radius:11px;background:transparent;color:var(--ink3);padding:8px 12px;font-size:11px}.wk-range button.on{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 2px 8px rgba(30,55,45,.08)}.wk-range span{margin-left:auto;margin-right:6px;font-size:9px;color:var(--ink3)}.wk-native-note{display:flex;gap:8px;padding:11px 13px;margin-bottom:12px;border-radius:14px;background:rgba(245,165,36,.1);color:#9b6b23;font-size:11px;line-height:1.6}.wk-native-note svg{flex:none;margin-top:2px}.wk-empty{padding:30px 20px;text-align:center;border:1px dashed var(--line);border-radius:24px;background:var(--card)}.wk-empty>span{width:58px;height:58px;margin:auto;display:grid;place-items:center;border-radius:20px;background:#fff0e4;color:#e9844e}.wk-empty h3{font-size:17px;margin:15px 0 8px}.wk-empty p{font-size:12px;line-height:1.75;color:var(--ink3);margin:0 0 18px}.wk-empty>div{display:flex;gap:8px;justify-content:center}
+.wk-card{margin:0 0 13px;padding:17px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:0 8px 22px rgba(35,66,54,.045)}.wk-card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}.wk-card-h h3{font-size:15px;margin:0 0 3px}.wk-card-h p{font-size:10px;color:var(--ink3);margin:0;line-height:1.5}.wk-card-h>b{font-size:11px;color:#cf7847;white-space:nowrap}.wk-card-h>button{border:0;background:transparent;color:var(--brand-ink);font-size:10px;font-weight:800;display:flex;align-items:center;gap:3px;padding:2px}.wk-source{font-size:9px;color:var(--ink3);padding:4px 7px;background:var(--card2);border-radius:8px;white-space:nowrap}
+.wk-bars{height:164px;display:flex;align-items:stretch;gap:7px;padding:0 2px}.wk-bar{position:relative;flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.wk-bar span{height:16px;font-size:8px;color:var(--ink3)}.wk-bar i{display:block;width:72%;min-height:2px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#ffc083,#ed8955);box-shadow:0 4px 10px rgba(237,137,85,.12)}.wk-bar.today i{background:linear-gradient(180deg,#69dfbd,#27ab8d)}.wk-bar small{height:20px;padding-top:6px;font-size:8px;color:var(--ink3);white-space:nowrap}.wk-bars.range-30{gap:2px}.wk-bars.range-30 .wk-bar i{width:82%;border-radius:3px}.wk-bars.range-30 .wk-bar span{display:none}
+.wk-type{margin:0 0 14px}.wk-type:last-child{margin-bottom:0}.wk-type>div:first-child{display:flex;align-items:center;gap:8px}.wk-type b{font-size:12px}.wk-type span{font-size:10px;color:var(--ink3);flex:1}.wk-type em{font-size:11px;font-style:normal;font-weight:800}.wk-type-track{height:6px;margin-top:7px;border-radius:8px;background:var(--card2);overflow:hidden}.wk-type-track i{display:block;height:100%;border-radius:8px;background:var(--tone)}.wk-hr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wk-hr-grid div{padding:12px 9px;border-radius:15px;background:var(--card2)}.wk-hr-grid small,.wk-hr-grid b,.wk-hr-grid span{display:block}.wk-hr-grid small{font-size:9px;color:var(--ink3)}.wk-hr-grid b{font-size:16px;margin:6px 0}.wk-hr-grid span{font-size:8px;line-height:1.4;color:var(--ink3)}.wk-method{font-size:9px;line-height:1.65;color:var(--ink3);margin:12px 1px 0}.wk-insight{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.wk-insight:last-child{border:0;padding-bottom:0}.wk-insight>span{width:29px;height:29px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--card2);color:var(--brand-ink)}.wk-insight.warn>span{color:#cb8a2b;background:rgba(245,165,36,.1)}.wk-insight b{font-size:12px}.wk-insight p{font-size:10px;line-height:1.65;color:var(--ink3);margin:4px 0 0}.wk-list{margin:0 -5px -5px}.wk-list-empty{text-align:center;color:var(--ink3);font-size:12px;padding:15px}
+.workout-row{position:relative;width:100%;display:flex;align-items:center;gap:9px;padding:12px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;color:var(--ink)}.workout-row:last-child{border-bottom:0}.wr-icon{width:36px;height:36px;flex:none;border-radius:12px;background:linear-gradient(145deg,#fff0e3,#ffe0c8);color:#dc7a45;display:grid;place-items:center}.wr-main{min-width:0;flex:1}.wr-main>b{display:flex;align-items:center;gap:6px;font-size:12px}.wr-main>b em{font-style:normal;font-size:10px;color:#cf7647}.wr-main>small{display:block;font-size:9px;color:var(--ink3);margin:3px 0}.wr-metrics{display:flex;gap:4px;flex-wrap:wrap}.wr-metrics i{font-size:8px;font-style:normal;padding:2px 5px;border-radius:5px;background:var(--card2);color:var(--ink2)}.wr-level{font-size:8px;white-space:nowrap;padding:4px 6px;border-radius:7px;background:var(--card2);color:var(--ink3)}.wr-level.mid{color:#a67728;background:rgba(245,184,75,.12)}.wr-level.high{color:#c86554;background:rgba(238,128,96,.12)}.workout-row>svg{color:var(--ink3);flex:none}
+.wkd-head{display:flex;align-items:center;gap:11px;padding:15px;margin:12px 0;border-radius:18px;background:linear-gradient(130deg,#fff2e6,#eef9f5)}.wkd-head>span{color:#df7c46}.wkd-head>div{flex:1}.wkd-head b,.wkd-head small{display:block}.wkd-head b{font-size:20px}.wkd-head small{font-size:10px;color:var(--ink3);margin-top:4px}.wkd-head em{font-size:9px;font-style:normal;padding:5px 7px;border-radius:8px;background:rgba(255,255,255,.7)}.wkd-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wkd-grid div{padding:11px 9px;border-radius:13px;background:var(--card2)}.wkd-grid small,.wkd-grid b{display:block}.wkd-grid small{font-size:9px;color:var(--ink3)}.wkd-grid b{font-size:12px;margin-top:5px;line-height:1.35}.wkd-meta,.wkd-note{margin-top:12px;padding:11px 12px;border-radius:12px;background:var(--card2);font-size:10px;line-height:1.6;color:var(--ink3)}.sync-workout-count{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font-size:10px;color:var(--ink3)}
+[data-theme="dark"] .today-workout-card,[data-theme="dark"] .an-workout-entry{background:linear-gradient(125deg,#2b211d,#14231f);border-color:rgba(255,170,110,.13)}[data-theme="dark"] .wrc-stats div{background:rgba(255,255,255,.035)}[data-theme="dark"] .wkd-head{background:linear-gradient(130deg,#2b211d,#142822)}[data-theme="dark"] .wkd-head em{background:rgba(255,255,255,.08)}
+@media(max-width:360px){.wk-kpis b{font-size:15px}.wk-kpis div{padding:0 4px}.wk-range span{display:none}.wk-hr-grid{grid-template-columns:1fr}.wk-hr-grid div{padding:10px 12px}.twc-go,.awe-go{display:none}.wkd-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
 <script>
 /* 热更新新页面防回滚/防看门狗重载：进入脚本区立即清除原生 pending 标记，不排在 status() 或首屏渲染之后 */
 (function(){
   function poke(){
     try{
       var C=window.Capacitor; if(!C) return false;
-      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.7.8'}); return true; }
-      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.7.8'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
-      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.7.8'}); return true; } }
+      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.9.0'}); return true; }
+      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.9.0'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
+      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.9.0'}); return true; } }
     }catch(e){}
     return false;
   }
@@ -2682,7 +2719,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER='2.7.8';
+var APP_VER='2.9.0';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -2910,7 +2947,7 @@ function loadDB(){
   s.meds=Array.isArray(ss.meds)?ss.meds.filter(function(m){ return m && m.id && validTime(m.time); }).map(function(m){ return {id:String(m.id), label:String(m.label||'用药').slice(0,14), time:m.time, on:m.on!==false}; }).slice(0,6):[];
   var sa=(saved&&saved.ai&&typeof saved.ai==='object')?saved.ai:{};
   var sy=(saved&&saved.sync&&typeof saved.sync==='object')?saved.sync:{};
-  var db={ v:2, profile:normalizeProfile(saved&&saved.profile), sync:{ url:String(sy.url||'https://dav.jianguoyun.com/dav/').slice(0,160), user:String(sy.user||'').slice(0,80), pass:String(sy.pass||'').slice(0,120), path:((String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'')||'vitality-health/vitality-health-sync.json')==='vitality-health-sync.json' && sy.lastStatus!=='ok' ? 'vitality-health/vitality-health-sync.json' : (String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'').slice(0,80)||'vitality-health/vitality-health-sync.json')), auto:sy.auto!==false, lastSync:num(sy.lastSync), lastStatus:String(sy.lastStatus||''), deviceId:String(sy.deviceId||('dev-'+Math.random().toString(36).slice(2,8))), deviceName:String(sy.deviceName||'') }, settings:s, days:{}, hr:{}, relaxLog:[], weight:[], bp:[], water:{}, hydraLog:[], mood:{}, checkins:{}, focusLog:[], focusActive:null, demoWaterDays:[], device:{ name:'', lastSync:0 }, demoAt:(saved&&typeof saved.demoAt==='number')?saved.demoAt:0, miCloudAt:(saved&&typeof saved.miCloudAt==='number')?saved.miCloudAt:0,
+  var db={ v:2, profile:normalizeProfile(saved&&saved.profile), sync:{ url:String(sy.url||'https://dav.jianguoyun.com/dav/').slice(0,160), user:String(sy.user||'').slice(0,80), pass:String(sy.pass||'').slice(0,120), path:((String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'')||'vitality-health/vitality-health-sync.json')==='vitality-health-sync.json' && sy.lastStatus!=='ok' ? 'vitality-health/vitality-health-sync.json' : (String(sy.path||'').replace(/^\/+/,'').replace(/\.\.+/g,'').slice(0,80)||'vitality-health/vitality-health-sync.json')), auto:sy.auto!==false, lastSync:num(sy.lastSync), lastStatus:String(sy.lastStatus||''), deviceId:String(sy.deviceId||('dev-'+Math.random().toString(36).slice(2,8))), deviceName:String(sy.deviceName||'') }, pomo:{ on:(saved&&saved.pomo&&saved.pomo.on)===false?false:true, path:String((saved&&saved.pomo&&saved.pomo.path)||'专注一下Ultra/pomoultra-backup.json').replace(/^\/+/,'').replace(/\.\.+/g,'').replace(/\\/g,'/').slice(0,90)||'专注一下Ultra/pomoultra-backup.json', user:String((saved&&saved.pomo&&saved.pomo.user)||'').slice(0,80), pass:String((saved&&saved.pomo&&saved.pomo.pass)||'').slice(0,120), lastAt:num(saved&&saved.pomo&&saved.pomo.lastAt), lastNew:num(saved&&saved.pomo&&saved.pomo.lastNew), lastTotal:num(saved&&saved.pomo&&saved.pomo.lastTotal), lastMin:num(saved&&saved.pomo&&saved.pomo.lastMin), lastMsg:String((saved&&saved.pomo&&saved.pomo.lastMsg)||'').slice(0,120), err:String((saved&&saved.pomo&&saved.pomo.err)||'').slice(0,160) }, settings:s, days:{}, hr:{}, relaxLog:[], weight:[], bp:[], water:{}, hydraLog:[], mood:{}, checkins:{}, focusLog:[], focusActive:null, workouts:[], demoWaterDays:[], device:{ name:'', lastSync:0 }, demoAt:(saved&&typeof saved.demoAt==='number')?saved.demoAt:0, miCloudAt:(saved&&typeof saved.miCloudAt==='number')?saved.miCloudAt:0,
     ai:{ provider:sa.provider||'deepseek', baseUrl:sa.baseUrl||'', model:sa.model||'', cfgAt:num(sa.cfgAt), keyVault:sanitizeAiKeyVault(sa.keyVault), lastReport:(sa.lastReport&&typeof sa.lastReport==='object')?sa.lastReport:null, raw:sa.raw||'', reportAt:num(sa.reportAt), mode:sa.mode||'daily', chat:normalizeAiChat(sa.chat), history:normalizeAiHistory(sa.history) } };
   if(db.sync.lastStatus!=='ok' && /^(vitality-health\/)?vitality-health(-sync)?\.json$/i.test(db.sync.path||'')){
     db.sync.path='vitality-health/vitality-health-sync.json';
@@ -2926,7 +2963,8 @@ function loadDB(){
     if(Array.isArray(saved.hydraLog)) db.hydraLog=saved.hydraLog.filter(function(x){ return x && x.ts; }).slice(-400);
     if(saved.mood && typeof saved.mood==='object') db.mood=saved.mood;
     if(saved.checkins && typeof saved.checkins==='object') Object.keys(saved.checkins).forEach(function(k){ if(/^\d{4}-\d{2}-\d{2}$/.test(k) && saved.checkins[k] && typeof saved.checkins[k]==='object') db.checkins[k]=saved.checkins[k]; });
-    if(Array.isArray(saved.focusLog)) db.focusLog=saved.focusLog.filter(function(x){ return x && x.id && x.ts && x.min>0; }).slice(-300);
+    if(Array.isArray(saved.focusLog)) db.focusLog=saved.focusLog.filter(function(x){ return x && x.id && x.ts && x.min>0; }).slice(-600);
+    if(Array.isArray(saved.workouts)) db.workouts=saved.workouts.map(normWorkout).filter(Boolean).slice(-1000);
     if(saved.focusActive && saved.focusActive.endAt>0) db.focusActive={startAt:num(saved.focusActive.startAt), endAt:num(saved.focusActive.endAt), min:clamp(Math.round(num(saved.focusActive.min))||25,5,180), subject:String(saved.focusActive.subject||'其他').slice(0,6)};
     if(Array.isArray(saved.demoWaterDays)) db.demoWaterDays=saved.demoWaterDays.slice(-40);
     if(saved.device) db.device=Object.assign({name:'',lastSync:0}, saved.device);
@@ -2995,9 +3033,98 @@ function prune(){
   Object.keys(P.checkins||{}).forEach(function(k){ if(!keep[k]) delete P.checkins[k]; });
   P.hydraLog=P.hydraLog.filter(function(x){ return keep[x.day]; });
   P.relaxLog=P.relaxLog.slice(-150);
-  P.focusLog=P.focusLog.slice(-300);
+  P.focusLog=P.focusLog.slice(-600);
+  P.workouts=(P.workouts||[]).slice(-1000);
   P.weight=P.weight.slice(-200);
   P.bp=P.bp.slice(-200);
+}
+/* ---------------- 真实单次运动：规范化、去重与本地统计 ---------------- */
+var WORKOUT_KEY_NAMES={
+  outdoor_running:'户外跑步',running:'跑步',indoor_running:'室内跑步',treadmill:'室内跑步',
+  walking:'健走',outdoor_walking:'户外步行',hiking:'徒步',climbing:'登山',
+  biking:'骑行',outdoor_cycling:'户外骑行',cycling:'骑行',indoor_cycling:'室内骑行',
+  swimming:'游泳',pool_swimming:'泳池游泳',open_water_swimming:'公开水域游泳',
+  basketball:'篮球',football:'足球',soccer:'足球',badminton:'羽毛球',table_tennis:'乒乓球',
+  tennis:'网球',volleyball:'排球',jump_rope:'跳绳',rope_skipping:'跳绳',
+  strength_training:'力量训练',yoga:'瑜伽',elliptical:'椭圆机',rowing:'划船机',
+  dance:'舞蹈',aerobics:'有氧训练',freestyle:'自由训练',hiit:'HIIT',core_training:'核心训练',
+  stair_climbing:'爬楼梯',stair_climbing_machine:'爬楼机',skiing:'滑雪',skating:'轮滑'
+};
+function workoutTypeName(w){
+  if(!w) return '运动';
+  if(w.name) return String(w.name).slice(0,18);
+  var k=String(w.sourceKey||'').toLowerCase().replace(/^\d+\./,'');
+  if(WORKOUT_KEY_NAMES[k]) return WORKOUT_KEY_NAMES[k];
+  // 只有这四类 sport_type 已由开源参考的真实记录核实；其他不凭空猜名称。
+  var verified={1:'跑步',6:'骑行',300:'爬楼机',308:'力量训练'};
+  return verified[num(w.sportCode)]||'其他运动';
+}
+function normWorkout(x){
+  if(!x||typeof x!=='object') return null;
+  var start=num(x.start||x.ts); if(start>0&&start<100000000000) start*=1000;
+  if(start<=0) return null;
+  var sec=Math.round(num(x.sec||x.duration));
+  var end=num(x.end); if(end>0&&end<100000000000) end*=1000;
+  if(sec<=0&&end>start) sec=Math.round((end-start)/1000);
+  if(sec<30||sec>86400) return null;
+  if(end<=start) end=start+sec*1000;
+  var id=String(x.id||('w-'+Math.round(start)+'-'+Math.round(sec)+'-'+num(x.sportCode))).replace(/[^\w:.\-]/g,'').slice(0,180);
+  return {id:id,start:Math.round(start),end:Math.round(end),day:dkey(new Date(start)),sec:sec,
+    sportCode:Math.max(0,Math.round(num(x.sportCode))),protoType:Math.max(0,Math.round(num(x.protoType))),
+    sourceKey:String(x.sourceKey||'').slice(0,80),name:String(x.name||'').slice(0,18),
+    distance:clamp(num(x.distance),0,1000000),kcal:Math.max(0,Math.round(num(x.kcal))),
+    totalKcal:Math.max(0,Math.round(num(x.totalKcal))),hrAvg:clamp(Math.round(num(x.hrAvg)),0,260),
+    hrMax:clamp(Math.round(num(x.hrMax)),0,280),hrMin:clamp(Math.round(num(x.hrMin)),0,240),
+    steps:Math.max(0,Math.round(num(x.steps))),pace:Math.max(0,Math.round(num(x.pace))),
+    src:String(x.src||'manual').slice(0,16),note:String(x.note||'').slice(0,180),updated:num(x.updated)||Date.now()};
+}
+function mergeWorkouts(list){
+  var map={}; (P.workouts||[]).forEach(function(x){ var w=normWorkout(x); if(w) map[w.id]=w; });
+  var added=0,updated=0;
+  (Array.isArray(list)?list:[]).forEach(function(x){
+    var w=normWorkout(x); if(!w) return;
+    if(!map[w.id]) added++; else updated++;
+    map[w.id]=w;
+  });
+  P.workouts=Object.keys(map).map(function(k){return map[k];}).sort(function(a,b){return a.start-b.start;}).slice(-1000);
+  return {added:added,updated:updated,total:P.workouts.length};
+}
+function workoutBounds(days,offset){
+  offset=offset||0; var a=new Date(); a.setHours(0,0,0,0); a.setDate(a.getDate()-(days-1)-offset);
+  var b=new Date(); b.setHours(0,0,0,0); b.setDate(b.getDate()-offset+1);
+  return {from:a.getTime(),to:b.getTime()};
+}
+function workoutsRange(days,offset){ var r=workoutBounds(days,offset); return (P.workouts||[]).filter(function(w){return w.start>=r.from&&w.start<r.to;}).sort(function(a,b){return b.start-a.start;}); }
+function workoutAgg(days,offset){
+  var list=workoutsRange(days,offset), byType={}, daysSet={}, hr=[], out={list:list,n:list.length,sec:0,kcal:0,totalKcal:0,distance:0,steps:0,activeDays:0,hrAvg:null,hrMax:null,byType:[]};
+  list.forEach(function(w){
+    out.sec+=w.sec; out.kcal+=w.kcal; out.totalKcal+=w.totalKcal||w.kcal; out.distance+=w.distance; out.steps+=w.steps; daysSet[w.day]=1;
+    var n=workoutTypeName(w); if(!byType[n]) byType[n]={name:n,n:0,sec:0,kcal:0,distance:0}; byType[n].n++; byType[n].sec+=w.sec; byType[n].kcal+=w.kcal; byType[n].distance+=w.distance;
+    if(w.hrAvg>0) hr.push(w.hrAvg); if(w.hrMax>0) out.hrMax=Math.max(out.hrMax||0,w.hrMax);
+  });
+  out.min=Math.round(out.sec/60); out.km=out.distance/1000; out.activeDays=Object.keys(daysSet).length;
+  out.hrAvg=hr.length?Math.round(avg(hr)):null; out.byType=Object.keys(byType).map(function(k){return byType[k];}).sort(function(a,b){return b.sec-a.sec;});
+  return out;
+}
+function workoutPace(w){ if(!w||w.distance<20||w.sec<30) return null; var p=w.sec/(w.distance/1000); return p>=90&&p<=3600?Math.round(p):null; }
+function fmtPace(sec){ if(!sec) return '--'; return Math.floor(sec/60)+'′'+String(Math.round(sec%60)).padStart(2,'0')+'″/km'; }
+function workoutIntensity(w){
+  if(!w||!w.hrAvg) return {label:'未记录心率',cls:'muted'};
+  if(w.hrAvg<100) return {label:'轻松',cls:'easy'};
+  if(w.hrAvg<120) return {label:'低强度',cls:'easy'};
+  if(w.hrAvg<140) return {label:'中等强度',cls:'mid'};
+  if(w.hrAvg<160) return {label:'较高强度',cls:'high'};
+  return {label:'高心率',cls:'high'};
+}
+function workoutInsights(a,b){
+  var out=[], goal=Math.max(1,num(P.profile.exerciseDays)||3);
+  if(!a.n) return [{tone:'info',title:'先建立第一条真实运动记录',text:'连接小米运动健康后同步，或点「手动补记」录入已经完成的运动；这里不会生成演示运动。'}];
+  out.push({tone:a.activeDays>=goal?'good':'info',title:a.activeDays>=goal?'本周运动频率已达标':'运动频率还差 '+(goal-a.activeDays)+' 天',text:'近 7 天运动 '+a.n+' 次、覆盖 '+a.activeDays+' 天；档案目标是每周 '+goal+' 天。频率按有运动的自然日计算。'});
+  if(b.n) out.push({tone:a.sec>=b.sec?'good':'warn',title:'运动时长较上周'+(a.sec>=b.sec?'增加':'减少')+' '+Math.abs(Math.round((a.sec-b.sec)/60))+' 分钟',text:'近 7 天 '+Math.round(a.sec/60)+' 分钟，上一周期 '+Math.round(b.sec/60)+' 分钟。先看自己的节奏，不追求每周无限加量。'});
+  if(a.byType.length) out.push({tone:'info',title:'主要运动：'+a.byType[0].name,text:a.byType[0].name+'共 '+a.byType[0].n+' 次、'+Math.round(a.byType[0].sec/60)+' 分钟，占本周期运动时长 '+Math.round(a.byType[0].sec/a.sec*100)+'%。可以尝试不同类型的低冲击活动。'});
+  var hard=a.list.filter(function(w){return w.hrAvg>=160||w.sec>=5400;});
+  if(hard.length>=2) out.push({tone:'warn',title:'本周期有 '+hard.length+' 次高心率或长时间运动',text:'平均心率 ≥160 或单次 ≥90 分钟仅作复盘标记，不是诊断。若疲劳、胸闷或头晕，请停止运动并告诉家长、老师或医生。'});
+  return out;
 }
 function day(k){ k=k||today(); return P.days[k] || blankDay(k); }
 function ensureDay(k){ k=k||today(); if(!P.days[k]) P.days[k]=blankDay(k); return P.days[k]; }
@@ -3377,7 +3504,7 @@ function weightChart(cv, list){
 }
 
 /* ---------------- 连接与同步 ---------------- */
-var UI = { tab:'today', hpOpen:false, range:7, metric:'score', analysisSub:'insight', focusMin:25, focusSubj:'数学', conn:false, bridgeOn:false, devName:'', err:'', lastMsg:0, battery:-1, charging:false, wearing:false, syncing:false, sheet:null, reportImg:'', reportTheme:'mint', breathe:{on:false}, lastReminder:0, mi:{on:false,busy:false,last:0,msg:''} };
+var UI = { tab:'today', hpOpen:false, range:7, metric:'score', analysisSub:'insight', focusMin:25, focusSubj:'数学', conn:false, bridgeOn:false, devName:'', err:'', lastMsg:0, battery:-1, charging:false, wearing:false, syncing:false, sheet:null, reportImg:'', reportTheme:'mint', breathe:{on:false}, lastReminder:0, mi:{on:false,busy:false,last:0,msg:''}, pomoBusy:false, pomoMsg:'', pomoErr:false };
 var AIState = { hasKey:false, baseUrl:'', model:'', test:'', testMsg:'' };
 var AI_PRESETS=[
   {id:'deepseek',name:'DeepSeek',baseUrl:'https://api.deepseek.com/chat/completions',model:'deepseek-chat'},
@@ -3522,25 +3649,29 @@ function miPushCloud(){
   msgs.forEach(function(m,i){ setTimeout(function(){ if(UI.conn) sendObj(m); }, i*130); });
 }
 function miFetch(silent){
-  if(!HealthSrc){ if(!silent) toast('小米运动健康模块没有加载成功：请确认安装的是 1.8.0 新版安装包'); return; }
+  if(!HealthSrc){ if(!silent) toast('小米运动健康模块没有加载成功：请安装支持运动读取的新版完整包'); return; }
   if(UI.mi.busy) return;
   var dataChanged=false;
-  UI.mi.busy=true; UI.mi.msg='正在从云端读取真实健康数据…'; if(!silent) render(true);
-  HealthSrc.fetchData({days:14}).then(function(r){
+  UI.mi.busy=true; UI.mi.msg='正在读取云端健康与单次运动记录…'; if(!silent) render(true);
+  HealthSrc.fetchData({days:30}).then(function(r){
     UI.mi.busy=false;
     if(r && r.ok){
-      var list=r.days||[];
-      if(list.length){
+      var list=r.days||[], wlist=Array.isArray(r.workouts)?r.workouts:[];
+      UI.mi.nativeWorkout=Array.isArray(r.workouts);
+      UI.mi.workoutError=String(r.workoutError||(!UI.mi.nativeWorkout?'当前安装包还没有运动读取模块，请升级新版完整包；手动补记与云端合并仍可使用。':'')).slice(0,220);
+      if(list.length || wlist.length){
         if(P.demoAt){ clearDemoData(); dataChanged=true; }
         dataChanged=mergeDays(list)||dataChanged;
         if(r.hr && r.hr.length) dataChanged=(mergeHr(r.hrDay, r.hr)||dataChanged);
+        var wr=mergeWorkouts(wlist); if(wr.added) dataChanged=true;
+        UI.mi.workoutCount=P.workouts.length; UI.mi.workoutNew=wr.added;
         P.miCloudAt=Date.now(); P.settings.demo=false;
-        save(); prune();
-        UI.mi.msg='已读取 '+list.length+' 天真实数据'+(r.hr&&r.hr.length?(' · '+r.hr.length+' 个心率点'):'');
+        prune(); save();
+        UI.mi.msg='健康 '+list.length+' 天 · 运动 '+wlist.length+' 次'+(wr.added?(' · 新增 '+wr.added+' 次'):'')+(r.hr&&r.hr.length?(' · '+r.hr.length+' 个心率点'):'');
         miPushCloud();
-        if(!silent) toast('已从'+healthName()+'读取真实数据');
+        if(!silent) toast('读取完成：健康 '+list.length+' 天，运动 '+wlist.length+' 次');
       } else {
-        UI.mi.msg=(r&&r.message)||'云端最近 14 天没有记录，请先在小米运动健康里同步手表';
+        UI.mi.msg=(r&&r.message)||'云端最近 30 天没有健康或运动记录，请先在小米运动健康里同步手表';
         if(!silent) toast(UI.mi.msg);
       }
       UI.mi.last=Date.now(); UI.mi.on=true;
@@ -3703,6 +3834,9 @@ function buildTimeline(limit){
   }
   P.relaxLog.filter(function(x){ return x.day===tk; }).forEach(function(x){
     ev.push({ts:x.ts, bg:'#1a8f9e', icon:'wind', title:'呼吸放松 '+fmtDur(x.sec), sub:(x.cycles||Math.floor(x.sec/12))+' 轮 · '+(x.src==='watch'?'手表记录':'手机练习')});
+  });
+  (P.workouts||[]).filter(function(x){return x.day===tk;}).forEach(function(w){
+    ev.push({ts:w.start,bg:'#ef8b43',icon:'steps',title:workoutTypeName(w)+' '+Math.round(w.sec/60)+' 分钟',sub:(w.distance>=20?(w.distance/1000).toFixed(2)+' km · ':'')+(w.kcal?w.kcal+' kcal · ':'')+(w.src==='mifit'?'小米运动健康':'手动补记')});
   });
   if(d.updated){
     ev.push({ts:d.updated, bg:'#1ac395', icon:'watch', title:'手表数据已同步', sub:'步数 '+fmtNum(d.steps)+' 步 · 静息心率 '+(d.resting||'--')+' bpm'});
@@ -3895,6 +4029,8 @@ function viewToday(){
     '<div class="prog"><i style="width:'+Math.max(3,stepPct)+'%"></i></div>'+
     '<div class="steps-dist"><div>目标<b>'+fmtNum(s.stepGoal)+'</b></div><div>消耗<b>'+(d.kcal||Math.round(d.steps*0.04))+' kcal</b></div></div>'+
     '<div class="vfoot">约 '+dist.toFixed(1)+' 公里</div></div>';
+  var wt=workoutAgg(1), wl=(P.workouts||[]).slice().sort(function(a,b){return b.start-a.start;})[0];
+  html+='<button type="button" class="today-workout-card" data-act="analysisSub" data-v="exercise"><span class="twc-ic">'+icon('flame',21)+'</span><span class="twc-copy"><small>单次运动 · 今日</small><b>'+(wt.n?(wt.min+' 分钟 · '+wt.n+' 次'):'今天还没有运动记录')+'</b><em>'+(wl?('最近 '+workoutTypeName(wl)+' '+Math.round(wl.sec/60)+' 分钟'):'同步小米运动健康，或手动补记')+'</em></span><span class="twc-go">运动分析'+icon('right',13)+'</span></button>';
   html+='</div>';
   // 今日目标
   var cups=waterToday(), relaxN=relaxToday().length, sleepSec=d.sleep?d.sleep.dur:0;
@@ -4056,8 +4192,13 @@ function viewEscort(){
   }
   html+='<div class="fstats"><div><small>今日专注</small><b>'+fs.today+'<i>分</i></b></div><div><small>本周累计</small><b>'+fs.mins+'<i>分</i></b></div><div><small>专注时心率</small><b>'+(fs.delta==null?'--<i>bpm</i>':((fs.delta>=0?'+':'')+fs.delta)+'<i>bpm</i>')+'</b></div></div>';
   if(fs.delta!=null) html+='<p class="esc-tip">'+focusHrLine(fs.delta)+'</p>';
+  var ps=pomoStats();
+  html+='<div class="pomo-split"><span class="pomo-chip b">'+icon('clock',12)+' 专注一下 '+ps.weekPomo+' 分</span><span class="pomo-chip">'+icon('sun',12)+' 手机计时 '+ps.weekPhone+' 分</span><span class="pomo-chip">近 7 天共 '+ps.weekCount+' 次</span></div>';
+  html+='<div class="pomo-acts"><button class="btn ghost" data-act="pomoImport"'+(UI.pomoBusy?' disabled':'')+'>'+icon('download',14)+(UI.pomoBusy?'导入中…':(ps.allPomo?'再导入一次':'从专注一下导入'))+'</button><button class="btn plain" data-act="openPomo">'+icon('edit',14)+'设置</button></div>';
+  var pmTxt=P.pomo.err?('<b class="pm-err">'+esc(P.pomo.err)+'</b>'):(UI.pomoBusy?esc(UI.pomoMsg||'正在读取坚果云的专注记录…'):(P.pomo.lastAt?('上次导入 '+fmtAgo(P.pomo.lastAt)+' · 新增 '+num(P.pomo.lastNew)+' 条 · 文件里共 '+num(P.pomo.lastTotal)+' 条'):(pomoConfigured()?'已就绪：点「从专注一下导入」把专注一下的时长并进来':'还没配置：点「设置」填坚果云账号与应用密码')));
+  html+='<div class="esc-tip">'+pmTxt+'</div>';
   var logs=(P.focusLog||[]).slice(-4).reverse();
-  if(logs.length) html+='<div class="flogs">'+logs.map(function(x){ return '<div class="flog"><span>'+shortDay(x.day)+' · '+esc(x.subject)+'</span><b>'+x.min+' 分钟'+(x.hrAvg?' · 心率 '+x.hrAvg+(x.hrBase?'（'+(x.hrAvg-x.hrBase>=0?'+':'')+(x.hrAvg-x.hrBase)+'）':''):'')+'</b></div>'; }).join('')+'</div>';
+  if(logs.length) html+='<div class="flogs">'+logs.map(function(x){ return '<div class="flog"><span>'+shortDay(x.day)+' · '+esc(x.subject)+(x.src==='pomo'?'<i class="pomo-src">专注一下</i>':'')+'</span><b>'+x.min+' 分钟'+(x.hrAvg?' · 心率 '+x.hrAvg+(x.hrBase?'（'+(x.hrAvg-x.hrBase>=0?'+':'')+(x.hrAvg-x.hrBase)+'）':''):'')+'</b></div>'; }).join('')+'</div>';
   html+='</div>';
 
   /* ⑤ 今日精力地图 */
@@ -4124,7 +4265,7 @@ function fmtStat(m, v){
 function viewRecords(){
   var s=P.settings, tk=today(), cups=waterToday(), wg=s.waterGoal, html='';
   var lw=latestWeight(), lbp=latestBP(), md=P.mood[tk], mo=md?moodOf(md.m):null;
-  var bmi=lw?bmiOf(lw.kg):null, bl=bmi?bmiLevel(bmi):null;
+  var bmi=lw?bmiOf(lw.kg):null, bl=bmi?bmiLevel(bmi):null, wa=workoutAgg(7);
   var rp=UI.recordPane||'entry';
   html+=paneNavHTML('recordPane',rp,[{id:'entry',n:'记录'},{id:'log',n:'时间线'},{id:'review',n:'7 天回顾'}]);
   html+='<div class="v210-pane"'+(rp==='entry'?'':' hidden')+'>';
@@ -4135,6 +4276,10 @@ function viewRecords(){
     '<button class="rt bp" data-act="openBP"><h4>'+icon('gauge',14)+'血压</h4><span class="rt-ic">'+icon('gauge',17)+'</span><div class="rv"><b style="font-size:22px">'+(lbp?(lbp.sys+'/'+lbp.dia):'--/--')+'</b><small>mmHg</small></div><div class="sub">'+(lbp?(bpLevel(lbp.sys,lbp.dia).label+' · '+shortDay(lbp.day)):'点击记录')+'</div></button>'+
     '<button class="rt mood" data-act="openMood"><h4>'+icon('smile',14)+'心情</h4><span class="rt-ic">'+icon('smile',17)+'</span><div class="rv">'+(mo?('<b class="emo">'+mo.e+'</b><small>'+mo.t+'</small>'):'<b class="emo">🙂</b><small>记录一下</small>')+'</div><div class="sub">'+(mo?(md.note?esc(md.note.slice(0,12)):'今天还没有写备注'):'今天心情如何？')+'</div></button>'+
   '</div>';
+  html+='<section class="workout-record-card"><div class="wrc-head"><div><span class="wrc-eyebrow">WORKOUT LOG</span><h3>运动记录</h3><p>每一次运动单独保存，不再只有每日步数</p></div><button class="btn ghost sm" data-act="openWorkoutAdd">'+icon('plus',13)+'补记</button></div>'+
+    '<div class="wrc-stats"><div><b>'+wa.n+'</b><small>近 7 天次数</small></div><div><b>'+wa.min+'</b><small>运动分钟</small></div><div><b>'+wa.kcal+'</b><small>活动 kcal</small></div><div><b>'+(wa.km?wa.km.toFixed(1):'0')+'</b><small>公里</small></div></div>'+
+    (wa.n?('<div class="wrc-recent">'+workoutRowsHTML(wa.list.slice(0,3))+'</div>'):'<div class="wrc-empty">还没有单次运动。连接小米运动健康后自动读取，也可以手动补记真实运动。</div>')+
+    '<button class="wrc-analysis" data-act="analysisSub" data-v="exercise">查看运动趋势、类型分布与恢复分析'+icon('right',14)+'</button></section>';
   // 饮水
   var cupHTML=''; for(var i=0;i<wg;i++) cupHTML+='<div class="cup'+(i<cups?' on':'')+'"></div>';
   html+='<div class="card"><div class="card-h"><h3>今日饮水</h3><span class="pill '+(cups>=wg?'good':'info')+'">'+(cups>=wg?'已达标':('还差 '+Math.max(0,wg-cups)+' 杯'))+'</span></div>'+
@@ -4325,6 +4470,8 @@ function viewMe(){
   }
   // 坚果云跨设备同步
   html+=syncCardHTML();
+  // 专注联动：专注一下 Ultra
+  html+=pomoCardHTML();
   // 手表联动：可选，不再作为主要数据来源
   if(!IS_IOS){
     html+='<div class="card watch-mini"><div class="card-h"><h3>'+esc(UI.devName||'Redmi Watch 5')+'</h3><span class="hsub">可选 · 手表联动</span></div>'+
@@ -4447,7 +4594,7 @@ function drawReportCard(canvas, themeKey, w, h, r){
   ctx.fillText('元气健康 × Redmi Watch 5  ·  记录仅供参考，不作为医疗诊断', pad, h-h*0.032);
 }
 function buildReport(){
-  var s=P.settings, goal=s.stepGoal, keys=lastNKeys(7), days=[];
+  var s=P.settings, goal=s.stepGoal, keys=lastNKeys(7), days=[], wk=workoutAgg(7);
   keys.forEach(function(k){
     var d=P.days[k]||null, sc=dayScore(d, goal);
     days.push({key:k, d:d, sc:sc.score});
@@ -4476,7 +4623,7 @@ function buildReport(){
     sections.push({icon:'moon', bg:'linear-gradient(135deg,#9a8dff,#6757ee)', title:'睡眠', text:'本周平均每晚睡 '+avgSleep.toFixed(1)+' 小时，有 '+sleepHit+' 天达到 '+(s.sleepGoalMin/60).toFixed(1)+' 小时的目标。'+(avgSleep>=s.sleepGoalMin/60?'作息比较规律，继续保持。':'建议把上床时间提前 20–30 分钟，睡前少刷手机。')});
   } else sections.push({icon:'moon', bg:'linear-gradient(135deg,#9a8dff,#6757ee)', title:'睡眠', text:'本周手表中还没有睡眠记录。睡前戴好手表，下周就能看到睡眠分期和时长了。'});
   if(avgRhr) sections.push({icon:'heart', bg:'linear-gradient(135deg,#ff8a80,#f04e5a)', title:'心脏', text:'静息心率平均 '+Math.round(avgRhr)+' bpm'+(avgRhr>=50&&avgRhr<=75?'，落在 50–75 的理想区间，心肺状态不错。':(avgRhr>75?'，略高于理想区间，注意休息、少喝含咖啡因的饮料。':'，偏低一些；如果经常运动可能正常，伴头晕乏力请咨询医生。'))+(minSpo2?('血氧最低 '+Math.round(minSpo2)+'%，'+(minSpo2>=95?'整周都在 95% 以上。':'有偏低的时候，注意佩戴贴合再复测。')):'')});
-  sections.push({icon:'steps', bg:'linear-gradient(135deg,#25c79c,#0c9a7c)', title:'活动', text:(avgSteps?('平均每天走 '+fmtNum(avgSteps)+' 步，'+stepHit+' 天达标（目标 '+fmtNum(goal)+' 步）。'+(avgSteps>=goal?'活动量很扎实。':'每天课间多走几圈，或者放学快走 15 分钟就够。')):'本周还没有步数记录。')+'呼吸放松共 '+relaxN+' 次。'});
+  sections.push({icon:'steps', bg:'linear-gradient(135deg,#25c79c,#0c9a7c)', title:'活动与运动', text:(avgSteps?('平均每天走 '+fmtNum(avgSteps)+' 步，'+stepHit+' 天达标。'):'本周还没有步数记录。')+(wk.n?('真实单次运动 '+wk.n+' 次，共 '+wk.min+' 分钟，活动消耗 '+wk.kcal+' kcal，覆盖 '+wk.activeDays+' 天。'):'本周没有单次运动记录。')+'呼吸放松共 '+relaxN+' 次。'});
   sections.push({icon:'drop', bg:'linear-gradient(135deg,#4fcdf5,#179fe0)', title:'习惯', text:'饮水达标 '+waterHit+' 天，心情记录了 '+moodN+' 天，体重记录共 '+P.weight.length+' 次。'+(waterHit>=4?'喝水习惯不错。':'把水杯放在书桌上，想起来就喝两口。')});
   // 下周建议
   var advice=[];
@@ -5327,7 +5474,7 @@ function clockOfMin(m){ m=((Math.round(m)%1440)+1440)%1440; return pad(Math.floo
 
 function buildWeeklyCompare(){
   function collect(start,end){
-    var o={score:[],sleep:[],rhr:[],steps:[],stress:[],water:[],mood:[],focus:[]};
+    var o={score:[],sleep:[],rhr:[],steps:[],stress:[],water:[],mood:[],focus:[],workout:[]};
     for(var i=start;i<=end;i++){
       var k=dkeyOffset(i), d=P.days[k];
       if(d){
@@ -5341,6 +5488,8 @@ function buildWeeklyCompare(){
       if(P.mood[k] && P.mood[k].m>0) o.mood.push(P.mood[k].m);
       var fm=0; (P.focusLog||[]).forEach(function(x){ if(x.day===k) fm+=x.min||0; });
       if(fm>0) o.focus.push(fm);
+      var wm=0; (P.workouts||[]).forEach(function(x){if(x.day===k)wm+=x.sec/60;});
+      if(wm>0) o.workout.push(wm);
     }
     return o;
   }
@@ -5350,6 +5499,7 @@ function buildWeeklyCompare(){
     {id:'sleep', name:'睡眠', icon:'moon', unit:'小时', digits:1, better:1, minDiff:0.2},
     {id:'rhr', name:'静息心率', icon:'heart', unit:'bpm', digits:0, better:-1, minDiff:1},
     {id:'steps', name:'步数', icon:'steps', unit:'步', digits:0, better:1, minDiff:100},
+    {id:'workout', name:'运动', icon:'flame', unit:'分钟/活跃日', digits:0, better:1, minDiff:5},
     {id:'stress', name:'压力', icon:'wind', unit:'分', digits:0, better:-1, minDiff:1},
     {id:'focus', name:'专注', icon:'plan', unit:'分钟', digits:0, better:1, minDiff:5},
     {id:'water', name:'饮水', icon:'drop', unit:'杯', digits:1, better:1, minDiff:0.5},
@@ -5390,6 +5540,9 @@ function buildCorrelations(){
   var focusMap={}; (P.focusLog||[]).forEach(function(x){ focusMap[x.day]=(focusMap[x.day]||0)+(x.min||0); });
   g=grp(dayList, function(d){ return (focusMap[d.day]||0)>0; }, function(d){ return dayScore(d,goal).score; });
   if(g){ var df=g.av-g.bv; out.push({icon:'plan', tone:Math.abs(df)<2?'info':(df>0?'good':'info'), title:'学习专注 ↔ 元气分', detail:'有专注记录的 '+g.an+' 天元气分平均 '+Math.round(g.av)+'；没有专注记录的 '+g.bn+' 天平均 '+Math.round(g.bv)+'。'+(Math.abs(df)>=2?('相差 '+Math.round(Math.abs(df))+' 分。'):'差别不大。'), n:g.an+g.bn}); }
+  var workoutMap={}; (P.workouts||[]).forEach(function(x){workoutMap[x.day]=(workoutMap[x.day]||0)+x.sec/60;});
+  g=grp(dayList,function(d){return (workoutMap[d.day]||0)>=30;},function(d){return dayScore(d,goal).score;});
+  if(g){var dw=g.av-g.bv;out.push({icon:'flame',tone:Math.abs(dw)<2?'info':(dw>0?'good':'info'),title:'运动 ≥30 分钟 ↔ 元气分',detail:'运动达到 30 分钟的 '+g.an+' 天元气分平均 '+Math.round(g.av)+'；其余 '+g.bn+' 天平均 '+Math.round(g.bv)+'。相差 '+Math.abs(dw).toFixed(1)+' 分，只说明同期变化，不证明因果。',n:g.an+g.bn});}
   return {items:out, dayCount:dayList.length};
 }
 
@@ -5577,9 +5730,9 @@ function csvCell(v){
 }
 function statsCSVText(){
   var rows=statsRows(30);
-  var head=['日期','有数据','元气分','状态等级','睡眠时长(h)','深睡(分)','浅睡(分)','REM(分)','清醒(分)','入睡','醒来','睡眠分','最近心率(bpm)','最低心率','最高心率','静息心率','血氧(%)','最低血氧(%)','压力','峰值压力','步数','消耗(kcal)','饮水(杯)','心情','心情备注','专注(分钟)','体重(kg)','收缩压(mmHg)','舒张压(mmHg)'];
+  var head=['日期','有数据','元气分','状态等级','睡眠时长(h)','深睡(分)','浅睡(分)','REM(分)','清醒(分)','入睡','醒来','睡眠分','最近心率(bpm)','最低心率','最高心率','静息心率','血氧(%)','最低血氧(%)','压力','峰值压力','步数','消耗(kcal)','饮水(杯)','心情','心情备注','专注(分钟)','运动次数','运动分钟','运动活动热量(kcal)','运动距离(km)','体重(kg)','收缩压(mmHg)','舒张压(mmHg)'];
   var lines=[head.join(',')];
-  rows.forEach(function(r){ lines.push([r.day,r.hasData?'是':'否',r.score,r.grade,r.sleepH,r.deepMin,r.lightMin,r.remMin,r.awakeMin,r.bedTime,r.wakeTime,r.sleepScore,r.hrLast,r.hrMin,r.hrMax,r.resting,r.spo2,r.spo2Min,r.stress,r.stressMax,r.steps,r.kcal,r.waterCups,r.mood,r.moodNote,r.focusMin,r.weightKg,r.bpSys,r.bpDia].map(csvCell).join(',')); });
+  rows.forEach(function(r){ var ws=(P.workouts||[]).filter(function(w){return w.day===r.day;}), wsec=ws.reduce(function(a,w){return a+w.sec;},0),wkcal=ws.reduce(function(a,w){return a+w.kcal;},0),wdist=ws.reduce(function(a,w){return a+w.distance;},0)/1000; lines.push([r.day,r.hasData?'是':'否',r.score,r.grade,r.sleepH,r.deepMin,r.lightMin,r.remMin,r.awakeMin,r.bedTime,r.wakeTime,r.sleepScore,r.hrLast,r.hrMin,r.hrMax,r.resting,r.spo2,r.spo2Min,r.stress,r.stressMax,r.steps,r.kcal,r.waterCups,r.mood,r.moodNote,r.focusMin,ws.length,Math.round(wsec/60),wkcal,wdist.toFixed(2),r.weightKg,r.bpSys,r.bpDia].map(csvCell).join(',')); });
   // 汇总行
   var valid=rows.filter(function(r){ return r.hasData; });
   var avgScore=avg(valid.map(function(r){ return r.score; }).filter(function(v){ return v!=null; }));
@@ -5612,6 +5765,7 @@ function statsSummaryText(){
   lines.push('· 平均压力：'+(sp?Math.round(sp):'--')+' 分');
   lines.push('· 近 7 天平均饮水：'+avg(rows.slice(-7).map(function(r){ return r.waterCups; })).toFixed(1)+' 杯/天');
   lines.push('· 近 30 天专注合计：'+rows.reduce(function(a,r){ return a+r.focusMin; },0)+' 分钟');
+  var sw=workoutAgg(30); lines.push('· 近 30 天真实运动：'+sw.n+' 次 / '+sw.min+' 分钟 / '+sw.activeDays+' 个活跃日 / '+sw.kcal+' kcal / '+sw.km.toFixed(2)+' km');
   lines.push('');
   lines.push('■ 本周 vs 上周');
   var wc=buildWeeklyCompare();
@@ -5639,7 +5793,8 @@ function statsJSONText(){
   var rows=statsRows(30), wc=buildWeeklyCompare(), corr=buildCorrelations(), reg=buildSleepRegularity(), ep=buildEnergyProfile();
   return JSON.stringify({ app:'元气健康', version:APP_VER, exportedAt:new Date().toISOString(), rangeDays:30,
     goals:{ stepGoal:P.settings.stepGoal, sleepGoalMin:P.settings.sleepGoalMin, waterGoal:P.settings.waterGoal, relaxGoal:P.settings.relaxGoal },
-    weeklyCompare:wc, correlations:corr, sleepRegularity:reg, energyProfile:ep, daily:rows }, null, 2);
+    weeklyCompare:wc, correlations:corr, sleepRegularity:reg, energyProfile:ep,
+    workouts:{summary:workoutAgg(30),records:(P.workouts||[]).filter(function(w){return w.start>=workoutBounds(30,0).from;})}, daily:rows }, null, 2);
 }
 function downloadTextFile(name, text, mime){
   try{
@@ -5951,7 +6106,7 @@ function an26Coverage(range){
   return n;
 }
 function viewAnalysisInsightV26(){
-  var range=UI.range||7, cov=an26Coverage(range), wc=buildWeeklyCompare(), rad=radarSignals();
+  var range=UI.range||7, cov=an26Coverage(range), wc=buildWeeklyCompare(), rad=radarSignals(), wa=workoutAgg(7);
   var sc=an26Stat('score',range), sl=an26Stat('sleep',range), st=an26Stat('steps',range), rh=an26Stat('rhr',range), pr=an26Stat('stress',range);
   var gh=(P.settings.sleepGoalMin||450)/60;
   var headline='整体信号平稳，继续记录趋势', subline='已经汇总你近 '+range+' 天的真实记录，点任意指标卡可以看逐日曲线。', tag='身体信号简报';
@@ -6002,6 +6157,8 @@ function viewAnalysisInsightV26(){
     '</button>';
   }).join('');
   h+='</div></section>';
+
+  h+='<button type="button" class="an-workout-entry" data-act="analysisSub" data-v="exercise"><span class="awe-icon">'+icon('flame',22)+'</span><span class="awe-copy"><small>新增 · 单次运动分析</small><b>'+(wa.n?('本周 '+wa.n+' 次 · '+wa.min+' 分钟'):'还没有单次运动记录')+'</b><em>'+(wa.n?(wa.activeDays+' 个活跃日 · '+wa.kcal+' kcal · 点击查看类型与心率负荷'):'同步小米运动健康或手动补记')+'</em></span><span class="awe-go">运动分析'+icon('right',13)+'</span></button>';
 
   h+='<section class="an26-tools"><button type="button" data-act="goto" data-tab="ai"><i class="tone-violet">'+icon('sparkles',18)+'</i><b>AI 解读</b><small>问我的数据</small></button>'+
     '<button type="button" data-act="openReport"><i class="tone-mint">'+icon('file',18)+'</i><b>本周周报</b><small>海报与分享</small></button>'+
@@ -6105,17 +6262,46 @@ function viewAnalysisHabitV26(){
   return h;
 }
 
+function workoutRowsHTML(list){
+  return list.map(function(w){
+    var it=workoutIntensity(w), pace=workoutPace(w);
+    return '<button type="button" class="workout-row" data-act="openWorkout" data-id="'+esc(w.id)+'"><span class="wr-icon">'+icon('flame',18)+'</span><span class="wr-main"><b>'+esc(workoutTypeName(w))+'<em>'+Math.round(w.sec/60)+' 分钟</em></b><small>'+shortDay(w.day)+' '+fmtHM(w.start)+' · '+(w.src==='mifit'?'小米运动健康':'手动补记')+'</small><span class="wr-metrics">'+(w.distance>=20?'<i>'+(w.distance/1000).toFixed(2)+' km</i>':'')+(pace?'<i>'+fmtPace(pace)+'</i>':'')+(w.kcal?'<i>'+w.kcal+' kcal</i>':'')+(w.hrAvg?'<i>均心率 '+w.hrAvg+'</i>':'')+'</span></span><span class="wr-level '+it.cls+'">'+it.label+'</span>'+icon('right',12)+'</button>';
+  }).join('');
+}
+function viewAnalysisExerciseV29(){
+  var range=UI.workoutRange===30?30:7, a=workoutAgg(range), prev=workoutAgg(range,range), w7=workoutAgg(7), p7=workoutAgg(7,7), tips=workoutInsights(w7,p7);
+  var daily=[], maxSec=60;
+  for(var i=range-1;i>=0;i--){ var k=dkeyOffset(-i), sec=0,n=0; (P.workouts||[]).forEach(function(w){if(w.day===k){sec+=w.sec;n++;}}); maxSec=Math.max(maxSec,sec); daily.push({day:k,sec:sec,n:n}); }
+  var delta=a.sec-prev.sec, h='<section class="wk-hero"><div class="wk-hero-glow"></div><div class="wk-hero-top"><div><span>WORKOUT · 真实单次记录</span><h3>运动，不只是一天走了多少步</h3><p>每次时长、距离、热量与心率独立记录，跨设备同步</p></div><button data-act="openWorkoutAdd">'+icon('plus',15)+'补记</button></div>'+
+    '<div class="wk-total"><b>'+a.min+'</b><small>分钟 / 近 '+range+' 天</small><span>'+(prev.n?((delta>=0?'较上一周期 +':'较上一周期 ')+Math.round(delta/60)+' 分钟'):'上一周期暂无运动')+'</span></div>'+
+    '<div class="wk-kpis"><div><small>运动次数</small><b>'+a.n+'<em>次</em></b></div><div><small>活跃天数</small><b>'+a.activeDays+'<em>天</em></b></div><div><small>活动消耗</small><b>'+a.kcal+'<em>kcal</em></b></div><div><small>记录距离</small><b>'+(a.km?a.km.toFixed(1):'0')+'<em>km</em></b></div></div></section>';
+  h+='<div class="wk-range"><button class="'+(range===7?'on':'')+'" data-act="workoutRange" data-v="7">近 7 天</button><button class="'+(range===30?'on':'')+'" data-act="workoutRange" data-v="30">近 30 天</button><span>共 '+P.workouts.length+' 次运动已保存</span></div>';
+  if(UI.mi.workoutError) h+='<div class="wk-native-note">'+icon('alert',14)+'<span>'+esc(UI.mi.workoutError)+'</span></div>';
+  if(!a.n){
+    h+='<section class="wk-empty"><span>'+icon('flame',30)+'</span><h3>这个周期还没有单次运动</h3><p>每日步数不会冒充运动记录。请先在小米运动健康里同步手表，再读取；没有手表时也可手动补记已经完成的运动。</p><div><button class="btn primary" data-act="syncNow">'+icon('sync',14)+'读取运动记录</button><button class="btn plain" data-act="openWorkoutAdd">手动补记</button></div></section>';
+  } else {
+    h+='<section class="wk-card"><div class="wk-card-h"><div><h3>每日运动时长</h3><p>柱高为该自然日所有运动合计</p></div><b>'+a.activeDays+' / '+range+' 天</b></div><div class="wk-bars range-'+range+'">'+daily.map(function(d,i){var hp=Math.max(d.sec?8:2,Math.round(d.sec/maxSec*100));return '<div class="wk-bar'+(i===daily.length-1?' today':'')+'" title="'+d.day+' '+Math.round(d.sec/60)+' 分钟"><span>'+(d.sec?Math.round(d.sec/60):'')+'</span><i style="height:'+hp+'%"></i><small>'+((range===7||i%5===0||i===daily.length-1)?d.day.slice(5).replace('-','/'):'')+'</small></div>';}).join('')+'</div></section>';
+    h+='<section class="wk-card"><div class="wk-card-h"><div><h3>运动类型分布</h3><p>看看时间主要花在哪一种运动</p></div>'+icon('steps',20)+'</div><div class="wk-types">'+a.byType.slice(0,6).map(function(t,idx){return '<div class="wk-type"><div><b>'+esc(t.name)+'</b><span>'+t.n+' 次 · '+Math.round(t.sec/60)+' 分钟</span><em>'+Math.round(t.sec/a.sec*100)+'%</em></div><div class="wk-type-track"><i style="width:'+Math.max(3,t.sec/a.sec*100)+'%;--tone:'+['#f08b52','#36bfa0','#6e7ff2','#f2b84b','#47a9df','#db7797'][idx%6]+'"></i></div></div>';}).join('')+'</div></section>';
+    h+='<section class="wk-card"><div class="wk-card-h"><div><h3>心率与运动负荷</h3><p>只呈现手表实际返回的数据</p></div><span class="wk-source">不估算卡路里</span></div><div class="wk-hr-grid"><div><small>有平均心率记录</small><b>'+(a.hrAvg!=null?a.hrAvg+' bpm':'--')+'</b><span>各次平均心率的均值</span></div><div><small>周期最高心率</small><b>'+(a.hrMax!=null?a.hrMax+' bpm':'--')+'</b><span>单次运动中的最高值</span></div><div><small>运动步数</small><b>'+(a.steps?fmtNum(a.steps):'--')+'</b><span>运动记录内返回的步数</span></div></div><p class="wk-method">强度标签按单次平均心率粗略分档，只适合复盘；力量训练等不能仅凭心率判断效果。消耗直接采用记录中的活动热量，缺失时显示 0，不自行编造。</p></section>';
+  }
+  h+='<section class="wk-card"><div class="wk-card-h"><div><h3>本周本地分析</h3><p>频率、周对比、类型与恢复提示</p></div><button data-act="goto" data-tab="ai">AI 深读'+icon('right',12)+'</button></div><div class="wk-insights">'+tips.map(function(t){return '<div class="wk-insight '+t.tone+'"><span>'+icon(t.tone==='good'?'check':t.tone==='warn'?'alert':'sparkles',16)+'</span><div><b>'+esc(t.title)+'</b><p>'+esc(t.text)+'</p></div></div>';}).join('')+'</div></section>';
+  h+='<section class="wk-card"><div class="wk-card-h"><div><h3>运动明细</h3><p>点开查看开始/结束、距离、配速与心率</p></div><button data-act="syncNow">'+icon('sync',13)+'同步</button></div>'+(a.n?'<div class="wk-list">'+workoutRowsHTML(a.list)+'</div>':'<div class="wk-list-empty">暂无记录</div>')+'</section>';
+  return h;
+}
+
 function viewAnalysis(){
   var sub=UI.analysisSub||'insight';
   if(sub==='overview') sub='insight';
   var body;
   if(sub==='trend') body=viewAnalysisTrendV26();
+  else if(sub==='exercise') body=viewAnalysisExerciseV29();
   else if(sub==='habit') body=viewAnalysisHabitV26();
   else if(sub==='escort') body='<div class="an26-escort">'+viewEscort()+'</div>';
   else body=viewAnalysisInsightV26();
   var tabs=[
     {id:'insight',n:'洞察',ic:'sparkles'},
     {id:'trend',n:'趋势',ic:'trend'},
+    {id:'exercise',n:'运动',ic:'flame'},
     {id:'habit',n:'节律',ic:'clock'},
     {id:'escort',n:'护航',ic:'shield'}
   ];
@@ -6323,7 +6509,7 @@ function aiSnapshot(){
   var focus7=P.focusLog.filter(function(x){ return x && x.ts>Date.now()-7*86400000; });
   var relax7=P.relaxLog.filter(function(x){ return x && x.ts>Date.now()-7*86400000; });
   var wl=latestWeight(), lb=latestBP(), md=moodOf(P.mood[tk]&&P.mood[tk].m);
-  var days=aiDaysWithData();
+  var days=aiDaysWithData(), w7=workoutAgg(7), w30=workoutAgg(30);
   return {
     generatedAt:new Date().toISOString(),
     userProfile:aiProfileBrief(),
@@ -6336,7 +6522,16 @@ function aiSnapshot(){
       moodToday:md?(md.t+'（'+md.v+'/5）'):null,
       focusMinutes7d:Math.round(focus7.reduce(function(a,x){ return a+(x.min||0); },0)),
       focusSessions7d:focus7.length,
-      relaxSessions7d:relax7.length
+      relaxSessions7d:relax7.length,
+      workoutSessions7d:w7.n, workoutMinutes7d:w7.min, workoutActiveDays7d:w7.activeDays, workoutKcal7d:w7.kcal
+    },
+    workouts:{
+      summary7d:{sessions:w7.n,minutes:w7.min,activeDays:w7.activeDays,activeKcal:w7.kcal,distanceKm:Math.round(w7.km*100)/100,avgHr:w7.hrAvg,maxHr:w7.hrMax},
+      summary30d:{sessions:w30.n,minutes:w30.min,activeDays:w30.activeDays,activeKcal:w30.kcal,distanceKm:Math.round(w30.km*100)/100},
+      typeDistribution7d:w7.byType.map(function(t){return {type:t.name,sessions:t.n,minutes:Math.round(t.sec/60),activeKcal:t.kcal};}),
+      recent:(P.workouts||[]).slice(-20).reverse().map(function(w){return {id:w.id,day:w.day,start:new Date(w.start).toISOString(),type:workoutTypeName(w),durationMin:Math.round(w.sec/60),distanceM:w.distance||null,activeKcal:w.kcal||null,totalKcal:w.totalKcal||null,avgHr:w.hrAvg||null,maxHr:w.hrMax||null,steps:w.steps||null,source:w.src,note:w.note||null};}),
+      localInsights:workoutInsights(w7,workoutAgg(7,7)),
+      note:'每一条都是真实单次运动；0/null 表示来源未返回，禁止用每日步数或档案运动习惯冒充单次运动。'
     },
     analysis:(function(){
       var wc=buildWeeklyCompare(), corr=buildCorrelations(), reg=buildSleepRegularity(), ep=buildEnergyProfile(), ap=buildActionPlan(), debt=sleepDebt();
@@ -6751,8 +6946,7 @@ function syncErrMsg(r){
   if(st===0) return '网络连接失败'+(msg?'：'+msg:'，请检查网络后重试')+'。';
   return '坚果云返回错误（HTTP '+st+'）'+(msg?'：'+msg:'')+'。';
 }
-function webdavCall(method, rel, body){
-  var url=syncBase()+rel, user=P.sync.user, pass=P.sync.pass;
+function davCall(method, url, user, pass, body){
   function davNativeErr(e){
     var m=(e&&e.message)||String(e||'');
     if(/not[ _-]?implemented|not[ _-]?found|unknown[ _-]?method|not[ _-]?available|no such method/i.test(m)) m='NEED_APK_170';
@@ -6776,6 +6970,7 @@ function webdavCall(method, rel, body){
     }).catch(function(e){ return { ok:false, status:0, body:'', message:NATIVE?'NEED_APK_170':'BROWSER_NO_CORS', url:url }; });
   }catch(e){ return Promise.resolve({ ok:false, status:0, body:'', message:NATIVE?'NEED_APK_170':'BROWSER_NO_CORS' }); }
 }
+function webdavCall(method, rel, body){ return davCall(method, syncBase()+rel, P.sync.user, P.sync.pass, body); }
 function syncEnsureDir(rel){
   if(rel.indexOf('/')<0) return Promise.resolve();
   var parts=rel.split('/').slice(0,-1), acc='', i=0;
@@ -6928,7 +7123,7 @@ function syncPayload(){
     schema:SYNC_SCHEMA, schemaVersion:2, updatedAt:Date.now(), device:syncDeviceLabel(), appVersion:APP_VER,
     settings:syncSettingsAll(s),
     profile:normalizeProfile(P.profile),
-    days:P.days, hr:P.hr, water:P.water, mood:P.mood, checkins:P.checkins, focusLog:P.focusLog,
+    days:P.days, hr:P.hr, water:P.water, mood:P.mood, checkins:P.checkins, focusLog:P.focusLog, workouts:P.workouts||[],
     weight:P.weight, bp:P.bp, relaxLog:P.relaxLog, hydraLog:P.hydraLog, focusActive:P.focusActive||null, miCloudAt:num(P.miCloudAt),
     ai:{ lastReport:P.ai.lastReport||null, raw:String(P.ai.raw||'').slice(0,60000), reportAt:P.ai.reportAt||0, mode:P.ai.mode||'daily',
          provider:P.ai.provider||'deepseek', baseUrl:String(AIState.baseUrl||P.ai.baseUrl||'').slice(0,200), model:String(AIState.model||P.ai.model||'').slice(0,80), cfgAt:num(P.ai.cfgAt),
@@ -6991,7 +7186,7 @@ function syncDayHasHealth(d){
     num(d.spo2)>0 || num(d.spo2Min)>0 || num(d.stress)>0 || num(d.stressMax)>0 || num(d.kcal)>0 ||
     (d.sleep && num(d.sleep.dur)>0)));
 }
-function syncRenderSig(){ try{ return JSON.stringify([P.days,P.hr,P.water,P.mood,P.weight,P.bp,P.focusLog,P.profile,P.checkins,P.relaxLog,P.hydraLog,P.settings.stepGoal,P.settings.sleepGoalMin,P.settings.theme,P.settings.nickname,P.ai.lastReport,P.ai.chat,P.ai.history,P.ai.baseUrl,P.ai.model]); }catch(e){ return String(Date.now()); } }
+function syncRenderSig(){ try{ return JSON.stringify([P.days,P.hr,P.water,P.mood,P.weight,P.bp,P.focusLog,P.workouts,P.profile,P.checkins,P.relaxLog,P.hydraLog,P.settings.stepGoal,P.settings.sleepGoalMin,P.settings.theme,P.settings.nickname,P.ai.lastReport,P.ai.chat,P.ai.history,P.ai.baseUrl,P.ai.model]); }catch(e){ return String(Date.now()); } }
 function syncCounts(m){
   m=m||{};
   function objectKeys(o){ return o && typeof o==='object' ? Object.keys(o).length : 0; }
@@ -7004,6 +7199,7 @@ function syncCounts(m){
     weight:(m.weight||[]).length,
     bp:(m.bp||[]).length,
     focus:(m.focusLog||[]).length,
+    workouts:(m.workouts||[]).length,
     ai:(m.ai && Array.isArray(m.ai.history)?m.ai.history.length:0),
     aiChat:(m.ai && Array.isArray(m.ai.chat)?m.ai.chat.length:0),
     aiKey:(m.ai && m.ai.keyVault)?1:0
@@ -7051,6 +7247,7 @@ function mergeSyncPayload(a, b){
   // lists
   function idKey(x){ return x.id || (x.ts||'')+'|'+(x.kg||x.sys||'')+'|'+(x.min||''); }
   out.focusLog=syncMergeList(a.focusLog,b.focusLog,idKey).sort(function(x,y){ return (x.ts||0)-(y.ts||0); });
+  out.workouts=syncMergeList(a.workouts,b.workouts,function(x){return x.id||((x.start||'')+'|'+(x.sec||''));}).map(normWorkout).filter(Boolean).sort(function(x,y){return x.start-y.start;}).slice(-1000);
   out.weight=syncMergeList(a.weight,b.weight,idKey).sort(function(x,y){ return (x.ts||0)-(y.ts||0); });
   out.bp=syncMergeList(a.bp,b.bp,idKey).sort(function(x,y){ return (x.ts||0)-(y.ts||0); });
   out.relaxLog=syncMergeList(a.relaxLog,b.relaxLog,idKey).sort(function(x,y){ return (x.ts||0)-(y.ts||0); });
@@ -7090,7 +7287,8 @@ function applySyncPayload(m){
     P.water={}; Object.keys(m.water||{}).forEach(function(k){ if(typeof m.water[k]==='number' && m.water[k]>0) P.water[k]=m.water[k]; });
     P.mood=m.mood&&typeof m.mood==='object'?syncClone(m.mood):{};
     P.checkins=m.checkins&&typeof m.checkins==='object'?syncClone(m.checkins):{};
-    P.focusLog=Array.isArray(m.focusLog)?m.focusLog.slice(-300):[];
+    P.focusLog=Array.isArray(m.focusLog)?m.focusLog.slice(-600):[];
+    P.workouts=Array.isArray(m.workouts)?m.workouts.map(normWorkout).filter(Boolean).slice(-1000):[];
     P.weight=Array.isArray(m.weight)?m.weight.slice(-200):[];
     P.bp=Array.isArray(m.bp)?m.bp.slice(-200):[];
     P.relaxLog=Array.isArray(m.relaxLog)?m.relaxLog.slice(-150):[];
@@ -7260,7 +7458,7 @@ function cloudSyncNow(opts){
       };
 
       var detailParts=[
-        counts.activeDays+' 天有健康数据', counts.sleep+' 天睡眠', counts.water+' 天饮水',
+        counts.activeDays+' 天有健康数据', (counts.workouts||0)+' 次运动', counts.sleep+' 天睡眠', counts.water+' 天饮水',
         'AI：'+aiKeyText+' · 总结 '+reportTotal+' 份 · 聊天 '+counts.aiChat+' 条'
       ];
       var detail;
@@ -7289,6 +7487,7 @@ function cloudSyncNow(opts){
         if(keyImport.state==='decryptFailed') toast('总结和聊天已同步，但 Key 解密失败：两端应用密码需一致');
         else toast(msg);
       }
+      if(P.pomo && P.pomo.on && pomoConfigured() && !UI.pomoBusy){ setTimeout(function(){ pomoImport({silent:true, fromSync:true}); }, 700); }
       if(UI.syncAgain){ UI.syncAgain=false; setTimeout(function(){ cloudSyncNow({silent:true}); }, 1800); }
       return true;
     });
@@ -7318,13 +7517,170 @@ function syncDiagText(){
   if(!d) return '';
   if(d.error) return '上次同步诊断：'+d.error;
   var c=d.merged||{};
-  var txt='上次合并：'+(c.activeDays||0)+' 天健康 · '+(c.sleep||0)+' 天睡眠 · AI 总结 '+(c.ai||0)+' 份 · 聊天 '+(c.aiChat||0)+' 条'+(c.aiKey?' · Key 密文已同步':'');
+  var txt='上次合并：'+(c.activeDays||0)+' 天健康 · '+(c.workouts||0)+' 次运动 · '+(c.sleep||0)+' 天睡眠 · AI 总结 '+(c.ai||0)+' 份 · 聊天 '+(c.aiChat||0)+' 条'+(c.aiKey?' · Key 密文已同步':'');
   if(Array.isArray(d.sources) && d.sources.length){
     txt+='；读取文件 '+d.sources.map(function(s){ return syncShortRel(s.rel)+'('+((s.counts&&s.counts.activeDays)||0)+'天)'; }).join('、');
   }
   if(Array.isArray(d.warnings) && d.warnings.length) txt+='；提示：'+d.warnings[0];
   return txt;
 }
+
+/* ---------------- 专注联动：把「专注一下 Ultra」的专注时长导入元气 ---------------- */
+function pomoRel(){
+  var r=String((P.pomo&&P.pomo.path)||'').trim().replace(/^\/+/,'').replace(/\.\.+/g,'').replace(/\\/g,'/');
+  return r||'专注一下Ultra/pomoultra-backup.json';
+}
+function pomoUrl(){
+  var segs=pomoRel().split('/').filter(function(x){ return !!x; }).map(function(x){ return encodeURIComponent(x); });
+  return syncBase()+segs.join('/');
+}
+function pomoCreds(){
+  var po=P.pomo||{};
+  return { user:String(po.user||P.sync.user||''), pass:String(po.pass||P.sync.pass||'') };
+}
+function pomoConfigured(){ var c=pomoCreds(); return !!(c.user && c.pass); }
+function pomoSessionsFrom(obj){
+  if(!obj) return null;
+  if(Object.prototype.toString.call(obj)==='[object Array]') return obj;
+  if(obj.db && Object.prototype.toString.call(obj.db.sessions)==='[object Array]') return obj.db.sessions;
+  if(Object.prototype.toString.call(obj.sessions)==='[object Array]') return obj.sessions;
+  if(obj.data && Object.prototype.toString.call(obj.data.sessions)==='[object Array]') return obj.data.sessions;
+  if(Object.prototype.toString.call(obj.focus)==='[object Array]') return obj.focus;
+  return null;
+}
+function pomoSessionToLog(s){
+  if(!s || typeof s!=='object') return null;
+  var raw=(s.min!=null?s.min:(s.minutes!=null?s.minutes:s.duration));
+  var min=Math.round(num(raw));
+  if(!(min>0) || min>720) return null;
+  var ts=num(s.ts)||num(s.at)||num(s.startAt)||0;
+  if(ts>0 && ts<1e11) ts=ts*1000;
+  var day=String(s.day||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){
+    if(!(ts>0)) return null;
+    day=dkey(new Date(ts));
+  }
+  if(!(ts>0)) ts=new Date(day+'T09:00:00').getTime();
+  var sid=String(s.id||'').slice(0,40)||('x'+ts+'m'+min);
+  var subject=String(s.name||s.tag||s.modeName||s.task||s.subject||'专注').replace(/\s+/g,' ').trim().slice(0,14)||'专注';
+  return { id:'pomo:'+sid, ts:ts, day:day, min:min, subject:subject, src:'pomo' };
+}
+function pomoMerge(list){
+  var have={}, added=0, cut=Date.now()-400*86400000;
+  (P.focusLog||[]).forEach(function(x){ if(x && x.id) have[String(x.id)]=1; });
+  (list||[]).forEach(function(s){
+    var it=pomoSessionToLog(s);
+    if(!it) return;
+    if(it.ts<cut) return;
+    if(have[it.id]) return;
+    have[it.id]=1; P.focusLog.push(it); added++;
+  });
+  P.focusLog.sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+  if(P.focusLog.length>600) P.focusLog=P.focusLog.slice(-600);
+  var total=0, mins=0;
+  P.focusLog.forEach(function(x){ if(x && x.src==='pomo'){ total++; mins+=+x.min||0; } });
+  return { added:added, total:total, totalMin:mins };
+}
+function pomoStats(){
+  var logs=P.focusLog||[], tk=today(), wk=lastNKeys(7);
+  var o={today:0, week:0, weekPomo:0, weekPhone:0, weekCount:0, allPomo:0, allPomoMin:0, allMin:0};
+  logs.forEach(function(x){
+    if(!x) return;
+    var m=Math.round(num(x.min)); if(!(m>0)) return;
+    var isP=x.src==='pomo';
+    o.allMin+=m;
+    if(isP){ o.allPomo++; o.allPomoMin+=m; }
+    if(x.day===tk) o.today+=m;
+    if(wk.indexOf(x.day)>=0){ o.week+=m; o.weekCount++; if(isP) o.weekPomo+=m; else o.weekPhone+=m; }
+  });
+  return o;
+}
+function pomoImport(opts){
+  opts=opts||{};
+  if(UI.pomoBusy) return Promise.resolve(false);
+  if(!pomoConfigured()){
+    if(!opts.silent){ toast('先设置坚果云账号与应用密码'); openSheet('pomo'); }
+    return Promise.resolve(false);
+  }
+  UI.pomoBusy=true; UI.pomoErr=false; UI.pomoMsg='正在读取「专注一下 Ultra」的专注记录…';
+  P.pomo.err='';
+  if(UI.tab==='me'||UI.tab==='analysis') render(true);
+  var c=pomoCreds();
+  return davCall('GET', pomoUrl(), c.user, c.pass, '').then(function(r){
+    if(r.status===404 || r.status===410) throw new Error('坚果云里没找到专注记录文件：先在「专注一下 Ultra」里点一次云同步，或核对路径「'+pomoRel()+'」');
+    if(!r.ok) throw new Error(syncErrMsg(r));
+    var txt=String(r.body||'').trim();
+    if(!txt) throw new Error('云端文件是空的：'+pomoRel());
+    var obj=null;
+    try{ obj=JSON.parse(txt); }catch(e){ throw new Error('文件不是有效 JSON：'+pomoRel()); }
+    var list=pomoSessionsFrom(obj);
+    if(!list) throw new Error('这个文件里没有专注记录（应为「专注一下 Ultra」的备份文件）');
+    var res=pomoMerge(list);
+    P.pomo.lastAt=Date.now(); P.pomo.lastNew=res.added; P.pomo.lastTotal=res.total; P.pomo.lastMin=res.totalMin;
+    P.pomo.lastMsg='文件 '+list.length+' 条 · 新增 '+res.added+' 条';
+    UI.pomoBusy=false;
+    save();
+    if(UI.tab==='me'||UI.tab==='analysis') render(true);
+    if(!opts.silent){
+      toast(res.added>0?('已导入 '+res.added+' 条专注记录 · 共 '+res.total+' 条 '+(res.totalMin/60).toFixed(1)+' 小时'):('已是最新：文件里的 '+res.total+' 条专注记录都已导入'));
+    }
+    if(res.added>0 && !opts.fromSync) scheduleCloudSync(true);
+    return true;
+  }).catch(function(e){
+    var m=(e&&e.message)||'导入失败';
+    if(m==='BROWSER_NO_CORS') m='浏览器预览无法直连坚果云：请在手机 App 内导入';
+    if(m==='NEED_APK_170') m='当前安装包的原生层不支持坚果云读取：请安装 1.7.0 及以上完整包';
+    P.pomo.err=m.slice(0,160); UI.pomoBusy=false; UI.pomoErr=true;
+    try{ save(); }catch(_){}
+    if(UI.tab==='me'||UI.tab==='analysis') render(true);
+    if(!opts.silent) toast('导入失败：'+m);
+    return false;
+  });
+}
+function pomoCardHTML(){
+  var po=P.pomo||{}, st=pomoStats(), on=pomoConfigured(), busy=!!UI.pomoBusy;
+  var state=busy?'导入中':(on?(po.lastAt?'已连接':'待导入'):'未配置');
+  var sub=on?('把「专注一下 Ultra」每次专注的名称与时长并入元气档案'):'同一组坚果云账号，一键导入专注一下的时长';
+  var msg='';
+  if(busy) msg='<div class="sc-msg"><span class="sc-wait"></span><span>'+esc(UI.pomoMsg||'正在读取…')+'</span></div>';
+  else if(po.err) msg='<div class="sc-msg err">'+icon('alert',13)+'<span>'+esc(po.err)+'</span></div>';
+  else if(po.lastAt) msg='<div class="sc-msg">'+icon('check',13)+'<span>上次导入 '+fmtAgo(po.lastAt)+'：新增 '+num(po.lastNew)+' 条，已累计 '+st.allPomo+' 条·'+(st.allPomoMin/60).toFixed(1)+' 小时</span></div>';
+  var h='<div class="card pomo-card"><div class="sc-top"><span class="sc-ic">'+icon('clock',20)+'</span><div class="sc-tx"><b>专注联动 · 专注一下 Ultra<span class="pomo-pill '+(busy?'busy':(on?'on':''))+'">'+state+'</span></b><small>'+esc(sub)+'</small></div></div>';
+  h+='<div class="pomo-grid"><div><small>今日专注</small><b>'+st.today+'<i>分</i></b></div><div><small>本周专注</small><b>'+(st.week/60).toFixed(1)+'<i>小时</i></b></div><div><small>来自专注一下</small><b>'+st.allPomo+'<i>次</i></b></div></div>';
+  h+=msg;
+  h+='<div class="share-row tog" style="border-bottom:0"><span>同步健康数据时自动导入</span><button class="sw'+(po.on?' on':'')+'" data-act="pomoAuto" aria-label="自动导入专注时长"></button></div>';
+  h+='<div class="sc-acts"><button class="btn ghost" data-act="openPomo">'+icon('edit',14)+'设置</button><button class="btn primary" data-act="pomoImport"'+(busy?' disabled':'')+'>'+(busy?'<span class="sc-wait"></span>导入中…':(icon('download',14)+'立即导入'))+'</button></div>';
+  h+='<div class="hp-privacy" style="margin-top:8px">'+icon('shield',11)+' 只读取「专注一下 Ultra」的坚果云备份，不会修改它；账号与应用密码只存本机。</div></div>';
+  return h;
+}
+function pomoSheetHTML(){
+  var po=P.pomo||{}, c=pomoCreds();
+  var h='<div class="sh-head"><h3>专注联动 · 专注一下 Ultra</h3><button class="x" data-act="closeSheet">'+icon('x',16)+'</button></div>';
+  h+='<div class="sh-sub">元气只<b>读取</b>「专注一下 Ultra」在坚果云里的备份文件，把每次专注的名称与时长并入你的专注档案：护航页、今日统计和 AI 分析都会用上，不会修改对方的文件。</div>';
+  h+='<div class="field"><label>坚果云账号（留空则沿用健康同步的账号）</label><input class="inp" id="pomo-user" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="'+esc(P.sync.user||'与健康同步相同')+'" value="'+esc(po.user||'')+'"></div>';
+  h+='<div class="field"><label>应用密码（留空则沿用健康同步的应用密码）</label><input class="inp" id="pomo-pass" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="'+(po.pass?'•••••••• 已保存':'与健康同步相同')+'"></div>';
+  h+='<div class="field"><label>专注记录文件路径（要和专注一下里一致）</label><input class="inp" id="pomo-path" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(po.path||'专注一下Ultra/pomoultra-backup.json')+'"></div>';
+  h+='<div class="sync-help">在「专注一下 Ultra → 我的 → 云同步」里能看到它保存的位置，默认是 <b>专注一下Ultra/pomoultra-backup.json</b>。两台设备用同一个坚果云账号即可自动读到同一份专注记录。</div>';
+  h+='<div class="share-row tog" style="border-bottom:0"><span>同步健康数据时自动导入</span><button class="sw'+(po.on?' on':'')+'" id="pomo-auto" data-act="pomoAutoSheet" aria-label="自动导入"></button></div>';
+  h+='<div class="field"><label>没有坚果云？直接粘贴专注一下的备份 JSON</label><textarea class="inp" id="pomo-json" placeholder="打开「专注一下 Ultra」的备份文件（pomoultra-backup.json），全选复制粘贴到这里" style="height:72px;font-size:12px"></textarea></div>';
+  h+='<div class="sc-msg">'+icon('info',13)+'<span>'+(pomoConfigured()?('将读取：'+esc(pomoRel())):'还没配置账号，保存后会立即尝试导入')+'</span></div>';
+  h+='<div class="sh-acts"><button class="btn plain" data-act="pomoPaste">粘贴导入</button><button class="btn primary" data-act="savePomo">'+icon('download',16)+'保存并导入</button></div>';
+  if(po.lastAt) h+='<div class="hp-privacy" style="margin-top:8px">上次导入 '+fmtAgo(po.lastAt)+'：新增 '+num(po.lastNew)+' 条 · 文件里共 '+num(po.lastTotal)+' 条</div>';
+  return h;
+}
+function savePomoCfg(){
+  var u=($('pomo-user')&&$('pomo-user').value||'').trim().slice(0,80);
+  var pw=($('pomo-pass')&&$('pomo-pass').value||'').trim().slice(0,120);
+  var path=($('pomo-path')&&$('pomo-path').value||'').trim().replace(/^\/+/,'').replace(/\.\.+/g,'').replace(/\\/g,'/').slice(0,90);
+  if(!path){ toast('请填写专注记录文件路径'); return; }
+  if(/\s/.test(path)){ toast('路径不能包含空格'); return; }
+  P.pomo.user=u; if(pw) P.pomo.pass=pw; P.pomo.path=path.endsWith('.json')?path:path+'.json';
+  var swEl=$('pomo-auto'); if(swEl && swEl.classList) P.pomo.on=swEl.classList.contains('on');
+  save(); closeSheet(); if(UI.tab==='me') render(true);
+  if(!pomoConfigured()){ toast('还需要坚果云账号与应用密码（可沿用健康同步的那组）'); openSheet('pomo'); return; }
+  pomoImport({silent:false});
+}
+
 function syncCardHTML(){
   var sy=P.sync, on=syncConfigured(), busy=UI.syncBusy;
   var state=busy?'同步中':(on?(sy.lastStatus==='err'?'同步异常':(sy.lastSync?'已连接':'待同步')):'未连接');
@@ -7351,9 +7707,9 @@ function syncSheetMsgRefresh(){
 function cloudSyncSheetHTML(){
   var sy=P.sync, on=syncConfigured();
   var h='<div class="sh-head"><h3>坚果云 · 跨设备同步</h3><button class="x" data-act="closeSheet">'+icon('x',16)+'</button></div>';
-  h+='<div class="sh-sub">Android 与 iPhone 用同一个坚果云文件互相同步：健康记录、档案设置、<b>AI API Key（加密）、AI 总结与历史报告、全部聊天记录</b>都会双向合并，不需要在第二台手机重新粘贴 Key。</div>';
+  h+='<div class="sh-sub">Android 与 iPhone 用同一个坚果云文件互相同步：健康记录、<b>每一次运动明细</b>、档案设置、<b>AI API Key（加密）、AI 总结与历史报告、全部聊天记录</b>都会双向合并，不需要在第二台手机重新粘贴 Key。</div>';
   var aiK=P.ai.keyVault?(AIState.hasKey?'已加密同步':'云端有加密副本'):(AIState.hasKey?'待加密上传':'未配置');
-  h+='<div class="ai-sync-box"><div><small>API Key</small><b>'+aiK+'</b></div><div><small>AI 总结</small><b>'+aiHistoryWithCurrent().length+' 份</b></div><div><small>聊天记录</small><b>'+P.ai.chat.length+' 条</b></div></div>';
+  h+='<div class="ai-sync-box"><div><small>API Key</small><b>'+aiK+'</b></div><div><small>AI 总结</small><b>'+aiHistoryWithCurrent().length+' 份</b></div><div><small>聊天记录</small><b>'+P.ai.chat.length+' 条</b></div></div><div class="sync-workout-count">'+icon('flame',13)+' 本机 '+(P.workouts||[]).length+' 次单次运动会一起同步，按 ID 合并去重</div>';
   h+='<div class="sync-help"><b>怎么拿到「应用密码」？</b><br>1. 打开坚果云网页版/App，登录你的坚果云账号；<br>2. 进入「账户信息 → 安全选项 → 第三方应用管理」；<br>3. 添加应用（名称随便填，如「元气健康」），生成一枚<b>应用密码</b>；<br>4. 回到这里填账号 + 应用密码即可。不要填坚果云的登录密码。</div>';
   h+='<div class="field"><label>坚果云账号（邮箱 / 手机号）</label><input class="inp" id="sync-user" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="yourname@example.com" value="'+esc(sy.user||'')+'"></div>';
   h+='<div class="field"><label>应用密码 '+(sy.pass?'（已保存，留空表示不修改）':'')+'</label><input class="inp" id="sync-pass" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="'+(sy.pass?'•••••••• 已保存应用密码':'粘贴坚果云应用密码')+'"></div>';
@@ -7542,10 +7898,48 @@ function openSheet(type, data){
   setTimeout(afterSheet, 30);
 }
 function shHead(title){ return '<div class="sh-head"><h3>'+title+'</h3><button class="x" data-act="closeSheet">'+icon('x',16)+'</button></div>'; }
+function workoutAddSheetHTML(){
+  var sports=['户外跑步','室内跑步','健走','户外骑行','室内骑行','游泳','跳绳','篮球','羽毛球','乒乓球','足球','徒步','登山','力量训练','瑜伽','自由训练','其他运动'];
+  return shHead('手动补记一次运动')+'<div class="sh-sub">只记录你真实完成的运动。没有手表也能保存、统计并随坚果云同步；自动记录会按 ID 去重。</div>'+
+    '<div class="field"><label>运动类型</label><select class="inp" id="wk-name">'+sports.map(function(n){return '<option value="'+n+'">'+n+'</option>';}).join('')+'</select></div>'+
+    '<div class="two"><div class="field"><label>日期</label><input class="inp" id="wk-date" type="date" value="'+today()+'" max="'+today()+'"></div><div class="field"><label>开始时间</label><input class="inp" id="wk-time" type="time" value="'+pad(new Date().getHours())+':'+pad(new Date().getMinutes())+'"></div></div>'+
+    '<div class="two"><div class="field"><label>时长（分钟）*</label><input class="inp" id="wk-min" type="number" inputmode="numeric" min="1" max="1440" value="30"></div><div class="field"><label>距离（公里，选填）</label><input class="inp" id="wk-km" type="number" inputmode="decimal" min="0" max="1000" step="0.01" placeholder="没有就留空"></div></div>'+
+    '<div class="two"><div class="field"><label>活动热量（kcal，选填）</label><input class="inp" id="wk-kcal" type="number" inputmode="numeric" min="0" max="10000" placeholder="不估算"></div><div class="field"><label>平均心率（选填）</label><input class="inp" id="wk-hr" type="number" inputmode="numeric" min="30" max="240" placeholder="bpm"></div></div>'+
+    '<div class="field"><label>备注（选填）</label><input class="inp" id="wk-note" type="text" maxlength="180" placeholder="例如：放学后和同学一起打球"></div>'+
+    '<div class="sh-acts"><button class="btn plain" data-act="closeSheet">取消</button><button class="btn primary" data-act="saveWorkoutManual">保存运动</button></div>';
+}
+function workoutDetailHTML(id){
+  var w=null; (P.workouts||[]).forEach(function(x){if(x.id===id)w=x;}); if(!w) return shHead('运动详情')+'<div class="sh-sub">这条记录已不存在。</div>';
+  var pace=workoutPace(w), it=workoutIntensity(w);
+  function cell(n,v){return '<div><small>'+n+'</small><b>'+v+'</b></div>';}
+  return shHead(esc(workoutTypeName(w)))+'<div class="wkd-head"><span>'+icon('flame',23)+'</span><div><b>'+Math.round(w.sec/60)+' 分钟</b><small>'+esc(w.day)+' '+fmtHM(w.start)+' · '+(w.src==='mifit'?'小米运动健康':'手动补记')+'</small></div><em class="'+it.cls+'">'+it.label+'</em></div>'+
+    '<div class="wkd-grid">'+cell('开始',fmtHM(w.start))+cell('结束',fmtHM(w.end))+cell('距离',w.distance>=20?(w.distance/1000).toFixed(2)+' km':'未记录')+cell('平均配速',pace?fmtPace(pace):'不适用 / 无距离')+cell('活动热量',w.kcal?w.kcal+' kcal':'未记录')+cell('总热量',w.totalKcal?w.totalKcal+' kcal':'未记录')+cell('平均心率',w.hrAvg?w.hrAvg+' bpm':'未记录')+cell('最高心率',w.hrMax?w.hrMax+' bpm':'未记录')+cell('运动步数',w.steps?fmtNum(w.steps):'未记录')+'</div>'+
+    ((w.sportCode&&!w.name)?'<div class="wkd-meta">来源类型码：'+w.sportCode+(w.sourceKey?' · '+esc(w.sourceKey):'')+'。未核实的类型不会被强行命名。</div>':'')+(w.note?'<div class="wkd-note">'+esc(w.note)+'</div>':'')+
+    '<div class="sh-acts"><button class="btn plain" data-act="closeSheet">关闭</button>'+(w.src!=='mifit'?'<button class="btn danger" data-act="deleteWorkout" data-id="'+esc(w.id)+'">删除补记</button>':'')+'</div>';
+}
+function saveWorkoutManual(){
+  function fieldNum(id){ var n=parseFloat(($(id)||{}).value); return isFinite(n)?n:0; }
+  var date=($('wk-date')||{}).value||'', time=($('wk-time')||{}).value||'', mins=Math.round(fieldNum('wk-min'));
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time)||mins<1||mins>1440){toast('请填写正确的日期、开始时间和 1–1440 分钟时长');return;}
+  var p=date.split('-'), tp=time.split(':'), start=new Date(+p[0],+p[1]-1,+p[2],+tp[0],+tp[1],0,0).getTime();
+  if(start>Date.now()+300000){toast('开始时间不能在未来');return;}
+  var w={id:'manual:'+start+':'+Math.random().toString(36).slice(2,8),start:start,end:start+mins*60000,sec:mins*60,
+    name:String(($('wk-name')||{}).value||'其他运动').slice(0,18),distance:Math.max(0,fieldNum('wk-km')*1000),
+    kcal:Math.max(0,Math.round(fieldNum('wk-kcal'))),hrAvg:Math.max(0,Math.round(fieldNum('wk-hr'))),
+    note:String(($('wk-note')||{}).value||'').trim(),src:'manual',updated:Date.now()};
+  mergeWorkouts([w]); prune(); save(); closeSheet(); UI.tab='analysis'; UI.analysisSub='exercise'; render(true);
+  toast('已保存 '+w.name+' '+mins+' 分钟，并纳入运动分析与云同步');
+}
+function deleteWorkout(id){
+  var old=P.workouts.length; P.workouts=P.workouts.filter(function(w){return w.id!==id||w.src==='mifit';});
+  if(P.workouts.length===old){toast('自动同步记录请从来源平台管理');return;} save(); closeSheet(); render(true); toast('已删除这条手动补记');
+}
 function sheetHTML(){
   var sh=UI.sheet; if(!sh) return '';
   var s=P.settings, t=sh.type;
   if(t==='dayDetail'){ return dayDetailHTML(sh.key); }
+  if(t==='workoutAdd'){ return workoutAddSheetHTML(); }
+  if(t==='workoutDetail'){ return workoutDetailHTML(sh.id); }
   if(t==='hotReset'){
     return shHead('恢复内置版本')+'<div class="sh-sub">将停用当前热更新版本，并重新加载安装包内置的 v'+esc(APP_VER)+'。健康记录、AI 配置、报告和登录凭据都不会丢失。</div>'+
       '<div class="sh-acts"><button class="btn plain" data-act="closeSheet">取消</button><button class="btn primary" data-act="doHotReset">确认恢复</button></div>';
@@ -7672,6 +8066,7 @@ function sheetHTML(){
     return h;
   }
   if(t==='cloudSync'){ return cloudSyncSheetHTML(); }
+  if(t==='pomo'){ return pomoSheetHTML(); }
   if(t==='share'){ return shareSheetHTML(); }
   if(t==='export'){
     var json=''; try{ json=JSON.stringify(P); }catch(e){ json='{}'; }
@@ -7892,7 +8287,7 @@ function copyText(txt){
 }
 function importInto(obj){
   if(!obj || typeof obj!=='object') throw new Error('格式不对');
-  var n={days:0,hr:0,weight:0,bp:0,relax:0,water:0,mood:0,focus:0};
+  var n={days:0,hr:0,weight:0,bp:0,relax:0,water:0,mood:0,focus:0,workouts:0};
   if(obj.days && typeof obj.days==='object') Object.keys(obj.days).forEach(function(k){ if(/^\d{4}-\d{2}-\d{2}$/.test(k) && obj.days[k]){ P.days[k]=normalizeDay(obj.days[k],k); n.days++; } });
   if(obj.hr && typeof obj.hr==='object') Object.keys(obj.hr).forEach(function(k){ if(Array.isArray(obj.hr[k])){ mergeHr(k, obj.hr[k]); n.hr++; } });
   if(Array.isArray(obj.weight)){ var wid={}; P.weight.forEach(function(x){ wid[x.id]=1; }); obj.weight.forEach(function(x){ if(x && x.kg>0 && x.day && !wid[x.id]){ P.weight.push(x); wid[x.id]=1; n.weight++; } }); P.weight.sort(function(a,b){ return a.ts-b.ts; }); }
@@ -7902,11 +8297,31 @@ function importInto(obj){
   if(Array.isArray(obj.hydraLog)){ var hid={}; P.hydraLog.forEach(function(x){ hid[x.id]=1; }); obj.hydraLog.forEach(function(x){ if(x && x.id && x.ts && !hid[x.id]){ P.hydraLog.push(x); hid[x.id]=1; } }); }
   if(obj.mood && typeof obj.mood==='object') Object.keys(obj.mood).forEach(function(k){ var m=obj.mood[k]; if(m && typeof m==='object' && m.m>=0 && m.m<=5 && !P.mood[k]){ P.mood[k]=m; n.mood++; } });
   if(Array.isArray(obj.focusLog)){ var fid={}; P.focusLog.forEach(function(x){ fid[x.id]=1; }); obj.focusLog.forEach(function(x){ if(x && x.id && x.ts && x.min>0 && !fid[x.id]){ P.focusLog.push({id:x.id, ts:x.ts, day:x.day||dkey(new Date(x.ts)), min:x.min, subject:x.subject||'其他', hrAvg:x.hrAvg||0, hrBase:x.hrBase||0, demo:!!x.demo}); fid[x.id]=1; n.focus++; } }); P.focusLog.sort(function(a,b){ return a.ts-b.ts; }); }
+  if(Array.isArray(obj.workouts)){ n.workouts=mergeWorkouts(obj.workouts).added; }
   return n;
 }
 
 function handleAct(el, e){
   var act=el.getAttribute('data-act'), v=el.getAttribute('data-v');
+  if(act==='pomoImport'){ pomoImport({}); return; }
+  if(act==='openPomo'){ openSheet('pomo'); return; }
+  if(act==='savePomo'){ savePomoCfg(); return; }
+  if(act==='pomoAuto'){ P.pomo.on=!P.pomo.on; save(); render(true); toast(P.pomo.on?'已开启：每次同步健康数据后自动导入专注时长':'已关闭自动导入'); return; }
+  if(act==='pomoAutoSheet'){ var sw=el; if(sw&&sw.classList) sw.classList.toggle('on'); return; }
+  if(act==='pomoPaste'){
+    var rawTxt=($('pomo-json')&&$('pomo-json').value||'').trim();
+    if(!rawTxt){ toast('先粘贴「专注一下 Ultra」的备份 JSON'); return; }
+    var pObj=null; try{ pObj=JSON.parse(rawTxt); }catch(e){ toast('这段内容不是有效 JSON，请确认复制完整'); return; }
+    var pList=pomoSessionsFrom(pObj);
+    if(!pList){ toast('这段内容里没有专注记录'); return; }
+    var pRes=pomoMerge(pList);
+    P.pomo.lastAt=Date.now(); P.pomo.lastNew=pRes.added; P.pomo.lastTotal=pRes.total; P.pomo.lastMin=pRes.totalMin; P.pomo.lastMsg='粘贴导入';
+    P.pomo.err='';
+    save(); closeSheet(); if(UI.tab==='me'||UI.tab==='analysis') render(true);
+    toast(pRes.added>0?('已导入 '+pRes.added+' 条专注记录 · 共 '+(pRes.totalMin/60).toFixed(1)+' 小时'):'这些专注记录之前已经导入过了');
+    if(pRes.added>0) scheduleCloudSync(true);
+    return;
+  }
   if(act==='goto'){
     var tb=el.getAttribute('data-tab'); if(!tb) return;
     var sub=el.getAttribute('data-sub');
@@ -7918,6 +8333,11 @@ function handleAct(el, e){
     window.scrollTo(0,0); render(); return;
   }
   if(act==='analysisSub'){ UI.tab='analysis'; UI.analysisSub=v||'insight'; window.scrollTo(0,0); render(); return; }
+  if(act==='workoutRange'){ UI.workoutRange=Number(v)===30?30:7; render(true); return; }
+  if(act==='openWorkoutAdd'){ openSheet('workoutAdd'); return; }
+  if(act==='openWorkout'){ openSheet('workoutDetail',{id:el.getAttribute('data-id')||''}); return; }
+  if(act==='saveWorkoutManual'){ saveWorkoutManual(); return; }
+  if(act==='deleteWorkout'){ deleteWorkout(el.getAttribute('data-id')||''); return; }
   if(act==='anOpenTrend'){ UI.tab='analysis'; UI.analysisSub='trend'; if(el.getAttribute('data-metric')) UI.metric=el.getAttribute('data-metric'); window.scrollTo(0,0); render(); return; }
   if(act==='closeSheet'){ closeSheet(); return; }
   if(act==='openCloudSync'){ openSheet('cloudSync'); return; }
@@ -8080,12 +8500,12 @@ function handleAct(el, e){
     try{
       var obj=JSON.parse(raw); var n=importInto(obj);
       prune(); save(); closeSheet(); render();
-      toast('已导入：每日数据 '+n.days+' 天、体重 '+n.weight+'、血压 '+n.bp+'、心情 '+n.mood+'、专注 '+n.focus+' 条');
+      toast('已导入：每日数据 '+n.days+' 天、体重 '+n.weight+'、血压 '+n.bp+'、心情 '+n.mood+'、专注 '+n.focus+' 条、运动 '+n.workouts+' 次');
     }catch(err){ toast('导入失败：'+((err&&err.message)||'JSON 格式不对')); }
     return;
   }
   if(act==='doClear'){
-    P.days={}; P.hr={}; P.relaxLog=[]; P.weight=[]; P.bp=[]; P.water={}; P.hydraLog=[]; P.mood={}; P.checkins={}; P.focusLog=[]; P.focusActive=null; P.demoWaterDays=[]; P.demoAt=0; P.device={name:'',lastSync:0}; P.ai.lastReport=null; P.ai.raw=''; P.ai.reportAt=0; P.ai.chat=[]; P.ai.history=[];
+    P.days={}; P.hr={}; P.relaxLog=[]; P.weight=[]; P.bp=[]; P.water={}; P.hydraLog=[]; P.mood={}; P.checkins={}; P.focusLog=[]; P.workouts=[]; P.focusActive=null; P.demoWaterDays=[]; P.demoAt=0; P.device={name:'',lastSync:0}; P.ai.lastReport=null; P.ai.raw=''; P.ai.reportAt=0; P.ai.chat=[]; P.ai.history=[];
     P.settings.demo=false;
     save(); closeSheet(); toast('已清空全部记录'); render(); return;
   }
@@ -8245,12 +8665,13 @@ setTimeout(aiLoadCfg, 500);
 render();
 setTimeout(hotInit, 450);
 setTimeout(function(){ if(syncConfigured() && P.sync.auto && !UI.syncBusy) cloudSyncNow({silent:true}); }, 3200);
+setTimeout(function(){ if(P.pomo && P.pomo.on && pomoConfigured() && !UI.pomoBusy) pomoImport({silent:true, fromSync:true}); }, 6200);
 setInterval(focusTick, 1000);
 try{
   var mqDark=window.matchMedia('(prefers-color-scheme: dark)');
   if(mqDark.addEventListener) mqDark.addEventListener('change', function(){ if(P.settings.theme==='auto'){ applyTheme(); render(); } });
 }catch(e){}
-window.__vitality={ P:P, APP_VER:APP_VER, HotState:HotState, hotCheck:hotCheck, hotInit:hotInit, hotInstall:hotInstall, _softRenderForTest:function(){ render(true); }, _handleRawForTest:handleRaw, _applyStatusForTest:applyStatus, _syncRenderSig:syncRenderSig, overdraftData:overdraftData, overdraftCSVText:overdraftCSVText, overdraftJSONText:overdraftJSONText, overdraftSummaryText:overdraftSummaryText, buildOverdraftShareReport:buildOverdraftShareReport, aiEncryptKeyVault:aiEncryptKeyVault, aiDecryptKeyVault:aiDecryptKeyVault, prepareAiSyncVault:prepareAiSyncVault, importAiKeyVault:importAiKeyVault, exportNativeAiKey:exportNativeAiKey, normalizeAiChat:normalizeAiChat, _setAiNativeForTest:function(x){ AiNative=x; }, UI:UI, syncPayload:syncPayload, mergeSyncPayload:mergeSyncPayload, applySyncPayload:applySyncPayload, cloudSyncNow:cloudSyncNow, webdavCall:webdavCall, syncConfigured:syncConfigured, syncCandidateRels:syncCandidateRels, syncReadRemoteFile:syncReadRemoteFile, syncCounts:syncCounts, openSheet:openSheet, buildShareReport:buildShareReport, shareTextFor:shareTextFor, renderShareCanvas:renderShareCanvas, shareReportURL:shareReportURL, buildMonthlyShareReport:buildMonthlyShareReport, buildAiShareReport:buildAiShareReport, SHARE_THEMES:SHARE_THEMES, SHARE_LAYOUTS:SHARE_LAYOUTS, SHARE_RATIOS:SHARE_RATIOS, aiModePrompt:aiModePrompt, aiProfileBrief:aiProfileBrief, profileCompleteness:profileCompleteness, AIState:AIState, HotState:HotState, IS_IOS:IS_IOS, NATIVE:NATIVE, PLATFORM:PLATFORM, HealthSrc:HealthSrc, AiNative:AiNative, AppleHealth:AppleHealth, hotCheck:hotCheck, hotInstall:hotInstall, hotRender:hotRender, hotInit:hotInit, hotReset:hotReset, hotResetNow:hotResetNow, aiLoadCfg:aiLoadCfg, aiSnapshot:aiSnapshot, aiParseReport:aiParseReport, aiRun:aiRun, aiAsk:aiAsk, aiSaveCfg:aiSaveCfg, aiTest:aiTest, viewAI:viewAI, handleRaw:handleRaw, miFetch:miFetch, miBegin:miBegin, miPushCloud:miPushCloud, mergeDays:mergeDays, dayScore:dayScore, sleepScore:sleepScore, sleepAdvice:sleepAdvice, save:save, render:render, clearDemoData:clearDemoData, fillDemo:fillDemo, buildReport:buildReport, reportPlainText:reportPlainText, buildBadges:buildBadges, buildWeeklyCompare:buildWeeklyCompare, buildCorrelations:buildCorrelations, buildSleepRegularity:buildSleepRegularity, buildEnergyProfile:buildEnergyProfile, buildActionPlan:buildActionPlan, buildCalendar:buildCalendar, toggleCheckin:toggleCheckin, dayDetailHTML:dayDetailHTML, viewAnalysis:viewAnalysis, buildTimeline:buildTimeline, buildInsights:buildInsights, addWater:addWater, openSheet:openSheet, closeSheet:closeSheet, startBreathe:startBreathe, drawReportCard:drawReportCard, RP_THEMES:RP_THEMES, metricSeries:metricSeries, importInto:importInto, statsRows:statsRows, statsCSVText:statsCSVText, statsSummaryText:statsSummaryText, statsJSONText:statsJSONText, buildStatsShareReport:buildStatsShareReport };
+window.__vitality={ P:P, APP_VER:APP_VER, HotState:HotState, hotCheck:hotCheck, hotInit:hotInit, hotInstall:hotInstall, _softRenderForTest:function(){ render(true); }, _handleRawForTest:handleRaw, _applyStatusForTest:applyStatus, _syncRenderSig:syncRenderSig, overdraftData:overdraftData, pomoImport:pomoImport, pomoStats:pomoStats, pomoMerge:pomoMerge, pomoSessionsFrom:pomoSessionsFrom, overdraftCSVText:overdraftCSVText, overdraftJSONText:overdraftJSONText, overdraftSummaryText:overdraftSummaryText, buildOverdraftShareReport:buildOverdraftShareReport, aiEncryptKeyVault:aiEncryptKeyVault, aiDecryptKeyVault:aiDecryptKeyVault, prepareAiSyncVault:prepareAiSyncVault, importAiKeyVault:importAiKeyVault, exportNativeAiKey:exportNativeAiKey, normalizeAiChat:normalizeAiChat, _setAiNativeForTest:function(x){ AiNative=x; }, UI:UI, syncPayload:syncPayload, mergeSyncPayload:mergeSyncPayload, applySyncPayload:applySyncPayload, cloudSyncNow:cloudSyncNow, webdavCall:webdavCall, syncConfigured:syncConfigured, syncCandidateRels:syncCandidateRels, syncReadRemoteFile:syncReadRemoteFile, syncCounts:syncCounts, openSheet:openSheet, buildShareReport:buildShareReport, shareTextFor:shareTextFor, renderShareCanvas:renderShareCanvas, shareReportURL:shareReportURL, buildMonthlyShareReport:buildMonthlyShareReport, buildAiShareReport:buildAiShareReport, SHARE_THEMES:SHARE_THEMES, SHARE_LAYOUTS:SHARE_LAYOUTS, SHARE_RATIOS:SHARE_RATIOS, aiModePrompt:aiModePrompt, aiProfileBrief:aiProfileBrief, profileCompleteness:profileCompleteness, AIState:AIState, HotState:HotState, IS_IOS:IS_IOS, NATIVE:NATIVE, PLATFORM:PLATFORM, HealthSrc:HealthSrc, AiNative:AiNative, AppleHealth:AppleHealth, hotCheck:hotCheck, hotInstall:hotInstall, hotRender:hotRender, hotInit:hotInit, hotReset:hotReset, hotResetNow:hotResetNow, aiLoadCfg:aiLoadCfg, aiSnapshot:aiSnapshot, aiParseReport:aiParseReport, aiRun:aiRun, aiAsk:aiAsk, aiSaveCfg:aiSaveCfg, aiTest:aiTest, viewAI:viewAI, handleRaw:handleRaw, miFetch:miFetch, miBegin:miBegin, miPushCloud:miPushCloud, mergeDays:mergeDays, dayScore:dayScore, sleepScore:sleepScore, sleepAdvice:sleepAdvice, save:save, render:render, clearDemoData:clearDemoData, fillDemo:fillDemo, buildReport:buildReport, reportPlainText:reportPlainText, buildBadges:buildBadges, buildWeeklyCompare:buildWeeklyCompare, buildCorrelations:buildCorrelations, buildSleepRegularity:buildSleepRegularity, buildEnergyProfile:buildEnergyProfile, buildActionPlan:buildActionPlan, buildCalendar:buildCalendar, toggleCheckin:toggleCheckin, dayDetailHTML:dayDetailHTML, viewAnalysis:viewAnalysis, buildTimeline:buildTimeline, buildInsights:buildInsights, addWater:addWater, openSheet:openSheet, closeSheet:closeSheet, startBreathe:startBreathe, drawReportCard:drawReportCard, RP_THEMES:RP_THEMES, metricSeries:metricSeries, importInto:importInto, mergeWorkouts:mergeWorkouts, normWorkout:normWorkout, workoutAgg:workoutAgg, workoutTypeName:workoutTypeName, workoutInsights:workoutInsights, statsRows:statsRows, statsCSVText:statsCSVText, statsSummaryText:statsSummaryText, statsJSONText:statsJSONText, buildStatsShareReport:buildStatsShareReport };
 })();
 </script>
 </body>

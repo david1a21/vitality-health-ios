@@ -253,6 +253,11 @@ public class MiFitPlugin: CAPPlugin {
         if let s = v as? String { return Int64(s) ?? 0 }
         return 0
     }
+    private static func doubleOf(_ v: Any?) -> Double {
+        if let n = v as? NSNumber { return n.doubleValue }
+        if let s = v as? String { return Double(s.trimmingCharacters(in: .whitespaces)) ?? 0 }
+        return 0
+    }
 
     // MARK: - 会话存储
 
@@ -394,14 +399,14 @@ public class MiFitPlugin: CAPPlugin {
         }
     }
 
-    private func getPaged(_ sess: inout [String: String], _ endpoint: String, _ data: [String: Any]) throws -> [[String: Any]] {
+    private func getPaged(_ sess: inout [String: String], _ endpoint: String, _ data: [String: Any], listKey: String = "data_list") throws -> [[String: Any]] {
         var items: [[String: Any]] = []
         var req = data
         for _ in 0..<30 {
             Thread.sleep(forTimeInterval: 0.65)
             let payload = try apiGet(&sess, endpoint, req)
             let result = (payload["result"] as? [String: Any]) ?? payload
-            if let list = result["data_list"] as? [[String: Any]] { items.append(contentsOf: list) }
+            if let list = result[listKey] as? [[String: Any]] { items.append(contentsOf: list) }
             if !MiFitPlugin.boolOf(result["has_more"]) { break }
             let next = MiFitPlugin.text(result, "next_key")
             if next.isEmpty || next == MiFitPlugin.text(req, "next_key") { break }
@@ -563,7 +568,7 @@ public class MiFitPlugin: CAPPlugin {
                 let data = try self.fetchAll(&sess, days)
                 self.defaults.set(Date().timeIntervalSince1970 * 1000.0, forKey: "vitality_mifit_lastSync")
                 out = ["ok": true, "fetchedAt": MiFitPlugin.nowMs()]
-                for k in ["days", "hr", "hrDay", "empty", "message", "counts"] { if let v = data[k] { out[k] = v } }
+                for k in ["days", "hr", "hrDay", "empty", "message", "counts", "workouts", "workoutError"] { if let v = data[k] { out[k] = v } }
             } catch let e as ApiError {
                 out = ["ok": false, "code": e.auth ? "AUTH" : "API", "message": e.auth ? "小米登录已过期，请重新授权一次" : e.msg]
             } catch {
@@ -591,7 +596,53 @@ public class MiFitPlugin: CAPPlugin {
 
         var map: [String: [String: Any]] = [:]
         var touched = Set<String>()
-        var counts: [String: Int] = ["sleep": 0, "hr": 0, "spo2": 0, "stress": 0, "steps": 0, "kcal": 0]
+        var counts: [String: Int] = ["sleep": 0, "hr": 0, "spo2": 0, "stress": 0, "steps": 0, "kcal": 0, "workouts": 0]
+
+        // 单次运动：接口列表键是 sport_records；value 内还有一层 JSON。
+        var workouts: [[String: Any]] = []
+        var workoutError = ""
+        do {
+            let sportEnd = Int64(Date().timeIntervalSince1970)
+            let rows = try getPaged(&sess, "data/get_sport_records_by_time", [
+                "start_time": startKey - 1, "end_time": sportEnd, "reverse": true, "limit": 50
+            ], listKey: "sport_records")
+            for row in rows {
+                if MiFitPlugin.boolOf(row["deleted"]) { continue }
+                let outerTime = MiFitPlugin.longOf(row["time"])
+                let raw = MiFitPlugin.text(row, "value")
+                guard !raw.isEmpty, let data = raw.data(using: .utf8),
+                      let val = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
+                var start = MiFitPlugin.longOf(val["start_time"])
+                if start == 0 { start = outerTime }
+                if start < startKey || start > sportEnd + 120 { continue }
+                var duration = max(Int64(0), MiFitPlugin.longOf(val["duration"]))
+                var end = MiFitPlugin.longOf(val["end_time"])
+                if end <= start && duration > 0 { end = start + duration }
+                if duration <= 0 && end > start { duration = end - start }
+                if end < start { end = start }
+                if duration < 30 { continue }
+                let sport = MiFitPlugin.intOf(val["sport_type"])
+                let sourceKey = MiFitPlugin.text(row, "key")
+                // sid 是来源设备 ID，同一设备的所有运动会相同，不能作为单次记录主键。
+                let id = (sourceKey.isEmpty ? "workout" : sourceKey) + "-" + String(start) + "-" + String(sport)
+                workouts.append([
+                    "id": "mi:" + id, "start": start * 1000, "end": end * 1000,
+                    "sec": duration, "sportCode": sport, "protoType": MiFitPlugin.intOf(val["proto_type"]),
+                    "sourceKey": sourceKey, "distance": max(0, MiFitPlugin.doubleOf(val["distance"])),
+                    "kcal": max(0, MiFitPlugin.intOf(val["calories"])),
+                    "totalKcal": max(0, MiFitPlugin.intOf(val["total_cal"])),
+                    "hrAvg": max(0, MiFitPlugin.intOf(val["avg_hrm"])),
+                    "hrMax": max(0, MiFitPlugin.intOf(val["max_hrm"])),
+                    "hrMin": max(0, MiFitPlugin.intOf(val["min_hrm"])),
+                    "steps": max(0, MiFitPlugin.intOf(val["steps"])),
+                    "pace": max(0, MiFitPlugin.intOf(val["avg_pace"])), "src": "mifit"
+                ])
+                counts["workouts"] = (counts["workouts"] ?? 0) + 1
+            }
+        } catch let e as ApiError {
+            if e.auth { throw e }
+            workoutError = e.msg
+        } catch { workoutError = error.localizedDescription }
 
         func dayRef(_ day: String) -> [String: Any] {
             if let d = map[day] { return d }
@@ -695,8 +746,9 @@ public class MiFitPlugin: CAPPlugin {
         for day in map.keys.sorted() where touched.contains(day) {
             if var d = map[day] { d["updated"] = nowMs; arr.append(d) }
         }
-        var out: [String: Any] = ["days": arr, "hrDay": today, "hr": hrItems, "empty": arr.isEmpty, "counts": counts]
-        if arr.isEmpty { out["message"] = "已连接小米账号，但云端最近 \(days) 天没有返回健康记录。请先在「小米运动健康」里下拉同步一次手表，再回来重试。" }
+        var out: [String: Any] = ["days": arr, "hrDay": today, "hr": hrItems, "workouts": workouts, "empty": arr.isEmpty && workouts.isEmpty, "counts": counts]
+        if !workoutError.isEmpty { out["workoutError"] = workoutError }
+        if arr.isEmpty && workouts.isEmpty { out["message"] = "已连接小米账号，但云端最近 \(days) 天没有返回健康或运动记录。请先在「小米运动健康」里下拉同步一次手表，再回来重试。" }
         return out
     }
 }
