@@ -1,6 +1,6 @@
 {
   "name": "vitality-health",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "private": true,
   "description": "元气健康 · iOS 端（Capacitor 混合壳 + Apple 健康 + AI + 热更新）",
   "dependencies": {

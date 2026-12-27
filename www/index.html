@@ -1179,7 +1179,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER = '1.6.0';
+var APP_VER = '1.6.1';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -3588,7 +3588,7 @@ function drawCharts(){
   if(UI.tab==='today'){
     var cv=$('cv-today-hr'); if(cv){ var pts=(P.hr[tk]||[]).map(function(x){ return x.v; }); if(pts.length<2) pts=lastDays(7).map(function(d){ return d.hrLast||d.resting||0; }); sparkline(cv, pts, '#ff7b7b', 58); }
   }
-  if(UI.tab==='trend'){
+  if(UI.tab==='trend' || (UI.tab==='analysis' && UI.analysisSub==='trend')){
     var m=metricBy(UI.metric), range=UI.range, series=metricSeries(m.k, range), vals=series.map(function(x){ return x.v; }), labels=series.map(function(x){ return shortDay(x.key); });
     var cv2=$('cv-trend'); if(cv2){ if(m.type==='bars') trendBars(cv2, labels, vals, {color:m.color, domain:metricDomain(m.k), goal:metricGoal(m.k), fmt:m.fmt, h:196}); else trendLine(cv2, labels, vals, {color:m.color, domain:metricDomain(m.k), goal:metricGoal(m.k), fmt:m.fmt, h:196}); }
     METRICS.forEach(function(x,i){ var c=$('cv-cmp-'+i); if(c) sparkline(c, metricSeries(x.k, 7).map(function(z){ return z.v; }), x.color, 28); });
