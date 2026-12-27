@@ -44,10 +44,6 @@ public class HotUpdatePlugin: CAPPlugin {
     }
 
     private func currentBasePath() -> String {
-        if let vc = bridge?.viewController as? CAPBridgeViewController {
-            let p = vc.getServerBasePath()
-            if !p.isEmpty { return p }
-        }
         return KeyValueStore.standard["serverBasePath", as: String.self] ?? ""
     }
 
@@ -64,41 +60,54 @@ public class HotUpdatePlugin: CAPPlugin {
         }
     }
 
-    private func hotPageURL(tag: String, attempt: Int) -> URL? {
-        guard let local = bridge?.config.localURL else { return nil }
-        var comp = URLComponents(url: local, resolvingAgainstBaseURL: false)
-        comp?.path = "/index.html"
-        let ts = String(Int(Date().timeIntervalSince1970 * 1000))
-        comp?.queryItems = [
-            URLQueryItem(name: "hot", value: tag),
-            URLQueryItem(name: "r", value: "\(attempt)-\(ts)")
-        ]
-        return comp?.url
+    /// 2.7.8：放弃在 capacitor:// 同一 host 下用查询参数/原地 reload 切换文档。
+    /// 把选中目录（热更新目录或内置 public）放进一个独立的本地静态站点子目录，
+    /// 再用 loadFileURL(_:allowingReadAccessTo:) 加载 file:// index.html。
+    /// 这是经过 Iris / 专注项目真机验证的方式：WKWebView 只负责 file 文档，
+    /// Capacitor 原生桥仍在同一个 WebView 上，插件可用，网络请求走 AiBridgePlugin。
+    private func pageURL(path: String, tag: String) -> URL {
+        let src = URL(fileURLWithPath: path, isDirectory: true)
+        let srcPage = src.appendingPathComponent("index.html")
+        let root = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("VitalityHotPage", isDirectory: true)
+        try? fm.createDirectory(at: root, withIntermediateDirectories: true)
+        let safeTag = safeVersion(tag)
+        let slot = root.appendingPathComponent("slot-\(safeTag)-\(Int(Date().timeIntervalSince1970))", isDirectory: true)
+        try? fm.removeItem(at: slot)
+        try? fm.createDirectory(at: slot, withIntermediateDirectories: true)
+        let page = slot.appendingPathComponent("index.html")
+        do {
+            if fm.fileExists(atPath: srcPage.path) {
+                try fm.copyItem(at: srcPage, to: page)
+            } else {
+                try Data("<!doctype html><meta charset=utf-8><title>元气健康</title><div id=app>页面资源缺失</div>".utf8).write(to: page)
+            }
+        } catch {
+            record("\(tag): copy page failed \(error.localizedDescription)")
+        }
+        // 旧 slot 只留最新两个，防止缓存无限增长；不碰正在加载的 slot。
+        if let list = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.creationDateKey], options: []) {
+            let sorted = list.filter { $0.lastPathComponent.hasPrefix("slot-") }.sorted {
+                (($0 as NSURL).resourceValues(forKeys: [.creationDateKey], error: nil)?[.creationDateKey] as? Date) ?? .distantPast >
+                (($1 as NSURL).resourceValues(forKeys: [.creationDateKey], error: nil)?[.creationDateKey] as? Date) ?? .distantPast
+            }
+            for old in sorted.dropFirst(3) { try? fm.removeItem(at: old) }
+        }
+        return page
     }
 
-    /// 切换资源目录并用「带版本查询参数」的新地址强制 WKWebView 发起一次全新文档导航。
-    /// 不能依赖重复 load 同一个 capacitor://localhost（部分 iOS 会当成原地刷新/被缓存吞掉），
-    /// 也不能依赖 reload()/location.reload()（自定义 scheme 下不稳定）。
     private func loadPage(_ path: String, tag: String, expect: String, attempt: Int = 0, verify: Bool = true) {
         let work = {
-            guard let b = self.bridge else {
-                self.record("\(tag): bridge nil")
-                return
-            }
-            b.setServerBasePath(path)
+            guard let b = self.bridge else { self.record("\(tag): bridge nil"); return }
             guard let wv = (b.viewController as? CAPBridgeViewController)?.webView ?? b.webView else {
-                self.record("\(tag): webView nil")
-                return
+                self.record("\(tag): webView nil"); return
             }
-            guard let url = self.hotPageURL(tag: tag, attempt: attempt) else {
-                self.record("\(tag): bad local url")
-                return
-            }
+            let page = self.pageURL(path: path, tag: tag)
+            // 不再调用 b.setServerBasePath：它会让 Capacitor 资源路由继续接管同址加载，
+            // 与 file:// 导航竞争，造成无限刷新。
             wv.stopLoading()
-            var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: 30)
-            req.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
-            self.record("\(tag): load \(url.absoluteString) dir=\(URL(fileURLWithPath: path).lastPathComponent)")
-            wv.load(req)
+            wv.loadFileURL(page, allowingReadAccessTo: page.deletingLastPathComponent())
+            self.record("\(tag): file load \(page.path)")
             if verify {
                 self.switchToken += 1
                 self.verifyLoaded(token: self.switchToken, version: expect, path: path, tag: tag, attempt: attempt)
@@ -121,19 +130,18 @@ public class HotUpdatePlugin: CAPPlugin {
                 DispatchQueue.main.async {
                     guard self.switchToken == token else { return }
                     let cur = (res as? String) ?? ""
-                    let u = wv.url?.absoluteString ?? ""
-                    self.record("\(tag) check#\(attempt + 1): reported=\(cur) url=\(u)")
+                    self.record("\(tag) check#\(attempt + 1): reported=\(cur) url=\(wv.url?.absoluteString ?? "")")
                     if cur == version {
                         self.defaults.removeObject(forKey: "pending")
                         self.cancelWatchdog()
                         self.record("\(tag): APP_VER=\(cur) confirmed, pending cleared")
                         return
                     }
-                    if attempt < 5 {
+                    if attempt < 3 {
                         self.loadPage(path, tag: tag, expect: version, attempt: attempt + 1, verify: false)
                         self.verifyLoaded(token: token, version: version, path: path, tag: tag, attempt: attempt + 1)
                     } else {
-                        self.record("\(tag): still not loaded after retries")
+                        self.record("\(tag): still not loaded after retries; waiting for watchdog")
                     }
                 }
             }
@@ -188,6 +196,7 @@ public class HotUpdatePlugin: CAPPlugin {
                 let path = self.currentBasePath()
                 if self.isActiveHot(path) {
                     self.startWatchdog(version: pending)
+                    self.loadPage(path, tag: pending, expect: pending, verify: true)
                 } else {
                     CAPLog.print("⚡️ HotUpdate pending path missing, rollback on launch")
                     self.rollbackToPrevious()

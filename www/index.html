@@ -2661,9 +2661,9 @@ body{
   function poke(){
     try{
       var C=window.Capacitor; if(!C) return false;
-      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.7.6'}); return true; }
-      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.7.6'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
-      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.7.6'}); return true; } }
+      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.7.8'}); return true; }
+      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.7.8'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
+      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.7.8'}); return true; } }
     }catch(e){}
     return false;
   }
@@ -2682,7 +2682,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER='2.7.6';
+var APP_VER='2.7.8';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -8180,23 +8180,16 @@ function hotCheck(manual){
   }).catch(function(){ HotState.checking=false; HotState.err='检查更新失败，请检查网络'; if(manual) toast(HotState.err); if(UI.tab==='me') render(true); hotRender(); });
 }
 function hotScheduleReload(ver){
+  // iOS 2.7.8：原生插件直接 loadFileURL 打开新 slot，禁止 JS 再做第二次导航。
+  // 安卓仍保留原生 setServerBasePath 后的轻量刷新兜底。
+  if(IS_IOS) return;
   var reloaded=false;
   function reload(){
     if(reloaded) return;
     reloaded=true;
-    try{
-      // iOS WKWebView 对自定义 scheme 的同地址 reload/location.reload 不可靠，
-      // 用带版本查询参数的新地址强制一次全新文档导航（与原生端 loadPage 保持一致）。
-      if(IS_IOS && location.protocol==='capacitor:'){
-        var base=location.protocol+'//'+location.host;
-        location.href=base+'/index.html?hot='+encodeURIComponent(String(ver||APP_VER))+'&r=js-'+Date.now();
-      } else {
-        window.location.reload();
-      }
-    }catch(e){ try{ window.location.reload(); }catch(_e){} }
+    try{ window.location.reload(); }catch(e){}
   }
-  // 原生已在 350ms 后导航并在 1.9s 校验；这里 2.6s 兜底，避免与原生导航互相打断
-  setTimeout(reload, 2600);
+  setTimeout(reload, 1400);
 }
 function hotInstall(){
   var hn=hotPlugin();
