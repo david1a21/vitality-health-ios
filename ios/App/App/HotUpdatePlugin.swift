@@ -87,9 +87,11 @@ public class HotUpdatePlugin: CAPPlugin {
         }
         // 旧 slot 只留最新两个，防止缓存无限增长；不碰正在加载的 slot。
         if let list = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.creationDateKey], options: []) {
+            let created: (URL) -> Date = { url in
+                (try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? .distantPast
+            }
             let sorted = list.filter { $0.lastPathComponent.hasPrefix("slot-") }.sorted {
-                (($0 as NSURL).resourceValues(forKeys: [.creationDateKey], error: nil)?[.creationDateKey] as? Date) ?? .distantPast >
-                (($1 as NSURL).resourceValues(forKeys: [.creationDateKey], error: nil)?[.creationDateKey] as? Date) ?? .distantPast
+                created($0) > created($1)
             }
             for old in sorted.dropFirst(3) { try? fm.removeItem(at: old) }
         }
