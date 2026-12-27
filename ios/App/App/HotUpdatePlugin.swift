@@ -64,6 +64,20 @@ public class HotUpdatePlugin: CAPPlugin {
         }
     }
 
+    /// 某些 iOS 版本上 setServerBasePath 更新了资源目录，但首屏 load 请求可能被旧页面/竞态吞掉。
+    /// 在 JS 尚未 markOk 前按间隔补几次 reload；一旦新页面启动成功，pending 会被清除。
+    private func schedulePendingReload(version: String, targetPath: String, delay: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self = self else { return }
+            guard self.defaults.string(forKey: "pending") == version else { return }
+            let current = self.currentBasePath()
+            guard self.isActiveHot(current),
+                  URL(fileURLWithPath: current).lastPathComponent == URL(fileURLWithPath: targetPath).lastPathComponent else { return }
+            CAPLog.print("⚡️ HotUpdate pending page not marked ready, reload again")
+            self.setBase(targetPath)
+        }
+    }
+
     private func statusJson() -> [String: Any] {
         let path = currentBasePath()
         let active = isActiveHot(path)
@@ -289,17 +303,38 @@ public class HotUpdatePlugin: CAPPlugin {
             self.defaults.set(Date().timeIntervalSince1970 * 1000, forKey: "installedAt")
             self.defaults.set(version, forKey: "pending")
 
-            DispatchQueue.main.async {
-                call.resolve(["ok": true, "version": version])
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.42) { [weak self] in
-                    guard let self = self else { return }
-                    self.persistBase(target.path)
-                    self.setBase(target.path)
-                    self.startWatchdog(version: version, targetPath: target.path)
-                    self.cleanupOldHotDirs(keeping: [target.path, prevHot ? prevPath : ""])
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else {
+                    call.resolve(["ok": false, "message": "更新切换失败：原生模块已释放"])
+                    return
                 }
+                // 先持久化并立即切换，再让 JS 显示“正在重启”，避免 resolve 后切换定时器被页面状态卡住。
+                self.persistBase(target.path)
+                self.setBase(target.path)
+                self.startWatchdog(version: version, targetPath: target.path)
+                self.schedulePendingReload(version: version, targetPath: target.path, delay: 1.4)
+                self.schedulePendingReload(version: version, targetPath: target.path, delay: 3.8)
+                self.cleanupOldHotDirs(keeping: [target.path, prevHot ? prevPath : ""])
+                call.resolve(["ok": true, "version": version])
             }
         }.resume()
+    }
+
+    @objc func reload(_ call: CAPPluginCall) {
+        let path = currentBasePath()
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else {
+                call.resolve(["ok": false])
+                return
+            }
+            if !path.isEmpty { self.setBase(path) }
+            else if let vc = self.bridge?.viewController as? CAPBridgeViewController {
+                vc.webView?.reload()
+            } else {
+                self.bridge?.webView?.reload()
+            }
+            call.resolve(["ok": true])
+        }
     }
 
     @objc func reset(_ call: CAPPluginCall) {
@@ -383,6 +418,7 @@ extension HotUpdatePlugin: CAPBridgedPlugin {
             CAPPluginMethod(name: "markOk", returnType: CAPPluginReturnPromise),
             CAPPluginMethod(name: "check", returnType: CAPPluginReturnPromise),
             CAPPluginMethod(name: "install", returnType: CAPPluginReturnPromise),
+            CAPPluginMethod(name: "reload", returnType: CAPPluginReturnPromise),
             CAPPluginMethod(name: "reset", returnType: CAPPluginReturnPromise)
         ]
     }
