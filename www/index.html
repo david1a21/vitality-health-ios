@@ -2698,9 +2698,9 @@ body{
   function poke(){
     try{
       var C=window.Capacitor; if(!C) return false;
-      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.9.2'}); return true; }
-      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.9.2'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
-      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.9.2'}); return true; } }
+      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.9.3'}); return true; }
+      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.9.3'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
+      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.9.3'}); return true; } }
     }catch(e){}
     return false;
   }
@@ -2719,7 +2719,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER='2.9.2';
+var APP_VER='2.9.3';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -4449,6 +4449,9 @@ function viewMe(){
       '<div class="hp-acts"><button class="btn ghost" data-act="openProfile">'+icon('edit',15)+'编辑健康档案</button><button class="btn primary" data-act="aiWithProfile">'+icon('sparkles',15)+'让 AI 结合档案分析</button></div>'+
       '<div class="hp-privacy">'+icon('shield',11)+' 档案保存在本机；开启坚果云同步后会随数据同步到你自己的坚果云；AI 分析时会发送给你配置的 AI 服务商。</div>'+
     '</div></div>';
+  var meCur=(UI.mePane==='pref'||UI.mePane==='data')?UI.mePane:'conn';
+  html+=paneNavHTML('mePane',meCur,[{id:'conn',n:'连接同步'},{id:'pref',n:'个性化'},{id:'data',n:'数据关于'}]);
+  html+='<div class="v210-pane me-pane-group" data-group="conn"'+(meCur==='conn'?'':' hidden')+'>';
   html+='<div class="me-sec-title"><span>数据与连接</span><small>健康来源 · 坚果云 · 手表</small></div>';
   // 设备 / 数据来源
   if(IS_IOS){
@@ -4479,6 +4482,8 @@ function viewMe(){
       '<div style="display:flex;gap:8px;padding:0 16px 12px"><button class="btn ghost" data-act="syncNow" style="flex:1;justify-content:center">'+icon('sync',15)+'立即同步</button><button class="btn ghost" data-act="testNotify" style="flex:1;justify-content:center">'+icon('bell',15)+'测试手表提醒</button></div>'+
       ((UI.err&&!UI.conn)?'<div class="disclaimer" style="padding-top:0">'+esc(UI.err)+'</div>':'')+'</div>';
   }
+  html+='</div>';
+  html+='<div class="v210-pane me-pane-group" data-group="pref"'+(meCur==='pref'?'':' hidden')+'>';
   html+='<div class="me-sec-title"><span>个性化</span><small>外观与提醒偏好</small></div>';
   // 外观
   var theme=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
@@ -4495,6 +4500,8 @@ function viewMe(){
     '<div class="row"><span class="ri">'+icon('wind',17)+'</span><span class="rm"><b>默认呼吸时长</b><small>开始呼吸练习时默认用这个时长</small></span><span class="chips-sm">'+[60,120,180].map(function(x){ return '<button class="'+(s.relaxSec===x?'on':'')+'" data-act="setRelaxSec" data-v="'+x+'">'+(x/60)+'分</button>'; }).join('')+'</span></div>'+
     '<div class="row"><span class="ri">'+icon('pulse',17)+'</span><span class="rm"><b>震动反馈</b><small>呼吸阶段切换和完成时轻轻震一下</small></span><button class="sw'+(s.vibe?' on':'')+'" data-act="toggle" data-key="vibe"></button></div>'+
     '</div>';
+  html+='</div>';
+  html+='<div class="v210-pane me-pane-group" data-group="data"'+(meCur==='data'?'':' hidden')+'>';
   html+='<div class="me-sec-title"><span>数据与关于</span><small>备份 · 更新 · 隐私</small></div>';
   // 数据
   html+='<div class="card"><div class="card-h"><h3>数据与隐私</h3></div>'+
@@ -4516,6 +4523,7 @@ function viewMe(){
     '<p>iPhone 与 Android 都支持授权连接「小米运动健康」，读取 Redmi Watch 5 同步到云端的睡眠、心率、血氧、压力、步数与热量；授权凭据只存本机。手表端「元气」是可选联动，用于实时查看、专注计时与震动提醒。</p>'+
     '<p>元气分由睡眠（45%）、心率（20%）、活动（20%）、血氧与压力（15%）加权得出，评分规则与手表端完全一致。</p>'+
     '<div class="disclaimer">'+icon('shield',13)+' 免责声明：本应用仅用于日常健康管理与自我观察，评分、分级与建议仅供参考，不是医疗器械，不能替代医生的专业诊断。若出现持续胸闷、心悸、血氧偏低等不适，请及时就医。</div></div>';
+  html+='</div>';
   return html;
 }/* ---------------- 周报与分享图 ---------------- */
 var RP_THEMES={
@@ -7774,60 +7782,20 @@ function viewHTML(){
   if(UI.tab==='me') return viewMe();
   return viewToday();
 }
-function applyMePaneState(){
-  var root=document.querySelector('#view .view'); if(!root) return;
-  var groups=root.querySelectorAll('.me-pane-group'); if(!groups.length) return;
-  var cur=UI.mePane||'conn', has=false;
-  for(var i=0;i<groups.length;i++) if(groups[i].dataset.group===cur) has=true;
-  if(!has){ cur=groups[0].dataset.group; UI.mePane=cur; }
-  for(var j=0;j<groups.length;j++) groups[j].hidden=(groups[j].dataset.group!==cur);
-  var nav=root.querySelector('.pane-nav');
-  if(nav){
-    var bs=nav.querySelectorAll('button');
-    for(var k=0;k<bs.length;k++) bs[k].classList.toggle('on', bs[k].getAttribute('data-v')===cur);
-  }
-}
+/* 2.9.3：「我的」三个分栏改为渲染期生成（见 viewMe），点按直接走 render，
+   与底部切 Tab 完全同一条路径，不再依赖渲染后 DOM 原地改写（真机上曾出现点了不生效）。 */
 function switchMePane(v){
+  if(v!=='conn'&&v!=='pref'&&v!=='data') v='conn';
+  if(UI.mePane===v) return;
   UI.mePane=v;
   var root=document.querySelector('#view .view');
   var nav=root&&root.querySelector('.pane-nav');
-  var navTop=nav?nav.getBoundingClientRect().top+(window.scrollY||window.pageYOffset||0):0;
-  applyMePaneState();
-  if(nav && (window.scrollY||window.pageYOffset||0)>navTop-8){
+  var y=window.scrollY||window.pageYOffset||0;
+  var navTop=nav?nav.getBoundingClientRect().top+y:0;
+  render(true,true);
+  if((window.scrollY||window.pageYOffset||0)>navTop-8){
     try{ window.scrollTo({top:Math.max(0,navTop-8),behavior:'smooth'}); }catch(e){ window.scrollTo(0,Math.max(0,navTop-8)); }
   }
-}
-function enhanceMeV210(){
-  if(UI.tab!=='me') return;
-  var root=document.querySelector('#view .view');
-  if(!root) return;
-  if(root.querySelector('.pane-nav')){ applyMePaneState(); return; }
-  var titles=Array.prototype.slice.call(root.querySelectorAll('.me-sec-title'));
-  if(titles.length<2) return;
-  var groups=titles.map(function(title){
-    var wrap=document.createElement('div');
-    wrap.className='v210-pane me-pane-group';
-    title.parentNode.insertBefore(wrap,title);
-    var cur=title;
-    while(cur){
-      var next=cur.nextElementSibling;
-      if(cur!==title && cur.classList && cur.classList.contains('me-sec-title')) break;
-      wrap.appendChild(cur);
-      cur=next;
-    }
-    var txt=title.textContent||'';
-    wrap.dataset.group=/连接|同步|手表|小米/.test(txt)?'conn':(/个性化|外观|偏好|提醒/.test(txt)?'pref':'data');
-    return wrap;
-  });
-  var current=UI.mePane||'conn';
-  if(!groups.some(function(g){return g.dataset.group===current;})) current=groups[0].dataset.group;
-  groups.forEach(function(g){ if(g.dataset.group!==current) g.hidden=true; });
-  var nav=document.createElement('div');
-  nav.innerHTML=paneNavHTML('mePane',current,[
-    {id:'conn',n:'连接同步'},{id:'pref',n:'个性化'},{id:'data',n:'数据关于'}
-  ]);
-  var first=groups[0];
-  root.insertBefore(nav.firstElementChild,first);
 }
 var _topHtmlCache='', _viewHtmlCache='', _tabsHtmlCache='', _viewKeyCache='';
 function tabsHTML(){
@@ -7857,13 +7825,13 @@ function flushSoftLater(){
     UI._softPending=false; render(true);
   }, 650);
 }
-function render(soft){
+function render(soft,force){
   soft=!!soft;
-  if(soft && shouldDeferSoftRender()){ UI._softPending=true; flushSoftLater(); return; }
+  if(soft && !force && shouldDeferSoftRender()){ UI._softPending=true; flushSoftLater(); return; }
   UI._softPending=false;
   var topH=topbarHTML(), tabsH=tabsHTML();
   // 「我的」三个分栏是渲染后原地增强的，不参与 key，避免切换时重建整页导致闪烁/卡住
-  var key=UI.tab+'|'+(UI.analysisSub||'')+'|'+(UI.todayView||'')+'|'+(UI.recordPane||'');
+  var key=UI.tab+'|'+(UI.analysisSub||'')+'|'+(UI.todayView||'')+'|'+(UI.recordPane||'')+'|'+(UI.tab==='me'?(UI.mePane||'conn'):'');
   var sameView=key===_viewKeyCache;
   var noAnim=soft || sameView;
   var inner='<div class="view'+(UI.tab==='today'?' today-v24':((UI.tab==='analysis'||UI.tab==='trend'||UI.tab==='escort')?' analysis-v24':''))+(noAnim?' no-anim':'')+'">'+viewHTML()+'</div>';
@@ -7883,7 +7851,7 @@ function render(soft){
   document.body.classList.toggle('v24-today', UI.tab==='today');
   document.body.classList.toggle('v24-analysis', UI.tab==='analysis'||UI.tab==='trend'||UI.tab==='escort');
   if(needTop){ $('topbar').innerHTML=topH; _topHtmlCache=topH; }
-  if(needView){ $('view').innerHTML=inner; _viewHtmlCache=inner; _viewKeyCache=key; enhanceMeV210(); }
+  if(needView){ $('view').innerHTML=inner; _viewHtmlCache=inner; _viewKeyCache=key; }
   if(needTabs){ $('tabs').innerHTML=tabsH; _tabsHtmlCache=tabsH; }
   if(soft || sameView){
     if(openDetails.length){
@@ -8576,8 +8544,6 @@ function hotWebCheck(){
 }
 function hotRender(){
   var bar=$('hotbar'); if(!bar) return;
-  // iOS：file:// 槽位热更新在真机上出现过白屏/闪退，2.9.1 起 iOS 只用完整安装包更新，不再展示热更新横幅。
-  if(IS_IOS){ bar.className=''; bar.innerHTML=''; return; }
   var a=HotState.available, installing=HotState.installing;
   if(!(installing || (a && HotState.dismissed!==a.version))){ bar.className=''; bar.innerHTML=''; return; }
   var title=installing ? '正在更新元气健康…' : ('发现新版本 v'+(a?a.version:''));
@@ -8610,7 +8576,6 @@ function applyHotResult(r,manual){
   return r;
 }
 function hotCheck(manual){
-  if(IS_IOS){ if(manual) toast('iOS 请用完整安装包更新，热更新仅安卓可用'); return Promise.resolve(); }
   var hn=hotPlugin();
   if(HotState.checking) return Promise.resolve();
   HotState.checking=true; if(manual) toast('正在检查更新…'); if(UI.tab==='me') render(true);
@@ -8628,8 +8593,8 @@ function hotCheck(manual){
   }).catch(function(){ HotState.checking=false; HotState.err='检查更新失败，请检查网络'; if(manual) toast(HotState.err); if(UI.tab==='me') render(true); hotRender(); });
 }
 function hotScheduleReload(ver){
-  // iOS 2.7.8：原生插件直接 loadFileURL 打开新 slot，禁止 JS 再做第二次导航。
-  // 安卓仍保留原生 setServerBasePath 后的轻量刷新兜底。
+  // 原生插件已用 Capacitor serverBasePath 自行重载 capacitor://localhost（两端一致），
+  // 这里只给安卓做一次轻量兜底刷新；iOS 若再 window.location.reload 会打断原生重载。
   if(IS_IOS) return;
   var reloaded=false;
   function reload(){
@@ -8640,7 +8605,6 @@ function hotScheduleReload(ver){
   setTimeout(reload, 1400);
 }
 function hotInstall(){
-  if(IS_IOS){ toast('iPhone 请安装完整包更新：iOS 热更新已停用，避免白屏或闪退'); return; }
   var hn=hotPlugin();
   var a=HotState.available; if(!a || HotState.installing) return;
   if(!hn){ toast('已发现 v'+a.version+'，但当前安装包缺少热更新组件：请安装一次 1.9.0 新安装包，之后即可正常热更新'); if(UI.tab==='me') render(true); return; }
