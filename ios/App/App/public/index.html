@@ -2698,9 +2698,9 @@ body{
   function poke(){
     try{
       var C=window.Capacitor; if(!C) return false;
-      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.9.3'}); return true; }
-      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.9.3'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
-      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.9.3'}); return true; } }
+      if(C.Plugins && C.Plugins.HotUpdate && typeof C.Plugins.HotUpdate.markOk==='function'){ C.Plugins.HotUpdate.markOk({version:'2.9.5'}); return true; }
+      if(typeof C.nativePromise==='function'){ var pr=C.nativePromise('HotUpdate','markOk',{version:'2.9.5'}); if(pr&&pr.catch) pr.catch(function(){}); return true; }
+      if(typeof C.registerPlugin==='function'){ var pl=C.registerPlugin('HotUpdate'); if(pl&&typeof pl.markOk==='function'){ pl.markOk({version:'2.9.5'}); return true; } }
     }catch(e){}
     return false;
   }
@@ -2719,7 +2719,7 @@ body{
 (function(){
 'use strict';
 
-var APP_VER='2.9.3';
+var APP_VER='2.9.5';
 var CAP = window.Capacitor || null;
 var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
 var PLATFORM = (CAP && typeof CAP.getPlatform === 'function') ? CAP.getPlatform() : 'web';
@@ -4516,7 +4516,10 @@ function viewMe(){
   if(HotState.available && !HotState.installing) hotAct+='<button class="linkbtn" data-act="hotInstall">立即更新</button>';
   else hotAct+='<button class="linkbtn" data-act="hotCheck">'+(HotState.checking?'检查中':'检查更新')+'</button>';
   if(hotActive) hotAct+='<button class="linkbtn plain" data-act="hotReset">恢复内置</button>';
-  var hotDiag='内置包 v'+esc(hotInfo.builtin||APP_VER)+(hotInfo.build?' ('+esc(hotInfo.build)+')':'')+' · 运行目录 '+(hotActive?('热更新 '+esc((hotInfo.dir||'').split('/').pop())):'内置')+'<br>待确认版本 '+esc(hotInfo.pending||'无')+'<br>最近切换 '+esc(hotInfo.lastSwitch||'—');
+  var hotDiag='内置包 v'+esc(hotInfo.builtin||APP_VER)+(hotInfo.build?' ('+esc(hotInfo.build)+')':'')+' · 运行目录 '+(hotActive?('热更新 '+esc((hotInfo.dir||'').split('/').pop())):'内置')+'<br>待确认版本 '+esc(hotInfo.pending||'无');
+  var hotLog=(hotInfo.log||'').trim();
+  if(hotLog){ hotDiag+='<div style="margin-top:6px;padding-top:6px;border-top:1px dashed rgba(128,128,128,.25);font-size:10px;line-height:1.55;word-break:break-all;opacity:.82">'+hotLog.split('\n').slice(-8).map(function(l){return esc(l);}).join('<br>')+'</div>'; }
+  else { hotDiag+='<br>最近切换 '+esc(hotInfo.lastSwitch||'—'); }
   html+='<div class="card about"><div class="card-h"><h3>关于元气健康</h3><span class="hsub">v'+esc(hotVer)+'</span></div>'+
     '<div class="update-box"><span class="ub-ic">'+icon('download',16)+'</span><div class="ub-tx"><b>应用更新 · v'+esc(hotVer)+(hotActive?' · 热更新':' · 内置版')+'</b><small>'+esc(hotSub)+'</small></div><div class="ub-act">'+hotAct+'</div></div>'+
     '<details class="upd-diag"><summary>更新诊断</summary><div>'+hotDiag+'</div></details>'+
@@ -8622,6 +8625,16 @@ function hotInstall(){
     if(r && r.ok){
       HotState.msg='校验通过，正在重启…'; hotRender(); toast('更新完成，正在重新加载');
       hotScheduleReload(a.version);
+      if(IS_IOS){
+        // 5 秒后当前旧页面还活着 → 说明原生重载没生效，请原生按已保存的新快照再切一次
+        setTimeout(function(){
+          try{
+            hn.status().then(function(st){
+              if(st && st.ok && st.pending){ try{ hn.reload(); }catch(e){} }
+            }).catch(function(){});
+          }catch(e){}
+        }, 5000);
+      }
     } else {
       HotState.installing=false; HotState.err=(r&&(r.message||r.error))||'更新失败'; hotRender(); if(UI.tab==='me') render(true); toast(HotState.err);
     }

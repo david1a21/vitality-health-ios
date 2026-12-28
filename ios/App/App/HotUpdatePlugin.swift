@@ -6,13 +6,17 @@ import WebKit
 /**
  * 元气健康 · 热更新原生插件（iOS）
  *
- * 2.9.3 起改用 Capacitor 官方快照机制，不再使用 file:// 槽位：
- * 1. 新版单文件 HTML 下载校验后写入 Library/NoCloud/ionic_built_snapshots/hot-v<版本>/index.html；
- * 2. 目录写入 KeyValueStore 的 serverBasePath，并调用 CAPBridgeViewController.setServerBasePath(path:)，
- *    由 Capacitor 自己更新资源路径并重载 capacitor://localhost（原生桥始终有效，markOk 必定能回来）；
- * 3. 冷启动时 Capacitor 的 instanceDescriptor() 直接按 serverBasePath 打开快照；
- * 4. 安装新 IPA（二进制版本变化）时 Capacitor 自动清空 serverBasePath，回到内置页面；
- * 5. 切换后 20 秒内没有收到对应版本的 markOk 就自动回滚；连续两次冷启动仍未确认也自动回滚。
+ * 2.9.5 起在 2.9.3 快照方案上做了三处加固：
+ * 1. 切换前绝不删除任何快照目录（2.9.3 会在切换前清理未列入 keep 的目录，一旦路径比较不严格相等就会把
+ *    刚下载的快照删掉，导致 setServerBasePath 静默 early-return、WebView 重载回内置旧页、状态显示“内置”）；
+ *    清理改为只比较 lastPathComponent，且只在 markOk 确认成功后才清理非当前快照。
+ * 2. 切换时直接调 bridge.setServerBasePath(path) 更新 assetPath，随后显式加载带版本参数的入口
+ *    capacitor://localhost/index.html?vi=<ver>-<n>&t=<ms>，避开“同 URL 直接用旧文档/缓存”的情况。
+ * 3. 全链路日志（switch/baseOK/exists/bytes）写进 UserDefaults 环形缓冲，status 返回 log 字段给诊断面板。
+ *    如果切换后加载回来的仍是内置旧页（markOk 上报的是内置版本而不是 pending 版本），最多自动再切 2 次。
+ *
+ * 其余沿用 2.9.3：Capacitor 官方快照目录 Library/NoCloud/ionic_built_snapshots/hot-v<ver>/index.html，
+ * 冷启动由 instanceDescriptor() 直接按 serverBasePath 打开；30 秒看门狗 + 冷启动保护自动回滚。
  */
 @objc(HotUpdatePlugin)
 public class HotUpdatePlugin: CAPPlugin {
@@ -21,16 +25,23 @@ public class HotUpdatePlugin: CAPPlugin {
     private let fm = FileManager.default
     private let maxBytes = 5 * 1024 * 1024
     private let minBytes = 20000
-    private let watchdogSeconds: TimeInterval = 20
+    private let watchdogSeconds: TimeInterval = 30
     private var watchdog: DispatchWorkItem?
     private var lastSwitchLog: String = ""
+    private let logKey = "hotLogLines"
+    private var lastOldPageLogAt: TimeInterval = 0
 
-    // MARK: - 基础工具
+    // MARK: - 日志 / 基础工具
 
     private func record(_ msg: String) {
-        let line = "\(Int(Date().timeIntervalSince1970)) \(msg)"
+        let ts = Int(Date().timeIntervalSince1970)
+        let line = "\(ts) \(msg)"
         lastSwitchLog = line
         defaults.set(line, forKey: "lastSwitchLog")
+        var lines = defaults.stringArray(forKey: logKey) ?? []
+        lines.append(line)
+        if lines.count > 16 { lines.removeFirst(lines.count - 16) }
+        defaults.set(lines, forKey: logKey)
         CAPLog.print("⚡️ HotUpdate: \(msg)")
     }
 
@@ -63,6 +74,15 @@ public class HotUpdatePlugin: CAPPlugin {
         }
     }
 
+    private func tailName(_ path: String) -> String {
+        if path.isEmpty { return "-" }
+        return (path as NSString).lastPathComponent
+    }
+
+    private func samePath(_ a: String, _ b: String) -> Bool {
+        return (a as NSString).standardizingPath == (b as NSString).standardizingPath
+    }
+
     /// 目录里是否有可用页面（存在且大小合理），避免把空目录或半截文件交给 WebView。
     private func pageSize(at dir: String) -> Int {
         let page = URL(fileURLWithPath: dir, isDirectory: true).appendingPathComponent("index.html")
@@ -85,22 +105,58 @@ public class HotUpdatePlugin: CAPPlugin {
         return bridge?.viewController as? CAPBridgeViewController
     }
 
-    /// 让 Capacitor 换到指定目录并重载 capacitor://localhost。
-    private func applyBase(_ path: String) {
-        persistBase(path)
-        guard let vc = bridgeVC() else {
-            record("applyBase: bridge VC nil, only persisted \(path)")
-            return
-        }
-        vc.setServerBasePath(path: path)
-        record("applyBase -> \(path)")
+    /// 带版本参数的入口 URL：路径写死 /index.html（Capacitor router 对 .html 直接拼 basePath），
+    /// query 每次不同，避免 WebKit 复用同一 URL 的旧文档或缓存。
+    private func entryURL(_ base: URL, tag: String) -> URL? {
+        var comp = URLComponents(url: base, resolvingAgainstBaseURL: false)
+        comp?.path = "/index.html"
+        comp?.query = "vi=\(tag)&t=\(Int(Date().timeIntervalSince1970 * 1000))"
+        return comp?.url
     }
 
-    private func applyBuiltin() {
+    /// 切到快照目录并重载。label 只用于日志/URL 参数（已 sanitize）。
+    private func applyBase(_ path: String, label: String, attempt: Int) {
+        let exists = fm.fileExists(atPath: path)
+        let bytes = pageSize(at: path)
+        guard exists, bytes >= minBytes else {
+            record("switch[\(attempt)] fail: \(label) exists=\(exists) bytes=\(bytes)")
+            return
+        }
+        persistBase(path)
+        guard let bridge = self.bridge else {
+            record("switch[\(attempt)] fail: bridge nil")
+            return
+        }
+        bridge.setServerBasePath(path)
+        let after = bridge.config.appLocation.path
+        let baseOK = samePath(after, path)
+        record("switch[\(attempt)] \(label) baseOK=\(baseOK) exists=\(exists) bytes=\(bytes) saved=\(tailName(persistedPath()))")
+        guard let wv = bridge.webView else {
+            record("switch fail: webView nil")
+            return
+        }
+        if let url = entryURL(bridge.config.serverURL, tag: "\(label)-\(attempt)") {
+            _ = wv.load(URLRequest(url: url))
+        } else {
+            _ = wv.load(URLRequest(url: bridge.config.serverURL))
+        }
+    }
+
+    /// 回内置目录（serverBasePath 清空）。reload=false 时只改配置不主动重载（冷启动阶段用）。
+    private func applyBuiltin(reload: Bool = true) {
         persistBase("")
-        guard let vc = bridgeVC() else { return }
-        vc.setServerBasePath(path: builtinDir().path)
-        record("applyBase -> builtin \(builtinVersion())")
+        guard let bridge = self.bridge else { return }
+        let dir = builtinDir().path
+        bridge.setServerBasePath(dir)
+        let baseOK = samePath(bridge.config.appLocation.path, dir)
+        record("builtin baseOK=\(baseOK)")
+        if reload, let wv = bridge.webView {
+            if let url = entryURL(bridge.config.serverURL, tag: "builtin") {
+                _ = wv.load(URLRequest(url: url))
+            } else {
+                _ = wv.load(URLRequest(url: bridge.config.serverURL))
+            }
+        }
     }
 
     // MARK: - 生命周期
@@ -115,7 +171,7 @@ public class HotUpdatePlugin: CAPPlugin {
         let cleanKey = "hotStateCleanedForBuild_" + builtin
         if !defaults.bool(forKey: cleanKey) {
             cancelWatchdog()
-            for k in ["pending", "prevPath", "prevVersion", "version", "notes"] {
+            for k in ["pending", "prevPath", "prevVersion", "version", "notes", "switchRetries", "lastRetryAt"] {
                 defaults.removeObject(forKey: k)
             }
             defaults.set(0.0, forKey: "installedAt")
@@ -144,8 +200,8 @@ public class HotUpdatePlugin: CAPPlugin {
         defaults.set(now, forKey: "hotBootAt")
         defaults.set(attempts, forKey: "hotBootAttempts")
         if runningHot && attempts >= 2 {
-            record("boot guard: \(attempts) cold launches of \(path) without markOk, rollback")
-            rollbackToBuiltin(deleteFailed: true)
+            record("boot guard: \(attempts) cold launches of \(tailName(path)) without markOk, rollback")
+            rollbackToBuiltin(deleteFailed: true, reload: false)
             return
         }
 
@@ -153,7 +209,7 @@ public class HotUpdatePlugin: CAPPlugin {
         guard runningHot else {
             if !pending.isEmpty {
                 record("pending \(pending) but no valid snapshot, rollback to builtin")
-                rollbackToBuiltin(deleteFailed: true)
+                rollbackToBuiltin(deleteFailed: true, reload: false)
             }
             return
         }
@@ -179,19 +235,42 @@ public class HotUpdatePlugin: CAPPlugin {
             "dir": active ? path : "",
             "build": (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "",
             "pending": defaults.string(forKey: "pending") ?? "",
-            "lastSwitch": lastSwitchLog
+            "lastSwitch": lastSwitchLog,
+            "log": (defaults.stringArray(forKey: logKey) ?? []).joined(separator: "\n")
         ])
     }
 
     @objc func markOk(_ call: CAPPluginCall) {
         let reported = (call.getString("version") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         defaults.set(0, forKey: "hotBootAttempts")
-        if let pending = defaults.string(forKey: "pending"), !pending.isEmpty {
-            // 只接受目标新版本自己上报；旧页面重载时不得误清新版本的看门狗。
+        let pending = defaults.string(forKey: "pending") ?? ""
+        if !pending.isEmpty {
             if reported == pending {
+                // 目标新版本页面上报 → 切换成功
                 defaults.removeObject(forKey: "pending")
+                defaults.set(0, forKey: "switchRetries")
                 cancelWatchdog()
+                cleanupOldHotDirs(keeping: [persistedPath()])
                 record("markOk confirmed \(reported)")
+            } else if reported == builtinVersion() {
+                // 切换后加载回来的仍是内置旧页面：说明这次切换没生效 → 自动再切（最多 2 次，间隔 ≥1.5s）
+                let tries = defaults.integer(forKey: "switchRetries")
+                let path = persistedPath()
+                let valid = isValidHot(path)
+                let now = Date().timeIntervalSince1970
+                let lastTry = defaults.double(forKey: "lastRetryAt")
+                if tries < 2 && valid && now - lastTry > 1.5 {
+                    defaults.set(tries + 1, forKey: "switchRetries")
+                    defaults.set(now, forKey: "lastRetryAt")
+                    record("old page after switch -> retry \(tries + 1) snapshot=\(tailName(path))")
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                        guard let self = self else { return }
+                        self.applyBase(path, label: self.safeVersion(pending), attempt: tries + 1)
+                    }
+                } else if now - lastOldPageLogAt > 2 {
+                    lastOldPageLogAt = now
+                    record("old page after switch: retries=\(tries) valid=\(valid)")
+                }
             } else {
                 record("markOk ignored: reported=\(reported) pending=\(pending)")
             }
@@ -382,24 +461,24 @@ public class HotUpdatePlugin: CAPPlugin {
             self.defaults.set(Date().timeIntervalSince1970 * 1000, forKey: "installedAt")
             self.defaults.set(version, forKey: "pending")
             self.defaults.set(0, forKey: "hotBootAttempts")
-            self.record("downloaded \(version) -> \(target.path)")
+            self.defaults.set(0, forKey: "switchRetries")
+            self.defaults.set(0.0, forKey: "lastRetryAt")
+            self.record("downloaded \(version) bytes=\(data.count) -> \(self.tailName(target.path))")
 
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
-                guard let vc = self.bridgeVC() else {
+                guard self.bridgeVC() != nil else {
                     fail("更新切换失败：页面控制器未就绪，请重试")
                     return
                 }
-                self.cleanupOldHotDirs(keeping: [target.path, prevValid ? prevPath : ""])
+                // 2.9.5：切换前不再清理旧快照，等 markOk 确认后再清（避免误删刚写好的目标目录）
                 self.startWatchdog(version: version, path: target.path)
                 // 先把结果交回旧页面，保证 JS 能显示“正在重启”
                 call.resolve(["ok": true, "version": version])
-                // 再由 Capacitor 自己把资源路径切到快照并重载 capacitor://localhost（原生桥始终可用）
+                // 再由原生切资源目录并重载带版本参数的入口
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
                     guard let self = self else { return }
-                    self.persistBase(target.path)
-                    vc.setServerBasePath(path: target.path)
-                    self.record("switch -> \(target.path)")
+                    self.applyBase(target.path, label: safeVer, attempt: 0)
                 }
             }
         }.resume()
@@ -409,7 +488,12 @@ public class HotUpdatePlugin: CAPPlugin {
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { call.resolve(["ok": false]); return }
             let path = self.persistedPath()
-            if self.isValidHot(path) { self.applyBase(path) } else { self.applyBuiltin() }
+            if self.isValidHot(path) {
+                let ver = self.defaults.string(forKey: "version") ?? self.builtinVersion()
+                self.applyBase(path, label: self.safeVersion(ver), attempt: 9)
+            } else {
+                self.applyBuiltin()
+            }
             call.resolve(["ok": true])
         }
     }
@@ -444,15 +528,15 @@ public class HotUpdatePlugin: CAPPlugin {
         watchdog = nil
     }
 
-    private func rollbackToBuiltin(deleteFailed: Bool = false) {
+    private func rollbackToBuiltin(deleteFailed: Bool = false, reload: Bool = true) {
         cancelWatchdog()
         let failed = persistedPath()
-        for k in ["pending", "prevPath", "prevVersion", "version", "notes"] {
+        for k in ["pending", "prevPath", "prevVersion", "version", "notes", "switchRetries", "lastRetryAt"] {
             defaults.removeObject(forKey: k)
         }
         defaults.set(0.0, forKey: "installedAt")
         defaults.set(0, forKey: "hotBootAttempts")
-        applyBuiltin()
+        applyBuiltin(reload: reload)
         if deleteFailed && !failed.isEmpty { try? fm.removeItem(atPath: failed) }
     }
 
@@ -460,12 +544,13 @@ public class HotUpdatePlugin: CAPPlugin {
         deleteHotDirs(keeping: keeping)
     }
 
+    /// 只按 lastPathComponent 比较（避免尾斜杠/路径规范化差异误删），只删 hot-v* 目录。
     private func deleteHotDirs(keeping: [String]) {
         let root = hotRoot()
         guard let list = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: []) else { return }
-        let keep = Set(keeping.filter { !$0.isEmpty })
+        let keepNames = Set(keeping.filter { !$0.isEmpty }.map { ($0 as NSString).lastPathComponent })
         for url in list where url.lastPathComponent.hasPrefix("hot-v") {
-            if keep.contains(url.path) { continue }
+            if keepNames.contains(url.lastPathComponent) { continue }
             try? fm.removeItem(at: url)
         }
     }
